@@ -67,10 +67,19 @@ const COPY: Record<Site, { subtitle: string; hello: string; prompts: string[]; n
 
 const NUDGE_KEY = "psunk-nudge-dismissed";
 
+/** The chat API answers refusals (rate limits, long messages) as JSON { error }. */
+function errorText(error: Error) {
+  try {
+    const parsed = JSON.parse(error.message);
+    if (typeof parsed?.error === "string") return parsed.error;
+  } catch {}
+  return "Something went wrong. Please try again in a moment.";
+}
+
 export default function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
-  const { messages, status, sendMessage } = useChat();
+  const { messages, status, sendMessage, error } = useChat();
   const reduce = useReducedMotion();
   // The agent answers for whichever site it is on: the studio or the portfolio.
   const site: Site = usePathname()?.startsWith("/atelier") ? "atelier" : "portfolio";
@@ -204,7 +213,9 @@ export default function ChatBot() {
             </header>
 
             {/* Messages */}
-            <ScrollShadow size={48} hideScrollBar className="flex-1 space-y-3 overscroll-contain px-5 py-5" aria-live="polite">
+            {/* min-h-0 lets the list shrink and scroll inside the fixed-height panel;
+                data-lenis-prevent keeps the page smooth-scroll from eating wheel events here. */}
+            <ScrollShadow size={48} hideScrollBar data-lenis-prevent className="min-h-0 flex-1 space-y-3 overscroll-contain px-5 py-5" aria-live="polite">
               <p className="max-w-[85%] rounded-2xl rounded-bl-md bg-[var(--c-bot)] px-4 py-3 text-[15px] leading-relaxed">{copy.hello}</p>
 
               {messages.length === 0 && (
@@ -237,6 +248,12 @@ export default function ChatBot() {
                 );
               })}
 
+              {error && !isLoading && (
+                <p role="alert" className="max-w-[85%] rounded-2xl rounded-bl-md bg-[var(--c-bot)] px-4 py-3 text-[15px] leading-relaxed text-[var(--c-muted)]">
+                  {errorText(error)}
+                </p>
+              )}
+
               {isLoading && messages[messages.length - 1]?.role === "user" && (
                 <div role="status" aria-label="Psunk is writing" className="w-3/4 space-y-2.5 rounded-2xl rounded-bl-md bg-[var(--c-bot)] px-4 py-4">
                   <Skeleton className="h-3 w-4/5" />
@@ -264,6 +281,7 @@ export default function ChatBot() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a question…"
+                maxLength={600}
                 autoComplete="off"
                 className="min-h-11 flex-1 rounded-full border border-[var(--c-line)] bg-transparent px-4 text-[15px] text-[var(--c-ink)] placeholder:!text-[var(--c-muted)] focus:border-[var(--c-accent)] focus:outline-none focus-visible:!outline-none"
               />

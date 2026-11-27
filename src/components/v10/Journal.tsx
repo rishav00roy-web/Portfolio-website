@@ -18,9 +18,19 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 /** One hand-drawn switchback, repeated down the trail: x wanders 6..34 in a 40-wide box. */
 const TRAIL = "M20 0 C 34 60, 6 110, 20 170 S 34 280, 18 340 S 4 450, 22 510 S 36 620, 20 680 S 6 790, 20 850 S 32 940, 20 1000";
 
+/** The opening line as words; those between **double asterisks** are set in bold. */
+function storyWords(text: string) {
+  let inBold = false;
+  return text.split(" ").map((token) => {
+    const bold = inBold || token.startsWith("**");
+    if ((token.split("**").length - 1) % 2 === 1) inBold = !inBold;
+    return { text: token.replaceAll("**", ""), bold };
+  });
+}
+
 export default function Journal() {
   const root = useRef<HTMLDivElement>(null);
-  const words = bio[0].split(" ");
+  const words = storyWords(bio[0]);
 
   useGSAP(
     () => {
@@ -79,7 +89,7 @@ export default function Journal() {
         <p data-story className="max-w-[22ch] font-display text-[9vw] sm:text-6xl xl:text-7xl leading-[1.05] tracking-[-0.015em] sm:max-w-[24ch]">
           {words.map((w, i) => (
             <span key={i} data-word className="inline">
-              {w}{" "}
+              {w.bold ? <strong className="font-bold">{w.text}</strong> : w.text}{" "}
             </span>
           ))}
         </p>

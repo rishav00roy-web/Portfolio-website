@@ -25,7 +25,8 @@ export const PROFILE = {
 } as const;
 
 export const bio = [
-  "My path into software engineering didn't start with side projects. It started with shipping commercial platforms for paying clients. After six-plus years in operations, I got tired of watching businesses drown in manual work. So I started building the tools to fix it.",
+  // The opening line on the portfolio. **double asterisks** mark the words set in bold.
+  "I got into software by **shipping platforms for paying clients**. After **six-plus years in operations**, I **build the tools** that end manual work.",
   "Today I build production-ready web applications with a focus on reliability, easy maintenance, and real business value. My operational background runs through everything I build: I don't write code for the sake of it. I build systems that non-technical owners can actually run themselves: managing their own data, their own pricing, their own content, without calling a developer every time something needs to change.",
   "I use AI heavily as a development and productivity tool. It accelerates architecture decisions, debugging, testing, and routine work. But I don't treat it as a substitute for engineering judgment. I architect the systems, review every critical line of code, validate the outcomes, and take full responsibility for the final product. I'm also actively deepening my understanding of AI systems, exploring areas like retrieval-augmented generation and model evaluation, while continuing to ship production software for real clients.",
 ];
