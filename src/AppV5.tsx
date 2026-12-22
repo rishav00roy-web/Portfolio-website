@@ -11,6 +11,7 @@ import StudioLink from "./components/v5/StudioLink";
 import { PaperContact } from "./components/v5/Paper";
 import Journal from "./components/v10/Journal";
 import KineticGrid from "./components/KineticGrid";
+import SiteNav from "./components/SiteNav";
 
 const CommandMenu = dynamic(() => import("./components/CommandMenu"), { ssr: false });
 
@@ -38,21 +39,24 @@ export default function AppV5() {
   }, [prefersReduced]);
 
   const content = (
-    <main id="main" className="palette-ivory relative min-h-dvh text-white">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-background">
-        Skip to content
-      </a>
-      <Preloader />
-      <Hero />
-      {/* The cursor-reactive mesh shows through behind the content */}
-      <KineticGrid color="#CDF22B" baseOpacity={0.03} boost={0.22} className="mesh-quiet-left" />
-      <div className="night afterglow relative z-20 bg-transparent text-ink">
-        <StudioLink />
-        <Journal />
-      </div>
-      <PaperContact />
-      <CommandMenu />
-    </main>
+    <>
+      <SiteNav />
+      <main id="main" className="palette-ivory relative min-h-dvh text-white">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-background">
+          Skip to content
+        </a>
+        <Preloader />
+        <Hero />
+        {/* The cursor-reactive mesh shows through behind the content */}
+        <KineticGrid color="#CDF22B" baseOpacity={0.03} boost={0.22} className="mesh-quiet-left" />
+        <div className="night afterglow relative z-20 bg-transparent text-ink">
+          <StudioLink />
+          <Journal />
+        </div>
+        <PaperContact />
+        <CommandMenu />
+      </main>
+    </>
   );
 
   if (prefersReduced) return content;
