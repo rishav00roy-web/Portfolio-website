@@ -277,7 +277,8 @@
   opacity: 0;
 }
 .revealing .scrollCue {
-  animation: rise 1s 1.8s ease both;
+  animation: rise 1s 1.3s ease backwards;
+  opacity: 1;
 }
 .scrollCue i {
   display: block;

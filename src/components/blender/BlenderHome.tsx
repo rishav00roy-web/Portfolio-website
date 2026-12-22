@@ -23,7 +23,7 @@ const LAYERS: Layer[] = [
 ];
 
 const NAME = "RISHAV";
-const MIN_LOADER_MS = 1400;
+const MIN_LOADER_MS = 1000;
 
 function plate(id: string, kind: "d" | "m") {
   return `/blender/${kind}/${id}.webp`;
@@ -63,7 +63,7 @@ export default function BlenderHome() {
       const t = Math.min(1, (performance.now() - start) / MIN_LOADER_MS);
       const real = (done + fontsReady) / (urls.length + 1);
       const target = Math.min(t, real) * 100;
-      shown += (target - shown) * 0.12;
+      shown += (target - shown) * 0.25;
       if (target >= 100 && shown > 99.4) shown = 100;
       setCount(Math.round(shown));
       if (shown < 100) raf = requestAnimationFrame(tick);
@@ -92,7 +92,7 @@ export default function BlenderHome() {
     if (!c) return;
     const maxR = Math.hypot(window.innerWidth, window.innerHeight) * 0.75;
     const start = performance.now() + 170;
-    const dur = 850;
+    const dur = 650;
     let raf = 0;
     const step = () => {
       const t = Math.max(0, Math.min(1, (performance.now() - start) / dur));
