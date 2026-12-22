@@ -118,8 +118,8 @@ export function caseStudyIndexSchema(caseStudies: CaseStudyWithSlug[]) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Case Studies",
-    description: "Deep dives into commercial builds, tools, and technical experiments.",
+    name: "Projects",
+    description: "Projects by Rishav Roy and Atelier Systems, with case studies on how they were built.",
     url: `${SITE_URL}/projects`,
     isPartOf: { "@id": WEBSITE_ID },
     author: PERSON_REF,

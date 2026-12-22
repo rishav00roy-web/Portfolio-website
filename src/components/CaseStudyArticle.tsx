@@ -23,11 +23,11 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
 
           <div className="py-6 border-y border-white/5 space-y-4">
             <div>
-              <span className="block text-xs font-mono text-white/50 uppercase tracking-wider mb-1">Client</span>
+              <span className="block text-xs font-mono text-white/50 mb-1">Client</span>
               <span className="text-sm text-white/80">{caseStudy.client}</span>
             </div>
             <div>
-              <span className="block text-xs font-mono text-white/50 uppercase tracking-wider mb-1">Timeline</span>
+              <span className="block text-xs font-mono text-white/50 mb-1">When</span>
               <span className="text-sm text-white/80">{caseStudy.period}</span>
             </div>
           </div>
@@ -36,7 +36,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
             {caseStudy.tags.map((tag: string) => (
               <span
                 key={tag}
-                className="px-2 py-1 text-[10px] font-mono tracking-wider uppercase bg-white/5 text-white/60 rounded border border-white/5"
+                className="px-2 py-1 text-xs font-mono bg-white/5 text-white/60 rounded border border-white/5"
               >
                 {tag}
               </span>
@@ -70,14 +70,14 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
             <section>
               <h3 className="text-lg font-medium mb-3 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: caseStudy.color }} />
-                The Problem
+                The problem
               </h3>
               <p className="text-white/60 leading-relaxed text-sm sm:text-base">{caseStudy.problem}</p>
             </section>
             <section>
               <h3 className="text-lg font-medium mb-3 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: caseStudy.color }} />
-                The Solution
+                What we built
               </h3>
               <p className="text-white/60 leading-relaxed text-sm sm:text-base">{caseStudy.solution}</p>
             </section>
@@ -87,7 +87,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
           <section className="bg-surface rounded-2xl p-6 sm:p-8 border border-white/10 shadow-2xl">
             <h3 className="text-lg font-medium mb-2 flex items-center gap-2">
               <Layout className="w-5 h-5 text-white/55" />
-              Architecture &amp; Flow
+              How it works
             </h3>
             <p className="text-white/50 text-sm mb-6 pb-6 border-b border-white/5">
               {caseStudy.architecture.description}
@@ -111,7 +111,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
           <section>
             <h3 className="text-lg font-medium mb-6 flex items-center gap-2 text-white/90">
               <ShieldAlert className="w-5 h-5 text-white/55" />
-              Key Challenges &amp; Fixes
+              Hard parts and how we solved them
             </h3>
             <div className="grid gap-6">
               {caseStudy.challenges.map((challenge, i) => (
@@ -121,10 +121,10 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
                     {challenge.title}
                   </h4>
                   <p className="text-sm text-white/50 leading-relaxed">
-                    <strong className="text-white/70 font-medium">Issue:</strong> {challenge.description}
+                    <strong className="text-white/70 font-medium">The problem:</strong> {challenge.description}
                   </p>
                   <p className="text-sm text-white/50 leading-relaxed">
-                    <strong className="text-white/70 font-medium">Fix:</strong> {challenge.fix}
+                    <strong className="text-white/70 font-medium">What we did:</strong> {challenge.fix}
                   </p>
                 </div>
               ))}
@@ -135,7 +135,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
           <section>
             <h3 className="text-lg font-medium mb-6 flex items-center gap-2 text-white/90">
               <Terminal className="w-5 h-5 text-white/55" />
-              Impact &amp; Metrics
+              In numbers
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {caseStudy.metrics.map((metric, i) => (
@@ -148,7 +148,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
                   >
                     {metric.value}
                   </div>
-                  <div className="text-[10px] uppercase tracking-widest font-mono text-white/50 font-semibold truncate">
+                  <div className="text-xs font-mono text-white/55 truncate">
                     {metric.label}
                   </div>
                 </div>
@@ -158,14 +158,14 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
 
           {/* Business Value */}
           <section className="space-y-4">
-            <h3 className="text-lg font-medium">Business Value</h3>
+            <h3 className="text-lg font-medium">What changed for the owner</h3>
             <p className="text-white/60 leading-relaxed text-sm sm:text-base">{caseStudy.businessValue}</p>
           </section>
 
           {/* Lessons */}
           {caseStudy.lessons && (
             <section className="space-y-4">
-              <h3 className="text-lg font-medium">Engineering Lessons</h3>
+              <h3 className="text-lg font-medium">What we learned</h3>
               <p className="text-white/60 leading-relaxed text-sm sm:text-base">{caseStudy.lessons}</p>
             </section>
           )}
@@ -173,7 +173,7 @@ export default function CaseStudyArticle({ caseStudy }: { caseStudy: CaseStudyWi
           {/* Future Improvements */}
           {caseStudy.futureImprovements && (
             <section className="border border-dashed border-white/20 p-6 rounded-2xl bg-white/[0.01]">
-              <h3 className="font-mono text-xs uppercase tracking-widest text-white/50 mb-2">Future Roadmap</h3>
+              <h3 className="font-mono text-xs text-white/50 mb-2">Ideas for later</h3>
               <p className="text-white/60 text-sm">{caseStudy.futureImprovements}</p>
             </section>
           )}

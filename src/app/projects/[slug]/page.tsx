@@ -67,7 +67,7 @@ export default async function CaseStudyPage({
           caseStudySchema(caseStudy),
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Case Studies", path: "/projects" },
+            { name: "Projects", path: "/projects" },
             { name: caseStudy.title, path: `/projects/${caseStudy.slug}` },
           ]),
         ])}
@@ -82,16 +82,16 @@ export default async function CaseStudyPage({
               className="text-white/70 hover:text-white transition-colors flex items-center gap-2 text-sm font-medium"
             >
               <ArrowLeft className="w-4 h-4" />
-              All case studies
+              All projects
             </Link>
-            <div className="font-mono text-xs text-white/55 uppercase tracking-widest">Case Study</div>
+            <div className="font-mono text-xs text-white/55">Case study</div>
           </div>
         </header>
 
         <main className="max-w-6xl mx-auto px-6 py-16 sm:py-24">
           {/* Breadcrumb trail */}
           <nav aria-label="Breadcrumb" className="mb-12">
-            <ol className="flex flex-wrap items-center gap-2 font-mono text-xs text-white/55 uppercase tracking-widest">
+            <ol className="flex flex-wrap items-center gap-2 font-mono text-xs text-white/55">
               <li>
                 <Link href="/" className="hover:text-white/70 transition-colors">
                   Home
@@ -100,7 +100,7 @@ export default async function CaseStudyPage({
               <li aria-hidden="true">/</li>
               <li>
                 <Link href="/projects" className="hover:text-white/70 transition-colors">
-                  Case Studies
+                  Projects
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
@@ -126,7 +126,7 @@ export default async function CaseStudyPage({
 
           {/* Next case study */}
           <div className="mt-24 pt-10 border-t border-white/10">
-            <span className="block font-mono text-xs uppercase tracking-widest text-white/55 mb-3">
+            <span className="block font-mono text-xs text-white/55 mb-3">
               Next case study
             </span>
             <Link
@@ -140,7 +140,7 @@ export default async function CaseStudyPage({
         </main>
 
         <footer className="py-12 border-t border-white/5 text-center text-sm text-white/50 font-mono">
-          Rishav Roy | Case Studies Archive
+          Rishav Roy, case studies
         </footer>
       </div>
     </div>
