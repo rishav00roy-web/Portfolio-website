@@ -17,7 +17,7 @@
   font-display: swap;
 }
 
-/* Portfolio (/v10) below the hero: Bespoke Stencil headings, Supreme text.
+/* Portfolio (/) below the hero: Bespoke Stencil headings, Supreme text.
    Fontshare, ITF Free Font License (free for commercial use; licenses/Fontshare-FFL.txt). */
 @font-face {
   font-family: 'Bespoke Stencil';
@@ -112,13 +112,13 @@
   --color-white: #f4ede3;
   --color-black: #0d0b09;
 
-  /* Section colour roles. The v5 page runs them inside .night (below), which
+  /* Section colour roles. The portfolio runs them inside .night (below), which
      remaps them to the hero's palette: paper = background, ink = text. */
   --color-paper: #f3ebdf;
   --color-paper-2: #eadfce;
   --color-ink: #1b140d;
   --color-rust: #b4531b;
-  /* v5: the AI work is lit by moonlight, the websites by the sun's amber. */
+  /* The AI work is lit by moonlight, the websites by the sun's amber. */
   --color-moon: #9fc2d6;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -324,7 +324,7 @@ body:has(main.studio) { background-color: #f3eee8; }
 .studio .font-display { text-transform: none; font-weight: 500; letter-spacing: -0.03em; }
 .studio ::selection { background-color: var(--s-accent); color: var(--s-bg); }
 
-/* v10 trail: a station's lamp lights when the walker reaches it. */
+/* Portfolio trail: a station's lamp lights when the walker reaches it. */
 .trail-lamp { transition: background-color 0.6s, border-color 0.6s, box-shadow 0.6s; }
 .trail-station.is-lit .trail-lamp { background-color: var(--color-rust); border-color: var(--color-rust); box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55); }
 @media (prefers-reduced-motion: reduce) { .trail-lamp { background-color: var(--color-rust); border-color: var(--color-rust); } }
@@ -438,7 +438,7 @@ a, button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .social-icon-wrapper .layer, .social-icon-wrapper .layer span { transition: none; } }
 
 /*
- * Portfolio palette (v10), from Rishav's swatches: Midnight Black #08090B,
+ * Portfolio palette, from Rishav's swatches: Midnight Black #08090B,
  * Soft Ivory #FAF8F3, Neon Lime #CDF22B. The hero keeps its sunset; the
  * sections below it and the contact take the new palette, kept dark.
  */
@@ -463,9 +463,9 @@ a, button { touch-action: manipulation; }
 .palette-ivory .night ::selection,
 .palette-ivory #contact ::selection { background-color: #cdf22b; color: #08090b; }
 body:has(main.palette-ivory) { background-color: #08090b; }
-/* v10: the script accents ("Roy", "before the sun sets") become Bespoke Stencil italic. */
+/* Portfolio: the script accents ("Roy", "before the sun sets") become Bespoke Stencil italic. */
 body:has(main.palette-ivory) .font-coffekan { font-style: italic; font-weight: 600; }
-/* v10 type, hero included (the "Roy" script keeps Coffekan); the chat and menu
+/* Portfolio type, hero included (the "Roy" script keeps Coffekan); the chat and menu
    follow too. The studio band keeps its own fonts (.studio sets them again inside). */
 body:has(main.palette-ivory) {
   --font-display: "Bespoke Stencil", sans-serif;
@@ -475,7 +475,7 @@ body:has(main.palette-ivory) {
   /* Bespoke Stencil defaults to old-style figures; keep phone numbers and dates even. */
   font-variant-numeric: lining-nums;
 }
-/* v10: the mesh fades out across the left of the page, where the words sit. */
+/* Portfolio: the mesh fades out across the left of the page, where the words sit. */
 .mesh-quiet-left {
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.18) 55%, #000 90%);
   mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.18) 55%, #000 90%);

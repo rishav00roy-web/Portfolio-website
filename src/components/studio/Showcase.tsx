@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bot, Globe, HeartHandshake, LayoutDashboard, LayoutGrid, MonitorSmartphone, Plug, Rows3, Search, Star } from "lucide-react";
-import { SupportStage } from "../v5/AIStage";
+import { SupportStage } from "../portfolio/AIStage";
 import { SkeletonImage } from "../Skeleton";
 import InvoicePrinterDemo from "./InvoicePrinterDemo";
 import Clients from "./Clients";

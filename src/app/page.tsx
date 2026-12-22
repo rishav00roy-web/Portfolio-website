@@ -1,8 +1,8 @@
 import { preload } from "react-dom";
-import AppV5 from "../AppV5";
+import PortfolioApp from "../PortfolioApp";
 import { profilePageSchema, jsonLd } from "../lib/schema";
 
-// The portfolio (formerly the /v10 preview). Title, description and share
+// The portfolio homepage. Title, description and share
 // image come from the root layout.
 export default function Home() {
   // The hero's faces, fetched with the HTML so the name never paints in a fallback font.
@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(profilePageSchema())} />
-      <AppV5 />
+      <PortfolioApp />
     </>
   );
 }

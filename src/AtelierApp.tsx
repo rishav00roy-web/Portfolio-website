@@ -9,7 +9,7 @@ import { gsap, ScrollTrigger } from "./lib/gsap";
 import Showcase from "./components/studio/Showcase";
 import Faq from "./components/studio/Faq";
 import { studioFont } from "./lib/studioFont";
-import { PaperContact } from "./components/v5/Paper";
+import { PaperContact } from "./components/portfolio/Paper";
 
 /**
  * Atelier Systems, the studio's own page (/atelier). Its own identity, not

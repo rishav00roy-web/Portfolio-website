@@ -7,9 +7,9 @@ import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger } from "./lib/gsap";
 import Hero from "./components/Hero";
 import Preloader from "./components/Preloader";
-import StudioLink from "./components/v5/StudioLink";
-import { PaperContact } from "./components/v5/Paper";
-import Journal from "./components/v10/Journal";
+import StudioLink from "./components/portfolio/StudioLink";
+import { PaperContact } from "./components/portfolio/Paper";
+import Journal from "./components/portfolio/Journal";
 import KineticGrid from "./components/KineticGrid";
 import SiteNav from "./components/SiteNav";
 
@@ -20,7 +20,7 @@ const CommandMenu = dynamic(() => import("./components/CommandMenu"), { ssr: fal
  * The studio band leads to /atelier; the journal tells the story, the trail
  * of experience and what Rishav carries; then the contact.
  */
-export default function AppV5() {
+export default function PortfolioApp() {
   const prefersReduced = useReducedMotion();
   const lenisRef = useRef<LenisRef>(null);
 

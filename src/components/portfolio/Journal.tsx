@@ -6,7 +6,7 @@ import { bio, certificates, education, experience, languages, PROFILE, skills } 
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 /*
- * v10, the portfolio told as an evening walk down from the hero's mountains.
+ * The portfolio told as an evening walk down from the hero's mountains.
  * - The story: the opening paragraph sits in the dark and each word lights
  *   up as you read down to it, like the last sun catching the ridge.
  * - The trail: experience as stations on a mountain path that draws itself
