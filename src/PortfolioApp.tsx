@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ReactLenis, type LenisRef } from "lenis/react";
-import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger } from "./lib/gsap";
 import Hero from "./components/Hero";
 import Preloader from "./components/Preloader";
@@ -12,8 +11,6 @@ import { PaperContact } from "./components/portfolio/Paper";
 import Journal from "./components/portfolio/Journal";
 import KineticGrid from "./components/KineticGrid";
 import SiteNav from "./components/SiteNav";
-
-const CommandMenu = dynamic(() => import("./components/CommandMenu"), { ssr: false });
 
 /**
  * The portfolio (homepage): the sunset hero, then midnight, ivory and lime.
@@ -54,7 +51,6 @@ export default function PortfolioApp() {
           <Journal />
         </div>
         <PaperContact />
-        <CommandMenu />
       </main>
     </>
   );

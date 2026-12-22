@@ -115,13 +115,6 @@ export default function ChatBot() {
     setIsOpen(true);
   };
 
-  // The command-menu trigger is fixed bottom-left. On phones the chat panel
-  // spans nearly the full width, so publish open state and let CSS hide it.
-  useEffect(() => {
-    document.documentElement.setAttribute("data-chat-open", String(isOpen));
-    return () => document.documentElement.removeAttribute("data-chat-open");
-  }, [isOpen]);
-
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages, isLoading]);
