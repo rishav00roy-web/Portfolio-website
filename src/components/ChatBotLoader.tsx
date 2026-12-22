@@ -14,6 +14,9 @@ export default function ChatBotLoader() {
   // The chat lives in the root layout, so it survives client-side navigation.
   // Keying it by site gives the portfolio and Atelier separate conversations:
   // crossing between / and /atelier remounts it with an empty history.
-  const site = usePathname()?.startsWith("/atelier") ? "atelier" : "portfolio";
+  const path = usePathname();
+  // Preview branch: keep the Blender hero clean on the homepage.
+  if (path === "/") return null;
+  const site = path?.startsWith("/atelier") ? "atelier" : "portfolio";
   return <ChatBot key={site} />;
 }

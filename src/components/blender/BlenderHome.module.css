@@ -1,0 +1,331 @@
+.root {
+  --ink: #08090b;
+  --ivory: #faf8f3;
+  --gold: #c9a15a;
+  --lime: #cdf22b;
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: "Supreme", system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------ preloader */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.root[data-phase="loading"] .loader {
+  pointer-events: auto;
+}
+.loaderSvg {
+  position: relative;
+  z-index: 2;
+  width: min(46vmin, 320px);
+  height: min(46vmin, 320px);
+  overflow: visible;
+}
+.drop {
+  fill: var(--lime);
+  filter: url(#inkEdge);
+  animation: drop 1s cubic-bezier(0.55, 0, 0.9, 0.4) both;
+}
+@keyframes drop {
+  0% { transform: translateY(-60px) scale(0.6, 1.5); opacity: 0; }
+  20% { opacity: 1; }
+  80% { transform: translateY(0) scale(0.9, 1.15); }
+  90% { transform: translateY(0) scale(1.5, 0.7); }
+  100% { transform: translateY(0) scale(1); }
+}
+.drop, .ring, .shard {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+}
+.ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 0.2s linear;
+}
+.root[data-phase="cracking"] .ring,
+.root[data-phase="cracking"] .drop {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.shard {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+  transform: rotate(-90deg);
+  animation: shard 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes shard {
+  to {
+    transform: rotate(calc(-90deg + var(--a) * 0.15)) translate(calc(cos(var(--a)) * 22px), calc(sin(var(--a)) * 22px)) scale(1.08);
+    opacity: 0;
+  }
+}
+.counter {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(50% + min(23vmin, 160px) + 28px);
+  transform: translateX(-50%);
+  font-family: "Bespoke Stencil", serif;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  color: rgba(250, 248, 243, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.root[data-phase="cracking"] .counter {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------ hero */
+.track {
+  position: relative;
+  height: 260vh;
+  height: 260svh;
+}
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #0b0c12;
+}
+/* Each plate is rendered with half a frame of extra scene below the view,
+   so it can travel upward on scroll without showing an edge. --w is sized
+   so the visible frame (16:10 desktop, 9:16 phone) always covers the screen. */
+.plate {
+  --w: max(100vw, 160svh);
+  --frame-h: calc(var(--w) / 1.6);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc((100svh - var(--frame-h)) / 2);
+  width: var(--w);
+  will-change: transform;
+}
+.plate picture,
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plate img {
+  user-select: none;
+  transform-origin: 50% 30%;
+}
+
+/* entrance: plates settle from a slow push-in once the ink opens */
+.plate img {
+  transform: scale(1.12);
+  transition: transform 2.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.revealing .plate img {
+  transform: scale(1);
+}
+.revealing .plate:nth-child(1) img { transition-delay: 0s; }
+.revealing .plate:nth-child(2) img { transition-delay: 0.05s; }
+.revealing .plate:nth-child(3) img { transition-delay: 0.1s; }
+.revealing .plate:nth-child(4) img { transition-delay: 0.15s; }
+.revealing .plate:nth-child(5) img { transition-delay: 0.22s; }
+.revealing .plate:nth-child(6) img { transition-delay: 0.3s; }
+
+/* drifting mist between the depth plates */
+.mist {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  pointer-events: none;
+  will-change: transform;
+}
+.mistA {
+  top: 44%;
+  height: 26%;
+  background:
+    radial-gradient(60% 50% at 30% 55%, rgba(214, 178, 140, 0.32), transparent 70%),
+    radial-gradient(50% 45% at 75% 50%, rgba(200, 170, 140, 0.26), transparent 70%);
+  filter: blur(18px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.mistB {
+  top: 60%;
+  height: 30%;
+  background:
+    radial-gradient(55% 50% at 60% 60%, rgba(180, 150, 128, 0.24), transparent 72%),
+    radial-gradient(45% 40% at 15% 50%, rgba(190, 160, 135, 0.2), transparent 72%);
+  filter: blur(24px);
+  animation: drift 34s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  from { translate: -4% 0; }
+  to { translate: 4% 0; }
+}
+
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 25%;
+  margin: 0;
+  text-align: center;
+  font-family: "Melodrama", serif;
+  font-weight: 700;
+  font-size: clamp(5.5rem, 23vw, 26rem);
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+  text-shadow: 0 0 60px rgba(8, 9, 11, 0.25);
+  will-change: transform;
+  white-space: nowrap;
+}
+.name > span:not(.srOnly) {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  filter: blur(8px);
+  transition: opacity 1.2s ease, transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease;
+  transition-delay: calc(0.5s + var(--i) * 0.07s);
+}
+.revealing .name > span:not(.srOnly) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.copy {
+  position: absolute;
+  left: clamp(1.25rem, 5vw, 5rem);
+  bottom: clamp(5rem, 13vh, 9rem);
+  max-width: 34rem;
+}
+.copy > * {
+  opacity: 0;
+}
+.revealing .copy > * {
+  animation: rise 1.2s 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.revealing .copy > * + * {
+  animation-delay: 1.45s;
+}
+@keyframes rise {
+  from { opacity: 0; translate: 0 24px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.tagline {
+  margin: 0;
+  font-family: "Bespoke Stencil", serif;
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+  line-height: 1.1;
+  color: var(--ivory);
+}
+.meta {
+  margin: 0.9rem 0 0;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  letter-spacing: 0.04em;
+  color: rgba(250, 248, 243, 0.72);
+}
+
+.scrollCue {
+  position: absolute;
+  right: clamp(1.25rem, 5vw, 5rem);
+  bottom: clamp(5rem, 13vh, 9rem);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(250, 248, 243, 0.7);
+  opacity: 0;
+}
+.revealing .scrollCue {
+  animation: rise 1s 1.8s ease both;
+}
+.scrollCue i {
+  display: block;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(var(--gold), transparent);
+  animation: cue 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes cue {
+  0% { transform: scaleY(0); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+.dusk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--ink) 30%, rgba(8, 9, 11, 0.7) 70%, rgba(8, 9, 11, 0.2));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ next chapter */
+.next {
+  min-height: 90vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: var(--ink);
+}
+.chapter {
+  margin: 0 0 1.2rem;
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.next h2 {
+  margin: 0;
+  font-family: "Bespoke Stencil", serif;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 1;
+}
+
+@media (orientation: portrait) {
+  .plate {
+    --w: max(100vw, 56.25svh);
+    --frame-h: calc(var(--w) * 1.7778);
+  }
+  .name {
+    top: 21%;
+    font-size: clamp(4.5rem, 25vw, 14rem);
+  }
+  .copy {
+    right: 1.25rem;
+    bottom: 6.5rem;
+  }
+  .scrollCue {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist { animation: none; }
+  .plate img, .name > span:not(.srOnly) { transition: none; }
+}

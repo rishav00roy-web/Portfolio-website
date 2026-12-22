@@ -1,18 +1,10 @@
 import { preload } from "react-dom";
-import PortfolioApp from "../PortfolioApp";
-import { profilePageSchema, jsonLd } from "../lib/schema";
+import BlenderHome from "../components/blender/BlenderHome";
 
-// The portfolio homepage. Title, description and share
-// image come from the root layout.
+// Preview branch only: the Blender hero (ink preloader + dusk cliff parallax).
 export default function Home() {
-  // The hero's faces, fetched with the HTML so the name never paints in a fallback font.
   preload("/fonts/Melodrama-Bold.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload("/fonts/BespokeStencil-Variable.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload("/fonts/Supreme-Variable.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(profilePageSchema())} />
-      <PortfolioApp />
-    </>
-  );
+  return <BlenderHome />;
 }
