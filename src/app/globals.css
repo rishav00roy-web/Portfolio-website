@@ -546,3 +546,51 @@ body:has(main.palette-ivory) {
   .skeleton::after { animation: skeleton-shimmer 1.4s ease-in-out infinite; }
 }
 @keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+
+/* Homepage preloader (src/components/Preloader.tsx), adapted from the
+   Annnimate gooey preloader. The page shows through a hole that opens from
+   the middle of the disc: --gp-r is its radius. */
+.gp_loader {
+  --gp-bg: #0d0b09;
+  --gp-blob: #f5b301;
+  --gp-margin: clamp(20px, 2.8vw, 48px);
+  --gp-count: clamp(72px, 10vw, 176px);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: var(--gp-bg);
+  color: #faf8f3;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--gp-r, 0px), #000 calc(var(--gp-r, 0px) + 1px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--gp-r, 0px), #000 calc(var(--gp-r, 0px) + 1px));
+}
+.gp_goo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.gp_blobs { fill: var(--gp-blob); }
+.gp_mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--gp-mark, 64px);
+  line-height: 1;
+  color: var(--gp-bg);
+  visibility: hidden;
+  pointer-events: none;
+}
+.gp_count {
+  position: absolute;
+  left: var(--gp-margin);
+  bottom: calc(var(--gp-margin) - 0.12em);
+  margin: 0;
+  display: flex;
+  overflow: clip;
+  font-family: 'Supreme', var(--font-sans), sans-serif;
+  font-size: var(--gp-count);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.gp_digit { display: block; height: 1em; overflow: clip; }
+.gp_strip { display: flex; flex-direction: column; }
+.gp_cell { display: block; height: 1em; min-width: 0.56em; text-align: right; }

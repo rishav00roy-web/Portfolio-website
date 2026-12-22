@@ -85,7 +85,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={jsonLd([personSchema(), websiteSchema()])}
         />
         <noscript>
-          <style>{`main { opacity: 1 !important; }`}</style>
+          <style>{`main { opacity: 1 !important; } [data-preloader] { display: none !important; }`}</style>
         </noscript>
         {children}
         <ChatBotLoader />

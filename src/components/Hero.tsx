@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { PRELOADER_FLAG, PRELOADER_REVEAL } from "./Preloader";
 
 /*
  * The hero is one photograph split into two plates: the sky, and the ridge
@@ -38,8 +39,13 @@ export default function Hero() {
         // Intro: the letters rise from behind the ridge (the name layer sits
         // under the ridge plate, so the mountain itself is the mask), then
         // the signature writes itself and the line beneath settles in.
+        // It waits for the preloader to open, so it never plays under the
+        // cover or snaps from a finished frame (see Preloader.tsx).
         const split = SplitText.create("[data-hero-name]", { type: "chars" });
-        const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
+        const intro = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
+        const start = () => intro.play();
+        const covered = document.querySelector("[data-preloader]") && !document.documentElement.dataset[PRELOADER_FLAG];
+        if (covered) window.addEventListener(PRELOADER_REVEAL, start, { once: true });
         intro
           .from(split.chars, { yPercent: 115, duration: 1.6, stagger: 0.06 }, 0.15)
           .from("[data-hero-sun]", { opacity: 0, scale: 0.6, duration: 2.2, ease: "power2.out" }, 0)
@@ -50,6 +56,7 @@ export default function Hero() {
             0.9,
           )
           .from("[data-hero-line]", { y: 24, duration: 1.2, stagger: 0.08 }, 0.5);
+        if (!covered) start();
 
         // Scroll: the name sets behind the peaks like the sun.
         gsap
@@ -64,7 +71,10 @@ export default function Hero() {
           .to("[data-hero-chrome]", { opacity: 0, y: -32, duration: 0.28 }, 0)
           .to("[data-hero-dusk]", { opacity: 0.72, duration: 0.55 }, 0.45);
 
-        return () => split.revert();
+        return () => {
+          window.removeEventListener(PRELOADER_REVEAL, start);
+          split.revert();
+        };
       });
       return () => mm.revert();
     },
