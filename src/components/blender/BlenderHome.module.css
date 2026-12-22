@@ -60,10 +60,28 @@
   stroke: var(--gold);
   stroke-width: 0.5;
   transform: rotate(-90deg);
-  animation: shard 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  stroke-width: 0.8;
+  animation: shard 0.75s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+}
+/* lime ink bursting out through the cracked ring */
+.burst {
+  fill: var(--lime);
+  filter: url(#inkEdge);
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  animation: burst 0.6s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes burst {
+  0% { transform: scale(0.15); opacity: 0.95; }
+  70% { opacity: 0.85; }
+  100% { transform: scale(7); opacity: 0; }
 }
 @keyframes shard {
-  to {
+  0%, 28% {
+    transform: rotate(-90deg);
+    opacity: 1;
+  }
+  100% {
     transform: rotate(calc(-90deg + var(--a) * 0.15)) translate(calc(cos(var(--a)) * 22px), calc(sin(var(--a)) * 22px)) scale(1.08);
     opacity: 0;
   }
@@ -93,8 +111,8 @@
 /* ------------------------------------------------------------ hero */
 .track {
   position: relative;
-  height: 260vh;
-  height: 260svh;
+  height: 230vh;
+  height: 230svh;
 }
 .scene {
   position: sticky;
@@ -285,11 +303,13 @@
 
 /* ------------------------------------------------------------ next chapter */
 .next {
-  min-height: 90vh;
+  min-height: 70vh;
   display: grid;
   place-content: center;
   text-align: center;
-  padding: 4rem 1.5rem;
+  padding: 2rem 1.5rem 6rem;
+  margin-top: -20vh;
+  position: relative;
   background: var(--ink);
 }
 .chapter {
@@ -313,15 +333,36 @@
     --frame-h: calc(var(--w) * 1.7778);
   }
   .name {
-    top: 21%;
+    top: 23%;
     font-size: clamp(4.5rem, 25vw, 14rem);
   }
   .copy {
     right: 1.25rem;
-    bottom: 6.5rem;
+    top: 43%;
+    bottom: auto;
   }
   .scrollCue {
     display: none;
+  }
+}
+
+/* short landscape phones: size the name by height so nothing collides */
+@media (orientation: landscape) and (max-height: 500px) {
+  .name {
+    top: 10%;
+    font-size: 36svh;
+  }
+  .copy {
+    bottom: 1.25rem;
+  }
+  .tagline {
+    font-size: clamp(1.15rem, 6svh, 1.6rem);
+  }
+  .meta {
+    display: none;
+  }
+  .scrollCue {
+    bottom: 1.25rem;
   }
 }
 

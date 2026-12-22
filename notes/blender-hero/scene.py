@@ -226,6 +226,15 @@ rm = bpy.data.materials.new("RiverMat"); rm.use_nodes = True
 rb = rm.node_tree.nodes["Principled BSDF"]
 rb.inputs["Base Color"].default_value = (0.01, 0.012, 0.015, 1)
 rb.inputs["Roughness"].default_value = 0.05
+# fade the water into the valley mist with distance, so it never ends on a hard edge
+_n = rm.node_tree.nodes; _l = rm.node_tree.links
+_cam = _n.new("ShaderNodeCameraData"); _mr = _n.new("ShaderNodeMapRange")
+_mr.inputs["From Min"].default_value = 60; _mr.inputs["From Max"].default_value = 700; _mr.inputs["To Max"].default_value = 0.75
+_l.new(_cam.outputs["View Distance"], _mr.inputs["Value"])
+_em = _n.new("ShaderNodeEmission"); _em.inputs["Color"].default_value = (0.62, 0.42, 0.28, 1)
+_mx = _n.new("ShaderNodeMixShader"); _out = _n["Material Output"]
+_l.new(_mr.outputs[0], _mx.inputs[0]); _l.new(rb.outputs[0], _mx.inputs[1]); _l.new(_em.outputs[0], _mx.inputs[2])
+_l.new(_mx.outputs[0], _out.inputs[0])
 river = grid_mesh("River", np.linspace(-1800, 1800, 8), np.linspace(380, 1700, 8), river_z, c_mid)
 river.data.materials.append(rm)
 
@@ -238,7 +247,7 @@ def low_z(X, Y):
 low = grid_mesh("LowHills", np.linspace(-700, 700, 760), np.linspace(30, 400, 320), low_z, c_low)
 low.data.materials.append(mat_terrain("LowMat", (0.018, 0.02, 0.022), near=40, far=600, maxfog=0.75,
                                       haze=(0.12, 0.11, 0.16), emit=1.0, mist=(0.66, 0.44, 0.28), mist_max=0.35, mist_hi=-62))
-river2 = grid_mesh("River2", np.linspace(-700, 700, 6), np.linspace(30, 400, 6), river_z, c_low)
+river2 = grid_mesh("River2", np.linspace(-700, 700, 6), np.linspace(-60, 400, 6), river_z, c_low)
 river2.data.materials.append(rm)
 
 # ---------------------------------------------------------------- CLIFF + HERO
@@ -269,7 +278,7 @@ for i, (axis_, sc, st) in enumerate((("X", 1.3, 1.4), ("Y", 1.1, 1.2), ("X", 0.3
 HX, HY = CLIFF_X + 0.2, 11.6
 ink = mat_simple("Ink", (0.012, 0.012, 0.014), rough=0.55)
 gold = mat_simple("Gold", (0.85, 0.62, 0.30), rough=0.25, metal=1.0)
-lime = mat_simple("Lime", (0.80, 0.95, 0.17), emit=(0.80, 0.95, 0.17), strength=2.5)
+lime = mat_simple("Lime", (0.80, 0.95, 0.17), emit=(0.80, 0.95, 0.17), strength=1.2)
 skin = mat_simple("Skin", (0.16, 0.10, 0.08), rough=0.6)
 
 def add(prim, mat, **kw):
@@ -303,18 +312,19 @@ coat.modifiers.new("solid", "SOLIDIFY").thickness = 0.02
 add("primitive_cylinder_add", ink, radius=0.2, depth=0.55, location=(HX, HY, base_z + 1.55)).scale = (1.15, 0.75, 1)
 add("primitive_cone_add", ink, radius1=0.24, radius2=0.12, depth=0.22, location=(HX, HY + 0.02, base_z + 1.85))
 # head + spiky hair
-add("primitive_uv_sphere_add", skin, radius=0.13, location=(HX, HY - 0.01, base_z + 2.0)).scale = (0.9, 0.95, 1.1)
-for i in range(11):
-    a = -1.2 + i * 0.24
-    h = add("primitive_cone_add", ink, vertices=6, radius1=0.05, depth=0.2 + 0.06 * random.random(),
-            location=(HX + 0.09 * math.sin(a), HY + 0.03 + 0.04 * math.cos(a), base_z + 2.12))
-    rotated(h, rx=-25 + 10 * random.random(), ry=math.degrees(a) * 0.8, rz=0)
+add("primitive_uv_sphere_add", skin, radius=0.13, location=(HX, HY + 0.01, base_z + 2.0)).scale = (0.9, 0.95, 1.1)
+# he faces the valley, so the camera sees a mass of dark, wind-swept hair
+add("primitive_uv_sphere_add", ink, radius=0.142, location=(HX, HY - 0.025, base_z + 2.03)).scale = (0.95, 0.9, 1.08)
+for i in range(16):
+    a = -1.4 + i * 0.19
+    h = add("primitive_cone_add", ink, vertices=6, radius1=0.055, depth=0.24 + 0.1 * random.random(),
+            location=(HX + 0.11 * math.sin(a), HY - 0.04 + 0.03 * math.cos(a), base_z + 2.06 + 0.06 * math.cos(a)))
+    rotated(h, rx=-(55 + 20 * random.random()), ry=math.degrees(a) * 0.9, rz=0)
 # arms: left hangs, right reaches up to the pen on the shoulder
 add("primitive_cylinder_add", ink, radius=0.065, depth=0.62, location=(HX - 0.27, HY, base_z + 1.4))
 ra = rotated(add("primitive_cylinder_add", ink, radius=0.065, depth=0.55, location=(HX + 0.3, HY - 0.05, base_z + 1.72)), ry=-35, rx=10)
 # one lime-stitched sleeve: a thin glowing seam running down the right arm
-seam = rotated(add("primitive_cylinder_add", lime, radius=0.069, depth=0.04, location=(HX + 0.33, HY - 0.05, base_z + 1.67)), ry=-35, rx=10)
-seam2 = rotated(add("primitive_cylinder_add", lime, radius=0.069, depth=0.03, location=(HX + 0.25, HY - 0.05, base_z + 1.79)), ry=-35, rx=10)
+seam = rotated(add("primitive_cylinder_add", lime, vertices=8, radius=0.006, depth=0.5, location=(HX + 0.3, HY - 0.115, base_z + 1.72)), ry=-35, rx=10)
 # the giant drafting pen, resting on the right shoulder and angled up behind him
 pen_len = 2.5
 pen = rotated(add("primitive_cylinder_add", ink, vertices=24, radius=0.05, depth=pen_len,
@@ -328,7 +338,7 @@ rotated(add("primitive_cone_add", gold, vertices=24, radius1=0.05, radius2=0.004
             location=pc - axis * (pen_len / 2 + 0.16)), ry=128)
 
 # rim light on the hero from the sunset side
-rim_d = bpy.data.lights.new("Rim", "AREA"); rim_d.energy = 60; rim_d.size = 2; rim_d.color = (1.0, 0.72, 0.42)
+rim_d = bpy.data.lights.new("Rim", "AREA"); rim_d.energy = 110; rim_d.size = 2; rim_d.color = (1.0, 0.72, 0.42)
 rim = bpy.data.objects.new("Rim", rim_d); c_cliff.objects.link(rim)
 rim.location = (HX - 2.5, HY + 4, base_z + 3)
 rim.rotation_euler = (Vector((HX, HY, base_z + 1.4)) - rim.location).to_track_quat("-Z", "Y").to_euler()

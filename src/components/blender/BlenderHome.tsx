@@ -14,16 +14,16 @@ type Layer = { id: string; depth: number; z: number };
 
 // depth: how far the plate travels over the whole hero scroll, in viewport heights.
 const LAYERS: Layer[] = [
-  { id: "sky", depth: 0.03, z: 1 },
-  { id: "far", depth: 0.07, z: 2 },
-  { id: "mid", depth: 0.13, z: 3 },
-  { id: "low", depth: 0.2, z: 5 },
-  { id: "cliff", depth: 0.32, z: 8 },
-  { id: "fg", depth: 0.45, z: 9 },
+  { id: "sky", depth: 0, z: 1 },
+  { id: "far", depth: 0.06, z: 2 },
+  { id: "mid", depth: 0.14, z: 3 },
+  { id: "low", depth: 0.24, z: 5 },
+  { id: "cliff", depth: 0.38, z: 8 },
+  { id: "fg", depth: 0.5, z: 9 },
 ];
 
 const NAME = "RISHAV";
-const MIN_LOADER_MS = 2200;
+const MIN_LOADER_MS = 1400;
 
 function plate(id: string, kind: "d" | "m") {
   return `/blender/${kind}/${id}.webp`;
@@ -91,8 +91,8 @@ export default function BlenderHome() {
     const c = wipeRef.current;
     if (!c) return;
     const maxR = Math.hypot(window.innerWidth, window.innerHeight) * 0.75;
-    const start = performance.now() + 380;
-    const dur = 1250;
+    const start = performance.now() + 170;
+    const dur = 850;
     let raf = 0;
     const step = () => {
       const t = Math.max(0, Math.min(1, (performance.now() - start) / dur));
@@ -114,6 +114,7 @@ export default function BlenderHome() {
     const name = scene.querySelector<HTMLElement>("[data-name]");
     const copy = scene.querySelector<HTMLElement>("[data-copy]");
     const dusk = scene.querySelector<HTMLElement>("[data-dusk]");
+    const cue = scene.querySelector<HTMLElement>("[data-cue]");
     const mists = Array.from(scene.querySelectorAll<HTMLElement>("[data-mist]"));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cur = 0;
@@ -129,7 +130,7 @@ export default function BlenderHome() {
         p.style.transform = `translate3d(0, ${(-d * cur * vh).toFixed(1)}px, 0)`;
       }
       if (name) {
-        name.style.transform = `translate3d(0, ${(-0.26 * cur * vh).toFixed(1)}px, 0)`;
+        name.style.transform = `translate3d(0, ${(-0.3 * cur * vh).toFixed(1)}px, 0)`;
         name.style.letterSpacing = `${(0.02 + cur * 0.05).toFixed(3)}em`;
       }
       if (copy) {
@@ -140,6 +141,7 @@ export default function BlenderHome() {
         m.style.transform = `translate3d(0, ${(-(0.16 + i * 0.1) * cur * vh).toFixed(1)}px, 0)`;
         m.style.opacity = String(0.55 + cur * 0.45);
       });
+      if (cue) cue.style.opacity = String(Math.max(0, 1 - cur * 5));
       if (dusk) dusk.style.opacity = String(Math.max(0, (cur - 0.45) / 0.55));
       raf = requestAnimationFrame(loop);
     };
@@ -169,6 +171,7 @@ export default function BlenderHome() {
               r="46"
               style={{ strokeDasharray: ringLen, strokeDashoffset: ringLen * (1 - count / 100) }}
             />
+            {phase === "cracking" && <circle className={styles.burst} cx="50" cy="50" r="10" />}
             {phase === "cracking" &&
               [0, 1, 2, 3, 4, 5].map((i) => (
                 <circle
@@ -236,7 +239,7 @@ export default function BlenderHome() {
             <p className={styles.meta}>Web developer · Jorhat, Assam</p>
           </div>
 
-          <div className={styles.scrollCue} style={{ zIndex: 10 }}>
+          <div className={styles.scrollCue} data-cue style={{ zIndex: 10 }}>
             <span>Scroll</span>
             <i />
           </div>
