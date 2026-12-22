@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import AtelierMakeover from "@/components/makeover/AtelierMakeover";
+import AtelierPrint from "@/components/print/AtelierPrint";
 import { faqSchema, jsonLd, studioSchema } from "@/lib/schema";
 import { FAQ, SERVICES } from "@/lib/studio";
 
@@ -20,7 +20,7 @@ export default function AtelierPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([studioSchema(SERVICES), faqSchema(FAQ)])} />
-      <AtelierMakeover />
+      <AtelierPrint />
     </>
   );
 }
