@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Download } from "lucide-react";
 import { bio, certificates, education, experience, languages, PROFILE, skills } from "@/lib/profile";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useEditorialMotion } from "@/lib/motion";
 
 /*
  * The portfolio told as an evening walk down from the hero's mountains.
@@ -69,17 +70,12 @@ export default function Journal() {
           });
         });
 
-        gsap.set("[data-rise]", { y: 30, opacity: 0 });
-        ScrollTrigger.batch("[data-rise]", {
-          start: "top 88%",
-          once: true,
-          onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.1, stagger: 0.05, ease: "expo.out", clearProps: "transform,opacity" }),
-        });
       });
       return () => mm.revert();
     },
     { scope: root },
   );
+  useEditorialMotion(root);
 
   return (
     <div ref={root} id="about" className="relative">
@@ -130,7 +126,7 @@ export default function Journal() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
           <div>
             <div className="lg:sticky lg:top-28">
-              <h2 id="j-trail" data-rise className="font-display text-5xl sm:text-6xl leading-[0.95] tracking-[-0.015em]">
+              <h2 id="j-trail" data-reveal className="font-display text-5xl sm:text-6xl leading-[0.95] tracking-[-0.015em]">
                 The way here
               </h2>
               <p data-rise className="mt-5 max-w-sm text-lg leading-relaxed text-ink/60">
@@ -184,7 +180,7 @@ export default function Journal() {
 
       {/* ─────────── The pack ─────────── */}
       <section aria-labelledby="j-pack" className="mx-auto max-w-[1440px] px-6 sm:px-12 xl:px-20 pt-36 sm:pt-52 pb-28 sm:pb-40">
-        <h2 id="j-pack" data-rise className="font-display text-5xl sm:text-6xl leading-[0.95] tracking-[-0.015em]">
+        <h2 id="j-pack" data-reveal className="font-display text-5xl sm:text-6xl leading-[0.95] tracking-[-0.015em]">
           What I carry
         </h2>
         <div className="mt-14 grid gap-x-12 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">

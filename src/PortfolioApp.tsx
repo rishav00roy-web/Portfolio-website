@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ReactLenis, type LenisRef } from "lenis/react";
 import { gsap, ScrollTrigger } from "./lib/gsap";
+import { usePauseOffscreen } from "./lib/motion";
 import Hero from "./components/Hero";
 import Preloader from "./components/Preloader";
 import StudioLink from "./components/portfolio/StudioLink";
@@ -11,6 +12,7 @@ import { PaperContact } from "./components/portfolio/Paper";
 import Journal from "./components/portfolio/Journal";
 import KineticGrid from "./components/KineticGrid";
 import SiteNav from "./components/SiteNav";
+import MotionScope from "./components/MotionScope";
 
 /**
  * The portfolio (homepage): the sunset hero, then midnight, ivory and lime.
@@ -20,6 +22,7 @@ import SiteNav from "./components/SiteNav";
 export default function PortfolioApp() {
   const prefersReduced = useReducedMotion();
   const lenisRef = useRef<LenisRef>(null);
+  usePauseOffscreen();
 
   // GSAP's ticker drives Lenis, and Lenis scrolls drive ScrollTrigger.
   useEffect(() => {
@@ -47,7 +50,9 @@ export default function PortfolioApp() {
         {/* The cursor-reactive mesh shows through behind the content */}
         <KineticGrid color="#CDF22B" baseOpacity={0.03} boost={0.22} className="mesh-quiet-left" />
         <div className="night afterglow relative z-20 bg-transparent text-ink">
-          <StudioLink />
+          <MotionScope>
+            <StudioLink />
+          </MotionScope>
           <Journal />
         </div>
         <PaperContact />

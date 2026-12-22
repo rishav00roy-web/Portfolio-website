@@ -641,3 +641,6 @@ body:has(main.palette-ivory) {
   .sn_bar, .sn_panel, .sn_icon i, .sn_head, .sn_cols li, .sn_foot { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   .sn_bar.is-hidden { transform: none; }
 }
+
+/* Loops off screen stand still (usePauseOffscreen in lib/motion.ts). */
+[data-loop][data-offscreen], [data-loop][data-offscreen] * { animation-play-state: paused !important; }

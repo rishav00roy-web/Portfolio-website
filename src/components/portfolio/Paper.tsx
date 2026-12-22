@@ -7,28 +7,14 @@ import Link from "next/link";
 import ContactForm from "../ContactForm";
 import SocialRow from "./SocialRow";
 import { PROFILE } from "@/lib/profile";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useEditorialMotion } from "@/lib/motion";
 
 /**
  * One cheap entrance for these sections: `[data-rise]` blocks lift in as they
  * arrive, batched so a row moves together. Transform and opacity only.
  */
 function useRise(scope: React.RefObject<HTMLElement | null>) {
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set("[data-rise]", { y: 36, opacity: 0 });
-        ScrollTrigger.batch("[data-rise]", {
-          start: "top 90%",
-          once: true,
-          onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1, stagger: 0.08, ease: "expo.out", clearProps: "transform,opacity" }),
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope },
-  );
+  useEditorialMotion(scope);
 }
 
 /* ───────────────────────── About ───────────────────────── */
@@ -53,7 +39,7 @@ export function PaperContact({ studio = false }: { studio?: boolean }) {
         <div className="relative text-center lg:text-left">
           {studio ? (
             <>
-              <h2 data-rise className="font-display text-[11vw] sm:text-7xl leading-[0.95]">
+              <h2 data-reveal className="font-display text-[11vw] sm:text-7xl leading-[0.95]">
                 Start a project<span className="text-accent">.</span>
               </h2>
               {/* The AS mark's swash, underlining the invitation */}
@@ -66,7 +52,7 @@ export function PaperContact({ studio = false }: { studio?: boolean }) {
             </>
           ) : (
             <>
-              <h2 data-rise className="font-display uppercase text-[13vw] sm:text-7xl xl:text-8xl leading-[0.86] tracking-[-0.02em]">
+              <h2 data-reveal className="font-display uppercase text-[13vw] sm:text-7xl xl:text-8xl leading-[0.86] tracking-[-0.02em]">
                 Let&apos;s build{" "}
                 <br />
                 something

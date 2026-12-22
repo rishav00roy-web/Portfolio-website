@@ -102,7 +102,7 @@ export default function StudioHero() {
                 Yes, a dealer near you is free tomorrow morning. Shall I book the pickup?
               </p>
               {/* And it keeps going: a typing indicator */}
-              <p className="typing mt-2 flex w-fit gap-1 rounded-2xl rounded-bl-md bg-ink/[0.07] px-3.5 py-3">
+              <p data-loop className="typing mt-2 flex w-fit gap-1 rounded-2xl rounded-bl-md bg-ink/[0.07] px-3.5 py-3">
                 <span className="size-1.5 rounded-full bg-ink/60" />
                 <span className="size-1.5 rounded-full bg-ink/60" />
                 <span className="size-1.5 rounded-full bg-ink/60" />

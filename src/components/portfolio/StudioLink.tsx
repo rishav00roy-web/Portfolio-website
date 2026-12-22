@@ -44,7 +44,7 @@ export default function StudioLink({ href = "/atelier" }: { href?: string }) {
               <Image src="/brand/atelier-monogram.webp" alt="Atelier Systems logo" width={357} height={292} className="h-auto w-10" />
               Where my client work lives
             </p>
-            <h2 id="studio-link-title" className="mt-6 font-display text-6xl leading-[0.9] sm:text-7xl xl:text-8xl">
+            <h2 id="studio-link-title" data-reveal className="mt-6 font-display text-6xl leading-[0.9] sm:text-7xl xl:text-8xl">
               Atelier Systems<span className="text-[var(--s-accent)]">.</span>
             </h2>
             {/* The swash from the AS mark */}

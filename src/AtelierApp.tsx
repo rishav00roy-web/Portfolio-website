@@ -6,8 +6,10 @@ import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { ReactLenis, type LenisRef } from "lenis/react";
 import { gsap, ScrollTrigger } from "./lib/gsap";
+import { usePauseOffscreen } from "./lib/motion";
 import Showcase from "./components/studio/Showcase";
 import Faq from "./components/studio/Faq";
+import MotionScope from "./components/MotionScope";
 import { studioFont } from "./lib/studioFont";
 import { PaperContact } from "./components/portfolio/Paper";
 
@@ -20,6 +22,7 @@ import { PaperContact } from "./components/portfolio/Paper";
 export default function AtelierApp() {
   const prefersReduced = useReducedMotion();
   const lenisRef = useRef<LenisRef>(null);
+  usePauseOffscreen();
 
   useEffect(() => {
     if (prefersReduced) return;
@@ -55,7 +58,9 @@ export default function AtelierApp() {
           </nav>
         </header>
         <Showcase />
-        <Faq />
+        <MotionScope>
+          <Faq />
+        </MotionScope>
       </div>
       <PaperContact studio />
     </main>

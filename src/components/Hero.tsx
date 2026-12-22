@@ -152,7 +152,7 @@ export default function Hero() {
           </div>
 
           {/* Scroll cue: a thin line that drips down, nothing more */}
-          <span aria-hidden="true" className="absolute bottom-5 left-1/2 hidden h-10 w-px -translate-x-1/2 overflow-hidden bg-white/15 sm:block motion-reduce:hidden">
+          <span aria-hidden="true" data-loop className="absolute bottom-5 left-1/2 hidden h-10 w-px -translate-x-1/2 overflow-hidden bg-white/15 sm:block motion-reduce:hidden">
             <span className="block h-1/2 w-px animate-[drip_2.2s_cubic-bezier(0.65,0,0.35,1)_infinite] bg-accent" />
           </span>
         </div>

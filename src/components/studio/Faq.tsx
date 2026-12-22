@@ -11,7 +11,7 @@ export default function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-[1440px] px-6 pb-24 sm:px-12 xl:px-20">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
-        <h2 id="faq-title" data-rise className="font-display text-5xl leading-[0.95] sm:text-6xl">
+        <h2 id="faq-title" data-reveal className="font-display text-5xl leading-[0.95] sm:text-6xl">
           Questions people ask
         </h2>
         <ul className="border-t border-ink/10">

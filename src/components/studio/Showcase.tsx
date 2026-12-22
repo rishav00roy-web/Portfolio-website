@@ -12,7 +12,7 @@ import StudioHero from "./StudioHero";
 import { Doodle, ProcessPath, Swash } from "./Organic";
 import { ARCAVEN_SITE, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, OWN_DOMAIN_SITES, type StudioSite } from "@/lib/studio";
 import { commissions, otherWork } from "@/lib/work";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useEditorialMotion } from "@/lib/motion";
 
 /*
  * /atelier: the studio's work as a showroom. Each project sits on its own
@@ -250,7 +250,7 @@ const openChat = () => document.querySelector<HTMLButtonElement>('[aria-label="O
 /** The lit stage a project stands on: a soft pool of light, a loose swash, the devices. */
 function Stage({ e }: { e: Entry }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-paper-2/60">
+    <div data-panel className="relative overflow-hidden rounded-2xl bg-paper-2/60">
       <svg aria-hidden="true" viewBox="0 0 400 250" fill="none" className="absolute inset-0 h-full w-full">
         <path d="M-10 210 C 70 150, 140 250, 220 190 S 340 90, 410 120" style={{ stroke: "rgba(var(--s-ink-rgb), 0.10)" }} strokeWidth="1.2" strokeLinecap="round" />
       </svg>
@@ -363,21 +363,7 @@ export default function Showcase() {
   const shown = useMemo(() => ENTRIES.filter((e) => filter === "all" || e.kind === filter), [filter]);
   const count = (id: "all" | Kind) => (id === "all" ? ENTRIES.length : ENTRIES.filter((e) => e.kind === id).length);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-                gsap.set("[data-rise]", { y: 36, opacity: 0 });
-        ScrollTrigger.batch("[data-rise]", {
-          start: "top 90%",
-          once: true,
-          onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.1, stagger: 0.05, ease: "expo.out", clearProps: "transform,opacity" }),
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: root, dependencies: [filter, view], revertOnUpdate: true },
-  );
+  useEditorialMotion(root, [filter, view]);
 
   return (
     <div ref={root} className="relative overflow-x-clip">
@@ -387,7 +373,7 @@ export default function Showcase() {
         <Doodle kind="browser" className="left-[30rem] top-14 hidden w-32 -rotate-6 lg:block" />
         <Doodle kind="cursor" className="left-[38rem] top-32 hidden w-12 rotate-6 lg:block" />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-          <h2 id="work-title" data-rise className="font-display text-7xl leading-[0.85] sm:text-8xl">
+          <h2 id="work-title" data-reveal className="font-display text-7xl leading-[0.85] sm:text-8xl">
             Work<span className="text-rust">.</span>
           </h2>
           <p data-rise className="max-w-md text-xl leading-snug text-ink/75 lg:pb-3">
@@ -522,7 +508,7 @@ export default function Showcase() {
       <section id="process" aria-labelledby="services-title" className="relative mx-auto max-w-[1440px] px-6 sm:px-12 xl:px-20 pt-16 sm:pt-24 pb-24">
         <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
           <div>
-            <h2 id="services-title" data-rise className="font-display text-5xl sm:text-6xl leading-[0.95]">What we build</h2>
+            <h2 id="services-title" data-reveal className="font-display text-5xl sm:text-6xl leading-[0.95]">What we build</h2>
             <ul className="mt-10">
               {SERVICES.map((sv, i) => {
                 const Icon = SERVICE_ICONS[i];
@@ -541,7 +527,7 @@ export default function Showcase() {
             </ul>
           </div>
           <div>
-            <h2 data-rise className="font-display text-5xl sm:text-6xl leading-[0.95]">How we work</h2>
+            <h2 data-reveal className="font-display text-5xl sm:text-6xl leading-[0.95]">How we work</h2>
             <ProcessPath steps={PROCESS} />
           </div>
         </div>
