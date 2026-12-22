@@ -10,7 +10,7 @@ import InvoicePrinterDemo from "./InvoicePrinterDemo";
 import Clients from "./Clients";
 import StudioHero from "./StudioHero";
 import { Doodle, ProcessPath, Swash } from "./Organic";
-import { ARCAVEN_SITE, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, VERCEL_SITES, type StudioSite } from "@/lib/studio";
+import { ARCAVEN_SITE, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, OWN_DOMAIN_SITES, type StudioSite } from "@/lib/studio";
 import { commissions, otherWork } from "@/lib/work";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -157,18 +157,22 @@ const fromData: Entry[] = [
     })),
 ];
 const ownSite = fromData.find((e) => e.key === "personal-portfolio-v2")!;
+const vercelBuilds = fromData.filter((e) => e !== ownSite);
 
 /*
  * Rishav's order (22 Dec 2026): Abondhu, featured; the Lios lab portfolio and
  * the sites it lists; Arcaven; other sites on their own domain; then the
- * builds on vercel.app addresses, led by Pheonix (wide, so it sits after an
- * even run of cards and leaves no gap). The AI products follow the websites.
+ * builds on vercel.app addresses. The AI products follow the websites.
  */
 const ENTRIES: Entry[] = [
   { ...siteEntry(FEATURED_SITE), featured: { label: "Featured" } },
   ...LIOS_SITES.map(siteEntry),
   siteEntry(ARCAVEN_SITE),
+  ...OWN_DOMAIN_SITES.map(siteEntry),
   ownSite,
+  // vercel.app builds. Pheonix is wide, so it goes after Tea Country Holidays
+  // where an even run of cards ends and it leaves no gap in the grid.
+  ...vercelBuilds.slice(0, 1),
   {
     key: "pheonix",
     title: "Pheonix",
@@ -182,8 +186,7 @@ const ENTRIES: Entry[] = [
     cta: "Visit site",
     featured: { second: { src: "/assets/projects/pheonix-cassette.webp", caption: "The 3D cassette player" } },
   },
-  ...VERCEL_SITES.map(siteEntry),
-  ...fromData.filter((e) => e !== ownSite),
+  ...vercelBuilds.slice(1),
   {
     key: "invoice-reader",
     title: "Invoice reader",

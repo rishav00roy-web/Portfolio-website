@@ -158,14 +158,14 @@ export const ARCAVEN_SITE: StudioSite = {
   phone: true,
 };
 
-/** Builds on vercel.app addresses that are not in the project data. */
-export const VERCEL_SITES: StudioSite[] = [
+/** Other client sites on their own domain, after Arcaven. */
+export const OWN_DOMAIN_SITES: StudioSite[] = [
   {
     key: "jdu-assam",
     title: "JD(U) Assam",
     kind: "Political party site",
     description: "The site for the Assam unit of Janata Dal (United): its history, sourced figures, all 85 Bihar MLAs to search, a district map of Assam and a membership form.",
-    href: "https://jdu-one.vercel.app",
+    href: "https://jduassam.org",
     phone: true,
   },
 ];
