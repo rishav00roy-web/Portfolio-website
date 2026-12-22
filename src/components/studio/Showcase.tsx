@@ -10,7 +10,7 @@ import InvoicePrinterDemo from "./InvoicePrinterDemo";
 import Clients from "./Clients";
 import StudioHero from "./StudioHero";
 import { Doodle, ProcessPath, Swash } from "./Organic";
-import { SERVICES, PROCESS } from "@/lib/studio";
+import { ARCAVEN_SITE, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, VERCEL_SITES, type StudioSite } from "@/lib/studio";
 import { commissions, otherWork } from "@/lib/work";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -36,8 +36,12 @@ type Entry = {
   href: string;
   internal: boolean;
   cta: string;
-  /** The flagship: double width, a second screen on its stage. */
-  featured?: { second: string; label: string };
+  /**
+   * Double width. With `second`, that image stands beside the browser (the
+   * Pheonix cassette); without it, the phone does. `label` marks the
+   * featured project with a star.
+   */
+  featured?: { second?: { src: string; caption: string }; label?: string };
 };
 
 /*
@@ -108,42 +112,22 @@ const host = (href: string) => {
   }
 };
 
-const ENTRIES: Entry[] = [
-  {
-    key: "pheonix",
-    title: "Pheonix",
-    description: "A streetwear shop from Jorhat, styled after the rapper AJ Shield. It has 3D models, a cassette player that plays her songs, and orders go straight to WhatsApp. Our most detailed build so far.",
-    kind: "website",
-    discipline: "Design and build",
-    image: DESKTOPS.pheonix,
-    phone: PHONES.pheonix,
-    href: "https://pheonix-ashy.vercel.app",
-    internal: false,
-    cta: "Visit site",
-    featured: { second: "/assets/projects/pheonix-cassette.webp", label: "Latest build" },
-  },
-  {
-    key: "invoice-reader",
-    title: "Invoice reader",
-    description: "Reads invoices and receipts and pulls out the vendor, date and amounts, so nobody has to type them in.",
-    kind: "product",
-    discipline: "AI tool, demos on request",
-    stage: "invoice",
-    href: "#contact",
-    internal: false,
-    cta: "Book a demo",
-  },
-  {
-    key: "support-agent",
-    title: "Support agent",
-    description: "Answers your customers from your own information, day or night, and hands over to a person when it should.",
-    kind: "product",
-    discipline: "AI agent, live on this site",
-    stage: "support",
-    href: "#chat",
-    internal: false,
-    cta: "Try it now",
-  },
+/** A client site from the studio data, as a card. */
+const siteEntry = (site: StudioSite): Entry => ({
+  key: site.key,
+  title: site.title,
+  description: site.description,
+  kind: "website",
+  discipline: "Client build",
+  image: `/assets/projects/shots/desktop/${site.key}.webp`,
+  phone: site.phone ? `/assets/projects/shots/mobile/${site.key}.webp` : undefined,
+  href: site.href,
+  internal: false,
+  cta: "Visit site",
+});
+
+/** The project-data builds that still show on this page, by key. */
+const fromData: Entry[] = [
   ...commissions.map((p) => ({
     key: p.slug,
     title: COPY[p.slug]?.title ?? p.title,
@@ -171,6 +155,57 @@ const ENTRIES: Entry[] = [
       internal: false,
       cta: w.href.includes("github.com") ? "Read the code" : "Visit site",
     })),
+];
+const ownSite = fromData.find((e) => e.key === "personal-portfolio-v2")!;
+
+/*
+ * Rishav's order (22 Dec 2026): Abondhu, featured; the Lios lab portfolio and
+ * the sites it lists; Arcaven; other sites on their own domain; then the
+ * builds on vercel.app addresses, led by Pheonix (wide, so it sits after an
+ * even run of cards and leaves no gap). The AI products follow the websites.
+ */
+const ENTRIES: Entry[] = [
+  { ...siteEntry(FEATURED_SITE), featured: { label: "Featured" } },
+  ...LIOS_SITES.map(siteEntry),
+  siteEntry(ARCAVEN_SITE),
+  ownSite,
+  {
+    key: "pheonix",
+    title: "Pheonix",
+    description: "A streetwear shop from Jorhat, styled after the rapper AJ Shield. It has 3D models, a cassette player that plays her songs, and orders go straight to WhatsApp.",
+    kind: "website",
+    discipline: "Design and build",
+    image: DESKTOPS.pheonix,
+    phone: PHONES.pheonix,
+    href: "https://pheonix-ashy.vercel.app",
+    internal: false,
+    cta: "Visit site",
+    featured: { second: { src: "/assets/projects/pheonix-cassette.webp", caption: "The 3D cassette player" } },
+  },
+  ...VERCEL_SITES.map(siteEntry),
+  ...fromData.filter((e) => e !== ownSite),
+  {
+    key: "invoice-reader",
+    title: "Invoice reader",
+    description: "Reads invoices and receipts and pulls out the vendor, date and amounts, so nobody has to type them in.",
+    kind: "product",
+    discipline: "AI tool, demos on request",
+    stage: "invoice",
+    href: "#contact",
+    internal: false,
+    cta: "Book a demo",
+  },
+  {
+    key: "support-agent",
+    title: "Support agent",
+    description: "Answers your customers from your own information, day or night, and hands over to a person when it should.",
+    kind: "product",
+    discipline: "AI agent, live on this site",
+    stage: "support",
+    href: "#chat",
+    internal: false,
+    cta: "Try it now",
+  },
   {
     key: "job-tracker",
     title: "Job tracker",
@@ -233,16 +268,26 @@ function Stage({ e }: { e: Entry }) {
                 <SkeletonImage src={e.image!} alt={`${e.title}, the home page`} fill sizes="(max-width: 1023px) 90vw, 50vw" className="object-cover object-top" />
               </div>
             </div>
-            <div className="relative mx-auto w-4/5 lg:mx-0 lg:w-full">
-              <div className="rotate-2 transition-transform duration-300 ease-out-expo group-hover:-translate-y-2">
-                <div className="relative aspect-[1100/897]">
-                  <SkeletonImage src={e.featured.second} alt={`${e.title}, the 3D cassette player`} fill sizes="30vw" className="object-contain" />
+            {e.featured.second ? (
+              <div className="relative mx-auto w-4/5 lg:mx-0 lg:w-full">
+                <div className="rotate-2 transition-transform duration-300 ease-out-expo group-hover:-translate-y-2">
+                  <div className="relative aspect-[1100/897]">
+                    <SkeletonImage src={e.featured.second.src} alt={`${e.title}, ${e.featured.second.caption.toLowerCase()}`} fill sizes="30vw" className="object-contain" />
+                  </div>
                 </div>
+                <p className="mt-2 text-center font-mono text-sm text-ink/55">{e.featured.second.caption}</p>
               </div>
-              <p className="mt-2 text-center font-mono text-sm text-ink/55">The 3D cassette player</p>
-            </div>
+            ) : (
+              e.phone && (
+                <div className="mx-auto w-2/5 rotate-2 overflow-hidden rounded-[1.6rem] border-4 border-[var(--s-bezel)] bg-paper shadow-[0_14px_28px_-10px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out-expo group-hover:-translate-y-2 lg:w-1/2">
+                  <div className="relative aspect-[390/844]">
+                    <SkeletonImage src={e.phone} alt={`${e.title}, on a phone`} fill sizes="(max-width: 1023px) 40vw, 18vw" className="object-cover object-top" />
+                  </div>
+                </div>
+              )
+            )}
           </div>
-          {e.phone && (
+          {e.featured.second && e.phone && (
             <div className="absolute bottom-6 right-6 hidden w-[17%] rotate-[4deg] lg:block overflow-hidden rounded-[1.3rem] border-[3px] border-[var(--s-bezel)] bg-paper shadow-[0_14px_28px_-10px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out-expo group-hover:-translate-y-2 lg:right-[38%] lg:w-[11%]">
               <div className="relative aspect-[390/844]">
                 <SkeletonImage src={e.phone} alt={`${e.title}, on a phone`} fill sizes="12vw" className="object-cover object-top" />
@@ -406,15 +451,15 @@ export default function Showcase() {
                     <span className="text-rust">{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-ink/55"> / {String(shown.length).padStart(2, "0")}</span>
                   </span>
-                  <span className={`inline-flex items-center gap-1.5 ${e.featured ? "text-rust" : "text-ink/55"}`}>
-                    {e.featured ? (
+                  <span className={`inline-flex items-center gap-1.5 ${e.featured?.label ? "text-rust" : "text-ink/55"}`}>
+                    {e.featured?.label ? (
                       <Star className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     ) : e.kind === "website" ? (
                       <Globe className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     ) : (
                       <Bot className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     )}
-                    {e.featured ? e.featured.label : e.kind === "website" ? "Website" : "Product"}
+                    {e.featured?.label ?? (e.kind === "website" ? "Website" : "Product")}
                   </span>
                 </div>
                 <Stage e={e} />
@@ -431,7 +476,7 @@ export default function Showcase() {
                 </div>
               </li>
             ))}
-            {(shown.length + (shown.some((x) => x.featured) ? 1 : 0)) % 2 === 1 && (
+            {(shown.length + shown.filter((x) => x.featured).length) % 2 === 1 && (
               <li data-rise className="hidden lg:flex">
                 <a href="#contact" className="group flex w-full flex-col justify-end rounded-[32px] border border-dashed border-ink/20 p-10 transition-colors duration-300 hover:border-rust">
                   <span className="font-display text-5xl leading-[0.95] group-hover:text-rust transition-colors">Yours could be next</span>

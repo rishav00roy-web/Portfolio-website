@@ -1,6 +1,6 @@
 import { categorizedProjects } from "../../lib/projectsData";
 import { SITE_URL } from "../../lib/schema";
-import { FAQ, PROCESS, SERVICES } from "../../lib/studio";
+import { ARCAVEN_SITE, FAQ, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, VERCEL_SITES } from "../../lib/studio";
 
 /**
  * llms.txt — a curated map of this site for AI crawlers and answer engines.
@@ -37,6 +37,10 @@ ${categoriesMarkdown}
 
 - [Atelier Systems](${SITE_URL}/atelier): Studio page with the work, services, clients and how a project runs.
 - Clients include AJ Shield, an Assamese rapper from Jorhat (Pheonix, her streetwear shop: https://pheonix-ashy.vercel.app), and V7 CLASH, a Clash of Clans YouTuber (Clash Bazar, the channel's store).
+
+### Client sites
+
+${[FEATURED_SITE, ...LIOS_SITES, ARCAVEN_SITE, ...VERCEL_SITES].map((x) => `- [${x.title}](${x.href}): ${x.kind}. ${x.description}`).join("\n")}
 
 ### Services
 

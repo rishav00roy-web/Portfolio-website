@@ -13,9 +13,10 @@ import { studioFont } from "@/lib/studioFont";
  */
 
 const PHONES = [
-  { key: "pheonix", name: "Pheonix", kind: "Streetwear shop" },
-  { key: "tea-country-holidays", name: "Tea Country Holidays", kind: "Travel agency" },
-  { key: "clash-bazar", name: "Clash Bazar", kind: "Gaming store" },
+  // Rishav's order: Abondhu first, then the Lios lab sites, then Arcaven.
+  { key: "abondhu", name: "Abondhu", kind: "Scrap pickup platform" },
+  { key: "ggf-studios", name: "GGF Studios", kind: "Rural cinema network" },
+  { key: "arcaven", name: "Arcaven Solutions", kind: "Customer support company" },
 ] as const;
 
 /** A gentle wave the width of the page, filled with the studio's ivory. */

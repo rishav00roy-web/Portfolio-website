@@ -8,7 +8,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 /*
  * The studio's opening screen. Left: the name, set big, one line, two
  * actions. Right: the AS mark's S swash drawn
- * loose behind real work, set at easy angles: Pheonix, the latest
+ * loose behind real work, set at easy angles: Abondhu, the featured
  * build, in a browser and on a phone, and the support agent mid-answer. The
  * devices rise in one after another.
  */
@@ -77,10 +77,10 @@ export default function StudioHero() {
                 <span className="h-2 w-2 rounded-full bg-ink/25" />
                 <span className="h-2 w-2 rounded-full bg-ink/25" />
                 <span className="h-2 w-2 rounded-full bg-ink/25" />
-                <span className="ml-3 hidden truncate whitespace-nowrap rounded-full bg-ink/[0.06] px-3 py-0.5 font-mono text-xs text-ink/55 sm:inline">pheonix-ashy.vercel.app</span>
+                <span className="ml-3 hidden truncate whitespace-nowrap rounded-full bg-ink/[0.06] px-3 py-0.5 font-mono text-xs text-ink/55 sm:inline">abondhu.com</span>
               </div>
               <div className="relative aspect-[16/10]">
-                <Image src="/assets/projects/shots/desktop/pheonix.webp" alt="Pheonix website on a laptop, built by Atelier Systems" fill priority sizes="(max-width: 1023px) 80vw, 36vw" className="object-cover object-top" />
+                <Image src="/assets/projects/shots/desktop/abondhu.webp" alt="Abondhu website on a laptop, built by Atelier Systems" fill priority sizes="(max-width: 1023px) 80vw, 36vw" className="object-cover object-top" />
               </div>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default function StudioHero() {
           <div data-h-device className="absolute right-[4%] top-[34%] w-[25%]">
             <div data-h-phone className="rotate-[3deg] overflow-hidden rounded-[1.6rem] border-4 border-[var(--s-bezel)] bg-paper shadow-[0_16px_32px_-12px_rgba(0,0,0,0.55)]">
               <div className="relative aspect-[390/844]">
-                <Image src="/assets/projects/shots/mobile/pheonix.webp" alt="Pheonix website on a phone" fill sizes="(max-width: 1023px) 25vw, 12vw" className="object-cover object-top" />
+                <Image src="/assets/projects/shots/mobile/abondhu.webp" alt="Abondhu website on a phone" fill sizes="(max-width: 1023px) 25vw, 12vw" className="object-cover object-top" />
               </div>
             </div>
           </div>
@@ -97,9 +97,9 @@ export default function StudioHero() {
           {/* The support agent, mid-answer */}
           <div data-h-device className="absolute bottom-[8%] left-[10%] hidden w-[52%] sm:block">
             <div data-h-chat className="-rotate-1 rounded-3xl border border-moon/25 bg-paper-2/95 p-4 shadow-[0_14px_28px_-12px_rgba(0,0,0,0.5)]">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-moon px-3.5 py-2 text-sm text-paper">Got the Phoenix Rise Tee in XL?</p>
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-moon px-3.5 py-2 text-sm text-paper">Can someone pick up old newspapers tomorrow?</p>
               <p className="mt-2 w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-ink/[0.07] px-3.5 py-2 text-sm leading-snug text-ink/85">
-                It comes in S to XXL. Want me to add XL to your bag?
+                Yes, a dealer near you is free tomorrow morning. Shall I book the pickup?
               </p>
               {/* And it keeps going: a typing indicator */}
               <p className="typing mt-2 flex w-fit gap-1 rounded-2xl rounded-bl-md bg-ink/[0.07] px-3.5 py-3">

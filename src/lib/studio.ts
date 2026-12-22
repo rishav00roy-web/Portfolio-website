@@ -51,3 +51,113 @@ export const PROCESS = [
   { name: "Two rounds of revisions", detail: "Send each round as one list of changes." },
   { name: "Handover", detail: "Once the final payment is in, the code and every login are yours." },
 ];
+
+/**
+ * Client sites that live outside the project data, in the order Rishav set
+ * (22 Dec 2026): Abondhu first and featured, then the Lios lab portfolio and
+ * the sites it lists, then Arcaven, then the builds on vercel.app addresses.
+ * No status wording: a card is the site, what it is, and a link.
+ */
+export type StudioSite = {
+  key: string;
+  title: string;
+  kind: string;
+  description: string;
+  href: string;
+  /** Has a phone screen grab in shots/mobile. */
+  phone?: boolean;
+};
+
+export const FEATURED_SITE: StudioSite = {
+  key: "abondhu",
+  title: "Abondhu",
+  kind: "Scrap pickup platform",
+  description:
+    "Doorstep scrap pickup, starting in Jorhat. A verified dealer comes to your door, weighs your scrap and pays on the spot. We built the site, the dealer sign-up in English and Assamese, and the admin dashboard.",
+  href: "https://abondhu.com",
+  phone: true,
+};
+
+/** Lios lab and every site its work list shows, in its order. */
+export const LIOS_SITES: StudioSite[] = [
+  {
+    key: "lioslab",
+    title: "Lios lab",
+    kind: "Studio portfolio",
+    description: "The portfolio of Lios lab, a design and engineering studio: its work with a short film for each project, its services, and a four-step way of working.",
+    href: "https://lioslab.org",
+  },
+  {
+    key: "iskul-india",
+    title: "Iskul India",
+    kind: "Education showcase",
+    description: "A showcase for schools, skills labs and smart farming, with sign-up for students and institutions.",
+    href: "https://iskulindia.org",
+  },
+  {
+    key: "sj24",
+    title: "SJ24 News",
+    kind: "News portal and newsroom",
+    description: "A news site in two languages, with a signed-in newsroom where reporters file stories and editors publish them.",
+    href: "https://sj24.in",
+  },
+  {
+    key: "spects",
+    title: "SPECTS",
+    kind: "Events and talent platform",
+    description: "Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with registrations, payments and live scores.",
+    href: "https://spects.in",
+  },
+  {
+    key: "ggf-studios",
+    title: "GGF Studios",
+    kind: "Rural cinema network",
+    description: "Bringing cinema to every village in Assam: pages for partners, producers and screenings, told through scroll-driven drawings.",
+    href: "https://ggfsite.vercel.app",
+    phone: true,
+  },
+  {
+    key: "rkpm",
+    title: "Shri Shri Radha Krishna",
+    kind: "Temple project site",
+    description: "The site for the proposed Prem Mandir near Jorhat, in English, Assamese and Hindi.",
+    href: "https://rkpm.org",
+  },
+  {
+    key: "vamshaa",
+    title: "Vamshaa",
+    kind: "Agrotech foundation",
+    description: "A ten-page site for the Vamshaa Agrotech Foundation and its bamboo and waste work that gives villages a living.",
+    href: "https://vamshaa.org",
+    phone: true,
+  },
+  {
+    key: "gramya-sarvodaya",
+    title: "Gramya Sarvodaya",
+    kind: "Rural development foundation",
+    description: "Strong villages, a prosperous nation: the foundation's programmes, its approach and the ways to get involved.",
+    href: "https://gramyasarvodaya.org",
+  },
+];
+
+export const ARCAVEN_SITE: StudioSite = {
+  key: "arcaven",
+  title: "Arcaven Solutions",
+  kind: "Customer support company",
+  description:
+    "A site for an outsourced customer support company. A live demo answers the same message as people, AI or both, a slider shows the monthly price, and a short set of questions takes the enquiry.",
+  href: "https://arcaven.solutions",
+  phone: true,
+};
+
+/** Builds on vercel.app addresses that are not in the project data. */
+export const VERCEL_SITES: StudioSite[] = [
+  {
+    key: "jdu-assam",
+    title: "JD(U) Assam",
+    kind: "Political party site",
+    description: "The site for the Assam unit of Janata Dal (United): its history, sourced figures, all 85 Bihar MLAs to search, a district map of Assam and a membership form.",
+    href: "https://jdu-one.vercel.app",
+    phone: true,
+  },
+];
