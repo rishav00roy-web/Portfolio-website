@@ -119,7 +119,7 @@ const siteEntry = (site: StudioSite): Entry => ({
   description: site.description,
   kind: "website",
   discipline: "Client build",
-  image: `/assets/projects/shots/desktop/${site.key}.webp`,
+  image: `/assets/projects/shots/desktop/${site.shot ?? site.key}.webp`,
   phone: site.phone ? `/assets/projects/shots/mobile/${site.key}.webp` : undefined,
   href: site.href,
   internal: false,

@@ -66,6 +66,8 @@ export type StudioSite = {
   href: string;
   /** Has a phone screen grab in shots/mobile. */
   phone?: boolean;
+  /** Desktop grab file name in shots/desktop, when it is not `key`. */
+  shot?: string;
 };
 
 export const FEATURED_SITE: StudioSite = {
@@ -82,6 +84,7 @@ export const FEATURED_SITE: StudioSite = {
 export const LIOS_SITES: StudioSite[] = [
   {
     key: "lioslab",
+    shot: "lioslab-live",
     title: "Lios lab",
     kind: "Studio portfolio",
     description: "The portfolio of Lios lab, a design and engineering studio: its work with a short film for each project, its services, and a four-step way of working.",
@@ -89,6 +92,7 @@ export const LIOS_SITES: StudioSite[] = [
   },
   {
     key: "iskul-india",
+    shot: "iskul-india-live",
     title: "Iskul India",
     kind: "Education showcase",
     description: "A showcase for schools, skills labs and smart farming, with sign-up for students and institutions.",
@@ -96,13 +100,15 @@ export const LIOS_SITES: StudioSite[] = [
   },
   {
     key: "sj24",
-    title: "SJ24 News",
+    shot: "sj24-live",
+    title: "Satyamev Jayate 24",
     kind: "News portal and newsroom",
-    description: "A news site in two languages, with a signed-in newsroom where reporters file stories and editors publish them.",
+    description: "SJ24, a news site in English and Assamese, with a signed-in newsroom where reporters file stories and editors publish them.",
     href: "https://sj24.in",
   },
   {
     key: "spects",
+    shot: "spects-live",
     title: "SPECTS",
     kind: "Events and talent platform",
     description: "Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with registrations, payments and live scores.",
@@ -118,6 +124,7 @@ export const LIOS_SITES: StudioSite[] = [
   },
   {
     key: "rkpm",
+    shot: "rkpm-live",
     title: "Shri Shri Radha Krishna",
     kind: "Temple project site",
     description: "The site for the proposed Prem Mandir near Jorhat, in English, Assamese and Hindi.",
@@ -133,6 +140,7 @@ export const LIOS_SITES: StudioSite[] = [
   },
   {
     key: "gramya-sarvodaya",
+    shot: "gramya-sarvodaya-live",
     title: "Gramya Sarvodaya",
     kind: "Rural development foundation",
     description: "Strong villages, a prosperous nation: the foundation's programmes, its approach and the ways to get involved.",
