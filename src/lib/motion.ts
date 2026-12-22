@@ -47,6 +47,9 @@ export function useEditorialMotion(scope: React.RefObject<HTMLElement | null>, d
           gsap.utils.toArray<HTMLElement>("[data-reveal]", scope.current).forEach((el) => {
             const split = SplitText.create(el, { type: "words", mask: "words", aria: "auto" });
             splits.push(split);
+            // Room inside each mask for ascenders and descenders, so tight
+            // display leading never clips a "g" or an apostrophe.
+            gsap.set(split.masks, { paddingTop: "0.12em", marginTop: "-0.12em", paddingBottom: "0.18em", marginBottom: "-0.18em" });
             gsap.from(split.words, {
               yPercent: 110,
               duration: MOTION.words,

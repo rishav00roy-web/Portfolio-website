@@ -76,11 +76,12 @@ export function Band({ tone, flip, className = "" }: { tone: "ink" | "paper" | "
 export function Resolve({ shot, print, alt, sizes, className = "" }: { shot: string; print: string; alt: string; sizes: string; className?: string }) {
   return (
     <div data-resolve className={`relative aspect-[16/10] overflow-hidden ${className}`}>
+      {/* Both layers scale together, so the print always sits exactly on the screenshot. */}
       <div data-shot className="absolute inset-0 origin-top">
-        <Image src={shot} alt={alt} fill sizes={sizes} className="object-cover object-top" />
-      </div>
-      <div data-ht className="absolute inset-0 opacity-0 motion-safe:opacity-100">
-        <Image src={print} alt="" fill sizes={sizes} className="object-cover object-top" />
+        <Image src={shot} alt={alt} fill sizes={sizes} quality={90} className="object-cover object-top" />
+        <div data-ht className="absolute inset-0 opacity-0 motion-safe:opacity-100">
+          <Image src={print} alt="" fill sizes={sizes} quality={90} className="object-cover object-top" />
+        </div>
       </div>
     </div>
   );

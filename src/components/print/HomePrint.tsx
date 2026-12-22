@@ -37,6 +37,7 @@ export default function HomePrint() {
         let split: SplitText | undefined;
         document.fonts.ready.then(() => {
           split = SplitText.create("[data-hero-name]", { type: "chars", mask: "chars", aria: "auto" });
+          gsap.set(split.masks, { paddingTop: "0.12em", marginTop: "-0.12em", paddingBottom: "0.18em", marginBottom: "-0.18em" });
           gsap
             .timeline({ defaults: { ease: MOTION.ease } })
             .from("[data-layer]", { yPercent: 12, opacity: 0, duration: 1.4, stagger: 0.12, ease: "expo.out" })

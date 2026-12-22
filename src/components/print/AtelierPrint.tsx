@@ -67,6 +67,7 @@ export default function AtelierPrint() {
         let split: SplitText | undefined;
         document.fonts.ready.then(() => {
           split = SplitText.create("[data-hero-title]", { type: "chars", mask: "chars", aria: "auto" });
+          gsap.set(split.masks, { paddingTop: "0.12em", marginTop: "-0.12em", paddingBottom: "0.18em", marginBottom: "-0.18em" });
           gsap
             .timeline({ defaults: { ease: MOTION.ease } })
             .from(split.chars, { yPercent: 110, duration: 1, stagger: 0.035 })

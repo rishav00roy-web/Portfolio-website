@@ -1,5 +1,5 @@
 import { preload } from "react-dom";
-import HomePrint from "../components/print/HomePrint";
+import HomeClean from "../components/clean/HomeClean";
 import { profilePageSchema, jsonLd } from "../lib/schema";
 
 // The portfolio homepage. Title, description and share
@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(profilePageSchema())} />
-      <HomePrint />
+      <HomeClean />
     </>
   );
 }
