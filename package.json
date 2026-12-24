@@ -16,6 +16,7 @@
     "@astryxdesign/core": "^0.7.34",
     "@astryxdesign/theme-neutral": "^0.7.34",
     "@gsap/react": "^2.1.2",
+    "@heroicons/react": "^2.2.0",
     "@stylexjs/stylex": "^0.19.2",
     "@vercel/analytics": "^2.0.1",
     "ai": "^7.0.62",
@@ -28,6 +29,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.34",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

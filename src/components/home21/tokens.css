@@ -14,3 +14,15 @@
   --hm-on-ink: oklch(86% 0.006 250);
   --hm-shadow: oklch(20% 0.006 250 / 0.18);
 }
+
+/* Astryx neutral theme, set in this page's materials */
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  --font-family-heading: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  --color-accent: var(--hm-ink);
+  --color-on-accent: var(--hm-paper);
+  --color-accent-muted: var(--hm-paper-3);
+  --color-background-body: var(--hm-paper);
+  --color-text-accent: var(--hm-accent);
+  --color-icon-accent: var(--hm-accent);
+}

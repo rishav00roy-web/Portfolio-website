@@ -23,19 +23,9 @@
   overflow-x: clip;
 }
 .page ::selection { background: var(--hm-accent-soft); color: var(--hm-accent-soft-ink); }
-.page a { color: var(--hm-ink); }
-:where(.page) :where(p, li, span, h1, h2, h3) { color: inherit; }
 .page a:focus-visible, .page li:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 3px; border-radius: 4px; transition: none; }
 
 /* nav */
-.nav {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; gap: 32px;
-  max-width: var(--container); margin: 0 auto; padding: 16px var(--gutter);
-  background: color-mix(in oklch, var(--hm-paper) 92%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--hm-ink);
-}
 .wordmark { font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -0.02em; }
 .navLinks { display: flex; gap: 24px; margin-left: auto; }
 .navLinks a { font-weight: 600; font-size: 15px; text-decoration: none; }
@@ -112,7 +102,7 @@
 .cardText { margin: 0 0 16px; }
 
 .band { max-width: none; background: var(--hm-paper-2); border-block: 1px solid var(--hm-rule); }
-.about { max-width: var(--container); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; }
+.about { max-width: var(--container); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--gutter); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; }
 .timeline > li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) auto; }
 
 .contact { max-width: none; background: var(--hm-ink); color: var(--hm-on-ink); }
@@ -143,7 +133,6 @@
   .hero { min-height: 0; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .navLinks { display: none; }
-  .nav .btnPrimary { margin-left: auto; }
   .ruled > li, .timeline > li { grid-template-columns: minmax(0, 1fr) auto; }
   .rowKind { grid-row: 2; grid-column: 1; }
   .footer { grid-template-columns: minmax(0, 1fr); }
@@ -194,4 +183,19 @@
   .revealName { font-size: 22px; }
   .revealKind { grid-column: 2; grid-row: 2; font-size: 15px; }
   .revealList > li > a, .revealList > li > :last-child { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* hero collage (Astryx side-gallery) */
+.collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-height: 640px; overflow: hidden; border-radius: var(--radius-card); }
+.colLow { padding-top: 72px; }
+.driftCol { will-change: transform; }
+.tile { border-radius: var(--radius-card); overflow: hidden; outline: 1px solid var(--hm-rule); outline-offset: -1px; background: var(--hm-paper-3); }
+.tile img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.navWrap { position: sticky; top: 0; z-index: 10; background: var(--hm-paper); border-bottom: 1px solid var(--hm-ink); }
+.navWrap > * { max-width: var(--container); margin: 0 auto; padding-inline: var(--gutter); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { list-style: none; }
+.contactInner { max-width: var(--container); margin: 0 auto; }
+@media (max-width: 900px) {
+  .collage { max-height: 360px; }
 }
