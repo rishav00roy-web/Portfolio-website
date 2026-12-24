@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Theme } from "@astryxdesign/core/theme";
 import { Link } from "@astryxdesign/core/Link";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
@@ -10,6 +10,7 @@ import { FEATURED_SITE, LIOS_SITES, ARCAVEN_SITE, OWN_DOMAIN_SITES, type StudioS
 import { PROFILE, experience } from "@/lib/profile";
 import "./tokens.css";
 import s from "./home.module.css";
+import WorkReveal from "./WorkReveal";
 
 const PHEONIX: StudioSite = {
   key: "pheonix",
@@ -21,7 +22,6 @@ const PHEONIX: StudioSite = {
 
 const SITES: StudioSite[] = [FEATURED_SITE, ...LIOS_SITES, ARCAVEN_SITE, ...OWN_DOMAIN_SITES, PHEONIX];
 const shot = (site: StudioSite) => `/assets/projects/shots/desktop/${site.shot ?? site.key}.webp`;
-const host = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const WHATSAPP = `https://wa.me/${PROFILE.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Rishav, I saw your site.")}`;
 
 /** Slow drift for screenshots as they pass through the screen. */
@@ -66,11 +66,9 @@ function useReveal(root: React.RefObject<HTMLElement | null>) {
 }
 
 export default function NewHome() {
-  const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useDrift();
   useReveal(root);
-  const hero = SITES.slice(0, 7);
 
   return (
     <Theme theme={neutralTheme}>
@@ -96,44 +94,21 @@ export default function NewHome() {
               </div>
             </div>
 
-            <div className={s.index}>
-              <figure className={s.preview} aria-hidden="true">
-                {hero.map((site, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={site.key} src={shot(site)} alt="" className={i === active ? s.on : undefined} loading="eager" />
-                ))}
-              </figure>
-              <ul className={s.ruled}>
-                {hero.map((site, i) => (
-                  <li key={site.key} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={i === active ? s.rowOn : undefined}>
-                    <span className={s.rowName}>{site.title}</span>
-                    <span className={s.rowKind}>{site.kind}</span>
-                    <Link href={site.href} isExternalLink isStandalone size="sm">Visit site</Link>
-                  </li>
-                ))}
-              </ul>
-              <p className={s.caption}>Sites I built that are online today.</p>
-            </div>
+            <figure className={s.feature}>
+              <a href={FEATURED_SITE.href} target="_blank" rel="noreferrer" className={s.featureShot} tabIndex={-1} aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shot(FEATURED_SITE)} alt="" />
+              </a>
+              <figcaption className={s.featureCap}>
+                <span><span className={s.rowName}>{FEATURED_SITE.title}</span> <span className={s.rowKind}>doorstep scrap pickup, starting in Jorhat</span></span>
+                <Link href={FEATURED_SITE.href} isExternalLink isStandalone size="sm">Visit site</Link>
+              </figcaption>
+            </figure>
           </section>
 
           <section id="work" className={s.section}>
-            <h2 className={`${s.head} ${s.rise}`}>The work</h2>
-            <div className={s.grid}>
-              {SITES.map((site, i) => (
-                <article key={site.key} className={`${i === 0 || (i === SITES.length - 1 && SITES.length % 2 === 0) ? s.cardWide : s.card} ${s.rise}`}>
-                  <a href={site.href} target="_blank" rel="noreferrer" className={s.shotFrame} tabIndex={-1} aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={shot(site)} alt="" loading="lazy" data-drift />
-                  </a>
-                  <div className={s.cardBody}>
-                    <h3 className={s.cardTitle}>{site.title}</h3>
-                    <p className={s.cardKind}>{site.kind}</p>
-                    {i === 0 && <p className={s.cardText}>{site.description}</p>}
-                    <Link href={site.href} isExternalLink isStandalone size="sm">Visit {host(site.href)}</Link>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <h2 className={`${s.head} ${s.rise}`}>Sites I built that are online today</h2>
+            <div className={s.rise}><WorkReveal sites={SITES} shot={shot} /></div>
           </section>
 
           <section id="about" className={`${s.section} ${s.band}`}>

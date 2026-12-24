@@ -12,4 +12,5 @@
   --hm-accent-soft-ink: oklch(27% 0.045 190);
   --hm-ghost-rule: oklch(40% 0.006 250);
   --hm-on-ink: oklch(86% 0.006 250);
+  --hm-shadow: oklch(20% 0.006 250 / 0.18);
 }
