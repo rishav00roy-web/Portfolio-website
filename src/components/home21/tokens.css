@@ -1,0 +1,15 @@
+/* Hallmark v2.0.0 · theme: ink (dealt 1/3, seed portfolio-self-taught-developer-assam-8188·c263bf29·2026-12-24·r0) · ink: paper · shape: index-first · job: hire · signature: the hero is a ruled index of sites that are online, each row swapping the preview above it */
+:root {
+  --color-paper: oklch(99.5% 0.003 100);
+  --color-paper-2: oklch(97% 0.004 100);
+  --color-paper-3: oklch(94% 0.006 100);
+  --color-ink: oklch(16% 0.006 250);
+  --color-ink-2: oklch(28% 0.006 250);
+  --color-muted: oklch(44% 0.006 250);
+  --color-rule: oklch(89% 0.004 100);
+  --color-accent: oklch(50% 0.095 188);
+  --color-accent-soft: oklch(93% 0.05 190);
+  --color-accent-soft-ink: oklch(27% 0.045 190);
+  --color-ghost-rule: oklch(40% 0.006 250);
+  --color-on-ink: oklch(86% 0.006 250);
+}
