@@ -5,12 +5,12 @@
     <meta charset="utf-8" />
     <title>byrishav.online: case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="My portfolio and the Atelier Systems studio page: two sites with one set of facts." />
+    <meta name="description" content="A room built in blocks, with me in it. You scroll, and the camera does the rest." />
     <meta name="theme-color" content="#0d1022" />
     <link rel="canonical" href="https://byrishav.online/work/byrishav.html" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="byrishav.online: case study by Rishav Roy" />
-    <meta property="og:description" content="My portfolio and the Atelier Systems studio page: two sites with one set of facts." />
+    <meta property="og:description" content="A room built in blocks, with me in it. You scroll, and the camera does the rest." />
     <meta property="og:url" content="https://byrishav.online/work/byrishav.html" />
     <meta property="og:image" content="https://byrishav.online/work/img/byrishav.webp" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -47,31 +47,33 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #f0b04a">
+      <article class="case" style="--light: #ff8375">
         <header class="case-top">
           <h1>byrishav.online</h1>
-          <p class="first">My portfolio and the Atelier Systems studio page: two sites with one set of facts.</p>
+          <p class="first">A room built in blocks, with me in it. You scroll, and the camera does the rest.</p>
         </header>
         <figure class="screen"><img src="img/byrishav.webp" srcset="img/byrishav-sm.webp 720w, img/byrishav.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The byrishav.online home page" width="1600" height="900" fetchpriority="high" /></figure>
         <div class="case-body has-phone">
           <aside>
             <dl>
-              <div><dt>What it is</dt><dd>Portfolio and studio in one</dd></div>
-              <div><dt>Built with</dt><dd>Next.js 16, React 19, TypeScript, Tailwind CSS, GSAP, Groq</dd></div>
+              <div><dt>What it is</dt><dd>The site you’re on</dd></div>
+              <div><dt>Built with</dt><dd>JavaScript, three.js, Rust, Blood, Next.js, Groq</dd></div>
             </dl>
             <p class="links"><a class="visit" href="https://byrishav.online">Visit byrishav.online<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a><a class="visit" href="https://github.com/rishav00roy-web/Portfolio-website">Read the code<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
             <figure class="phone"><img src="img/byrishav-phone.webp" alt="byrishav.online on a phone" width="640" height="1385" loading="lazy" /></figure>
           </aside>
           <div class="prose">
             <h2>The problem</h2>
-            <p>A recruiter wants my story in half a minute. A client wants to see work and start a project. One page trying to do both served neither.</p>
+            <p>A portfolio is a list of links with a photo on top. I wanted people to remember who they had visited, and still find the work in ten seconds.</p>
             <h2>What I built</h2>
-            <p>Two sites with their own look that share one codebase. An assistant called Psunk answers questions on both, using each site’s own content.</p>
+            <p>My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: one long wall of our sites, with the team walking it beside you.</p>
+            <p>Psunk, the small robot by the monitor, is a real AI. Tap it and ask about anything here.</p>
             <h2>Choices that mattered</h2>
             <dl class="choices">
-              <div><dt>One place for the facts</dt><dd>My profile, the services and the work live in shared files. The pages, the assistant and the data search engines read all come from them, so they cannot disagree.</dd></div>
-              <div><dt>Fast on slow phones</dt><dd>The moving background sleeps when nothing changes, and effects that forced a repaint were cut. In a slowed-down test, dropped frames fell from 78% to 6%.</dd></div>
-              <div><dt>The night desk</dt><dd>The version you are in now is a room built in 3D. Rust takes its walls apart, and a language called Blood flies the butterfly.</dd></div>
+              <div><dt>Rust for the wall</dt><dd>About 700 blocks each fly their own way, sixty times a second. I timed the same sums in both languages: Rust took 15 millionths of a second for each picture, JavaScript about 110.</dd></div>
+              <div><dt>Blood for the butterfly</dt><dd>It’s a very young language, and one butterfly is hardly any work, so this isn’t about speed. I wanted to ship something real in it. If it ever fails to load, JavaScript takes over and nobody notices.</dd></div>
+              <div><dt>Smooth before sharp</dt><dd>The site watches its own frames. On a slower computer it gives up a little sharpness, never the movement.</dd></div>
+              <div><dt>It works without the show</dt><dd>No 3D, less motion or a keyboard instead of a mouse: every word and link is still there.</dd></div>
             </dl>
             <h2>What I took from it</h2>
             <p>Every animation has to earn its place, and every claim has to be true.</p>

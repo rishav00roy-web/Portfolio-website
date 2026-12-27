@@ -34,7 +34,8 @@ html.lenis body {
 body {
   background: var(--night);
   color: var(--ink);
-  font: 450 clamp(17px, 0.35vw + 12px, 21px) / 1.55 var(--text);
+  font: 450 clamp(17px, 0.46vw + 11.4px, 22.5px) / 1.55 var(--text);
+  font-kerning: normal;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -386,8 +387,8 @@ footer a:focus-visible {
 .tally {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 26px;
-  margin: 2px 0 4px;
+  gap: 10px 30px;
+  margin: 8px 0 6px;
 }
 .tally div {
   display: flex;
@@ -395,7 +396,7 @@ footer a:focus-visible {
 }
 .tally dt {
   color: var(--soft);
-  font-size: 0.86em;
+  font-size: 0.88em;
   line-height: 1.25;
 }
 .tally dd {

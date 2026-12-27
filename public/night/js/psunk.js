@@ -30,7 +30,7 @@ const DOORS = [
   ['GGF', 'work/ggf-studios.html', '#ffb052', 'GGF Studios'],
   ['Tea Country', 'case-tea.html', '#35c9cf', 'Tea Country Holidays'],
   ['IQ Iron|gym', 'case-iq.html', '#c9a45c', 'IQ Iron Fitness'],
-  ['Pheonix', 'work/pheonix.html', '#ff5fae'],
+  ['Pheonix', 'work/pheonix.html', '#ff8a5c'],
   ['Job Tracker', 'case-jobs.html', '#4fe0a8'],
   ['Clash Bazar', 'work/clash-bazar.html', '#ffc94a'],
   ['Infinity Greens', 'work/infinity-greens.html', '#5fd46a'],

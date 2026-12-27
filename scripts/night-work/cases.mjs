@@ -270,6 +270,36 @@ export const cases = [
     ],
   },
   {
+    slug: 'pheonix',
+    group: 'client',
+    name: 'Pheonix',
+    kind: 'Streetwear shop',
+    light: '#ff8a5c',
+    live: 'https://pheonix-ashy.vercel.app',
+    image: 'pheonix',
+    phone: true,
+    stack: ['React 19', ts, 'Vite', 'Tailwind CSS', 'GSAP', 'Lenis'],
+    lead: 'The streetwear shop of rapper AJ Shield: 24 pieces she picked, her lookbook, and a cassette deck that plays her songs.',
+    problem: [
+      'People find the shop through the artist, not through a search for shirts. The site had to feel like her world first and still make buying simple.',
+    ],
+    built: [
+      'A dark, phone-first shop with a page for each piece and a bag that slides in from the side. Each piece is numbered, like a print: No. 1 of 60.',
+      'Then there’s AJ’s own page. Her story, ten looks that bend past like a strip of film, and six songs on a tape you can play.',
+    ],
+    choices: [
+      [
+        'A working tape deck',
+        'The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.',
+      ],
+      [
+        'Checkout by WhatsApp',
+        'The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.',
+      ],
+      ['Made for a thumb', 'The menu sits in a dock at the bottom of the screen, where a hand already is.'],
+    ],
+  },
+  {
     page: '../case-tea.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'Tea Country Holidays',
@@ -315,35 +345,6 @@ export const cases = [
         'No borrowed glamour',
         'There are no film posters they do not own, no invented venues and no made-up audience numbers. The schedule says that the first season is coming.',
       ],
-    ],
-  },
-  {
-    slug: 'pheonix',
-    group: 'client',
-    name: 'Pheonix',
-    kind: 'Streetwear shop',
-    light: '#ff5fae',
-    live: 'https://pheonix-ashy.vercel.app',
-    image: 'pheonix',
-    phone: true,
-    stack: ['React 19', ts, 'Vite', 'Tailwind CSS', 'GSAP'],
-    lead: 'The clothing shop of rapper AJ Shield, with a page on her music and a cassette player that plays her songs.',
-    problem: [
-      'People find the shop through the artist, not through a search for shirts. The site had to feel like her world first and still make buying simple.',
-    ],
-    built: [
-      'A dark, phone-first shop with a product page for each piece and a bag that slides in from the side. Beside it is a page about AJ Shield with her photographs and her tracks.',
-    ],
-    choices: [
-      [
-        'A working tape deck',
-        'The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.',
-      ],
-      [
-        'Checkout by WhatsApp',
-        'The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.',
-      ],
-      ['Made for a thumb', 'The menu sits in a dock at the bottom of the screen, where a hand already is.'],
     ],
   },
   {
@@ -754,32 +755,37 @@ export const cases = [
     slug: 'byrishav',
     group: 'tool',
     name: 'byrishav.online',
-    kind: 'Portfolio and studio in one',
-    light: '#f0b04a',
+    kind: 'The site you’re on',
+    light: '#ff8375',
     live: 'https://byrishav.online',
     code: 'https://github.com/rishav00roy-web/Portfolio-website',
     image: 'byrishav',
     phone: true,
-    stack: ['Next.js 16', 'React 19', ts, 'Tailwind CSS', 'GSAP', 'Groq'],
-    lead: 'My portfolio and the Atelier Systems studio page: two sites with one set of facts.',
+    stack: ['JavaScript', 'three.js', 'Rust', 'Blood', 'Next.js', 'Groq'],
+    lead: 'A room built in blocks, with me in it. You scroll, and the camera does the rest.',
     problem: [
-      'A recruiter wants my story in half a minute. A client wants to see work and start a project. One page trying to do both served neither.',
+      'A portfolio is a list of links with a photo on top. I wanted people to remember who they had visited, and still find the work in ten seconds.',
     ],
     built: [
-      'Two sites with their own look that share one codebase. An assistant called Psunk answers questions on both, using each site’s own content.',
+      'My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: one long wall of our sites, with the team walking it beside you.',
+      'Psunk, the small robot by the monitor, is a real AI. Tap it and ask about anything here.',
     ],
     choices: [
       [
-        'One place for the facts',
-        'My profile, the services and the work live in shared files. The pages, the assistant and the data search engines read all come from them, so they cannot disagree.',
+        'Rust for the wall',
+        'About 700 blocks each fly their own way, sixty times a second. I timed the same sums in both languages: Rust took 15 millionths of a second for each picture, JavaScript about 110.',
       ],
       [
-        'Fast on slow phones',
-        'The moving background sleeps when nothing changes, and effects that forced a repaint were cut. In a slowed-down test, dropped frames fell from 78% to 6%.',
+        'Blood for the butterfly',
+        'It’s a very young language, and one butterfly is hardly any work, so this isn’t about speed. I wanted to ship something real in it. If it ever fails to load, JavaScript takes over and nobody notices.',
       ],
       [
-        'The night desk',
-        'The version you are in now is a room built in 3D. Rust takes its walls apart, and a language called Blood flies the butterfly.',
+        'Smooth before sharp',
+        'The site watches its own frames. On a slower computer it gives up a little sharpness, never the movement.',
+      ],
+      [
+        'It works without the show',
+        'No 3D, less motion or a keyboard instead of a mouse: every word and link is still there.',
       ],
     ],
     learned: 'Every animation has to earn its place, and every claim has to be true.',

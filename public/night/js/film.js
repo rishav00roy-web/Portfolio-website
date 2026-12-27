@@ -5,7 +5,7 @@
 import { still, touch } from './util.js';
 
 const T = window.THREE;
-const FILMED = new Set(['abondhu', 'sj24', 'iskul', 'spects', 'ggf', 'rkpm', 'vamshaa', 'gramya']);
+const FILMED = new Set(['abondhu', 'sj24', 'iskul', 'spects', 'ggf', 'rkpm', 'vamshaa', 'gramya', 'pheonix']);
 const allowed = !still && !navigator.connection?.saveData;
 
 const films = new Map();
