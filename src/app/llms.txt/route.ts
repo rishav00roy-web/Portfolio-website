@@ -40,7 +40,7 @@ ${categoriesMarkdown}
 - [Arcaven case study](${SITE_URL}/case-arcaven.html): A customer support company's site and CRM.
 - [SJ24 case study](${SITE_URL}/case-sj24.html): A bilingual news site and its newsroom.
 - [Atelier Systems](${SITE_URL}/atelier): Studio page with the work, services, clients and how a project runs.
-- Clients include AJ Shield, an Assamese rapper from Jorhat (Pheonix, her streetwear shop: https://pheonix-ashy.vercel.app), and V7 CLASH, a Clash of Clans YouTuber (Clash Bazar, the channel's store, still being built).
+- Clients include AJ Shield, an Assamese rapper from Jorhat (Pheonix, her streetwear shop, design ready and shop in progress: https://pheonix-ashy.vercel.app), and V7 CLASH, a Clash of Clans YouTuber (Clash Bazar, the channel's store, still being built).
 
 ### Client sites
 
