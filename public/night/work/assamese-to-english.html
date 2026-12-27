@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Assamese to English: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Press the button, speak Assamese, read it in English. Built for one person: my mother." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/assamese-to-english.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Assamese to English: case study by Rishav Roy" />
+    <meta property="og:description" content="Press the button, speak Assamese, read it in English. Built for one person: my mother." />
+    <meta property="og:url" content="https://byrishav.online/night/work/assamese-to-english.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/assamese.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #5fc79b">
+        <header class="case-top">
+          <h1>Assamese to English</h1>
+          <p class="first">Press the button, speak Assamese, read it in English. Built for one person: my mother.</p>
+        </header>
+        <figure class="screen"><img src="img/assamese.webp" srcset="img/assamese-sm.webp 720w, img/assamese.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Assamese to English home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body has-phone">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Made for my mother</dd></div>
+              <div><dt>Built with</dt><dd>JavaScript, Bhashini speech, Vercel Functions, Installable web app</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://assamese-to-english.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a><a class="visit" href="https://github.com/rishav00roy-web/assamese-to-english">Read the code<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <figure class="phone"><img src="img/assamese-phone.webp" alt="Assamese to English on a phone" width="640" height="1385" loading="lazy" /></figure>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>Assamese is poorly served by the usual translators, and speech is the weakest part. She needed something she could use alone, with one big button, that would not hand her a confident mistake.</p>
+            <h2>What I built</h2>
+            <p>A small app that sits on her phone’s home screen. It listens through Bhashini, India’s public language service, falls back to the browser’s own recogniser and shows the English. She can type instead, and earlier translations are kept on the phone.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>It checks itself</dt><dd>The sentence is translated again by way of Hindi and Bengali. When the three disagree, it warns her to be careful with the result.</dd></div>
+              <div><dt>It learns her words</dt><dd>Names and family words go wrong in every translator. A “fix a word” button saves the correction to her own list.</dd></div>
+              <div><dt>Labels in Assamese first</dt><dd>The whole screen is written for her, with the English underneath in small type.</dd></div>
+              <div><dt>Tested on real sentences</dt><dd>It is checked against 25 sentences taken from Assamese news stories.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="daily-notes.html"><span>Next</span>Daily Notes</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

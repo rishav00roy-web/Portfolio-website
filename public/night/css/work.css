@@ -1,0 +1,236 @@
+/* Case studies, on top of style.css. Pages to read, so the room stays out of the way. */
+.paper {
+  min-height: 100vh;
+  padding-top: 76px;
+}
+.paper .bar {
+  position: absolute;
+}
+.case-top {
+  display: grid;
+  gap: clamp(18px, 2.4vw, 34px);
+  padding: clamp(30px, 7vh, 84px) var(--gut) clamp(34px, 6vh, 72px);
+}
+.case-top h1 {
+  font-size: clamp(72px, 11vw, 210px);
+  line-height: 0.9;
+}
+.case-top .first {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+/* ---------- pictures ---------- */
+.screen {
+  margin: 0 var(--gut);
+  padding: clamp(6px, 0.8vw, 14px);
+  border-radius: clamp(8px, 0.9vw, 16px);
+  background: #05060d;
+  box-shadow: 0 0 0 1px rgb(201 205 226 / 0.16);
+}
+.screen img,
+.phone img,
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.screen img {
+  border-radius: 3px;
+}
+.caption {
+  max-width: none;
+  padding: 12px var(--gut) 0;
+  color: var(--soft);
+}
+.phone {
+  width: min(100%, 300px);
+  margin: 12px 0 0;
+  padding: 8px;
+  border-radius: 34px;
+  background: #05060d;
+  box-shadow: 0 0 0 1px rgb(201 205 226 / 0.16);
+}
+.phone img {
+  border-radius: 27px;
+}
+
+/* ---------- the text ---------- */
+.case-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 3fr) minmax(0, 7fr);
+  gap: clamp(36px, 7vw, 140px);
+  padding: clamp(48px, 9vh, 110px) var(--gut) 0;
+}
+.case aside {
+  display: grid;
+  gap: 26px;
+  align-content: start;
+}
+.case aside dl {
+  display: grid;
+  gap: 20px;
+}
+.case dt {
+  font-weight: 700;
+}
+.case dd {
+  margin: 0;
+  color: var(--soft);
+}
+.links {
+  display: grid;
+  justify-items: start;
+}
+.prose h2 {
+  font-size: clamp(42px, 4.2vw, 80px);
+}
+.prose > * + h2 {
+  margin-top: clamp(48px, 8vh, 92px);
+}
+.prose h2 + * {
+  margin-top: 18px;
+}
+.prose p,
+.choices dd {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.prose p {
+  font-size: clamp(18px, 1.3vw, 24px);
+}
+.prose p + p {
+  margin-top: 1em;
+}
+.choices {
+  display: grid;
+  gap: 30px;
+}
+.choices dt {
+  margin-bottom: 4px;
+  font-size: clamp(19px, 1.4vw, 25px);
+  line-height: 1.3;
+}
+
+/* ---------- onwards ---------- */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px 60px;
+  margin-top: clamp(80px, 16vh, 180px);
+  padding: 0 var(--gut) clamp(28px, 6vh, 64px);
+}
+.after-next {
+  font: 400 clamp(54px, 7.4vw, 140px) / 0.92 var(--display);
+  text-decoration: none;
+  text-wrap: balance;
+}
+.after-next span {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--soft);
+  font: 560 18px/1.3 var(--text);
+}
+
+/* ---------- the list ---------- */
+.shelf {
+  padding: clamp(30px, 6vh, 70px) var(--gut) clamp(40px, 8vh, 96px);
+}
+.shelf-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 40px;
+  margin-bottom: clamp(22px, 4vh, 44px);
+}
+.shelf-top h2 {
+  font-size: clamp(46px, 5vw, 96px);
+}
+.shelf-top p {
+  color: var(--soft);
+}
+.shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+  gap: clamp(18px, 2.2vw, 34px) clamp(24px, 4vw, 72px);
+}
+.shelf li a {
+  display: grid;
+  grid-template-columns: minmax(120px, 42%) 1fr;
+  gap: 20px;
+  align-items: center;
+  text-decoration: none;
+}
+.thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--light) 74%, var(--night));
+}
+.thumb img {
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--out);
+}
+/* no picture to show: the name stands in for it */
+.thumb i {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 8px;
+  color: var(--night);
+  font: 400 clamp(30px, 2.9vw, 54px) / 0.86 var(--display);
+  text-align: center;
+}
+.text {
+  display: grid;
+  gap: 3px;
+}
+.text b {
+  font: 700 clamp(19px, 1.45vw, 27px) / 1.2 var(--text);
+  letter-spacing: -0.01em;
+}
+.text span {
+  color: var(--soft);
+  font-size: 0.94em;
+  line-height: 1.35;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shelf a:hover img {
+    transform: scale(1.04);
+  }
+  .shelf a:hover b,
+  .after-next:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+}
+@media (max-width: 860px) {
+  .paper {
+    padding-top: 60px;
+  }
+  .case-top h1 {
+    font-size: clamp(60px, 19vw, 120px);
+  }
+  .case-body {
+    grid-template-columns: 1fr;
+  }
+  /* the facts first, then the words; the phone picture waits until the end */
+  .case aside {
+    display: contents;
+  }
+  .prose {
+    order: 2;
+  }
+  .phone {
+    order: 3;
+    justify-self: center;
+  }
+  .links {
+    margin-top: -16px;
+  }
+}

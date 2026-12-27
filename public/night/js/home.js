@@ -141,13 +141,15 @@ function direct({ scene, cam, weak }) {
     from.x += (pointer.lx * 5 * side + Math.sin(t * 0.31) * 1.1) * loose;
     from.y += (-pointer.ly * 3 + Math.sin(t * 0.43) * 0.7) * loose;
     let pull = 1;
-    if (stage.tall) pull = mix(1, PULL_TALL[mode] * (stage.H < 700 ? 1.16 : 1), loose);
+    // on a phone the questions end up over the picture, so the camera backs off until he fits above them
+    const close = stage.tall && mode === 'contact' ? ease(clamp(1 - top(part.contact) / (stage.H * 0.5))) : 0;
+    if (stage.tall) pull = mix(1, PULL_TALL[mode] * (stage.H < 700 ? 1.16 : 1), loose) + close * 0.75;
     else if (cam.aspect < 1.35) pull = 1.12;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = shot.fov;
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    const lift = tall ? shot.sy + (mode === 'hero' ? (H < 700 ? 0.075 : 0.03) * loose : 0) : shot.up;
+    const lift = tall ? shot.sy + close * 0.055 + (mode === 'hero' ? (H < 700 ? 0.075 : 0.03) * loose : 0) : shot.up;
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
   }
 
@@ -415,7 +417,7 @@ function direct({ scene, cam, weak }) {
     } else if (act === 'work') {
       Object.assign(spot, { x: (tall ? 0.3 : 0.52) + sway * 0.03, y: (tall ? 0.085 : 0.13) + bob * 0.012, far: 88 });
     } else if (mode === 'hero') {
-      Object.assign(spot, { x: (tall ? 0.84 : 0.945) + sway * 0.012, y: (tall ? 0.135 : 0.2) + bob * 0.02 });
+      Object.assign(spot, { x: (tall ? 0.84 : 0.93) + sway * 0.012, y: (tall ? 0.135 : 0.2) + bob * 0.02 });
     } else {
       Object.assign(spot, { x: (tall ? 0.84 : 0.92) + sway * 0.02, y: (tall ? 0.125 : 0.22) + bob * 0.02 });
     }

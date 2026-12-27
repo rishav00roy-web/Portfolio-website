@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Support Chatbot: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="A support assistant for small businesses that answers from their own information and calls a person when it should." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/support-chatbot.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Support Chatbot: case study by Rishav Roy" />
+    <meta property="og:description" content="A support assistant for small businesses that answers from their own information and calls a person when it should." />
+    <meta property="og:url" content="https://byrishav.online/night/work/support-chatbot.html" />
+    <meta property="og:image" content="https://byrishav.online/night/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #b9a4ff">
+        <header class="case-top">
+          <h1>Support Chatbot</h1>
+          <p class="first">A support assistant for small businesses that answers from their own information and calls a person when it should.</p>
+        </header>
+        <div class="case-body">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Answers from your own facts</dd></div>
+              <div><dt>Built with</dt><dd>Next.js, TypeScript, Claude, Groq, Zod</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://github.com/rishav00roy-web/support-chatbot">Read the code<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>A shop gets the same ten questions every day. A chatbot that makes up the eleventh answer is worse than none.</p>
+            <h2>What I built</h2>
+            <p>Based on Anthropic’s open customer support example and reworked for small clients. The business writes its services, prices, hours and policies in plain text files. The bot answers from those, suggests what to ask next and notices when somebody is upset.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Handing over is a normal answer</dt><dd>If the facts are not in the files, or the visitor asks for a person, it passes the conversation on.</dd></div>
+              <div><dt>Setup is a text file</dt><dd>The original expected a cloud knowledge base. This one needs a folder of notes, which any owner can edit.</dd></div>
+              <div><dt>Safer in public</dt><dd>The server chooses the AI model, so a visitor cannot switch to an expensive one. A debug line that showed part of a key was removed.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="assamese-to-english.html"><span>Next</span>Assamese to English</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

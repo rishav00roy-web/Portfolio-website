@@ -10,6 +10,8 @@ const matte = (roughness) => new T.MeshStandardMaterial({ vertexColors: true, ro
 export const cloth = matte(0.85);
 export const skin = matte(0.7);
 export const hair = matte(0.8);
+// people are rounder than furniture
+for (const material of [cloth, skin, hair]) material.userData.soft = 16;
 
 /** Two mouths, one shown at a time: a closed smile and an open one. */
 export function mouths(lipColour = '#84473a') {
@@ -63,8 +65,9 @@ export function addEyes(g) {
   for (const s of [-1, 1]) {
     const e = new T.Group();
     e.position.set(s * 3 * U, 5.5 * U, 5.5 * U + 0.12);
-    e.add(slab(U * 1.05, U * 2, 0.4, ink, 0, 0, 0));
-    e.children[0].castShadow = false;
+    const iris = new T.Mesh(new T.SphereGeometry(1, 24, 16), ink);
+    iris.scale.set(U * 0.56, U * 1.02, 0.34);
+    e.add(iris);
     const d = slab(0.62, 0.62, 0.1, dot, 0.42, 0.95, 0.24);
     d.castShadow = false;
     e.add(d);

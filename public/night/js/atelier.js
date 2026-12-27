@@ -184,7 +184,8 @@ function direct({ scene, cam, weak }) {
       rate,
       place,
       edge,
-      keep: { left: tall ? halfView - 9 : 40, right: edge.right - 24 },
+      // on a wide screen whoever falls lands clear of the words on the left
+      keep: { left: tall ? halfView - 9 : Math.min(40, halfView * 0.66 - 26), right: edge.right - 24 },
       allowed: at > 0.2 && outside < 0.2 && scroll.byHand && now > scroll.jumpingUntil,
     });
     gallery.pool.position.set(homeX, 0.15, WALK_Z);

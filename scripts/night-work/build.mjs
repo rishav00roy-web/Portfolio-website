@@ -1,0 +1,142 @@
+/* Writes public/night/work/*.html from cases.mjs. Usage: node scripts/night-work/build.mjs */
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { cases, groups } from './cases.mjs';
+
+const night = join(dirname(fileURLToPath(import.meta.url)), '../../public/night');
+const site = 'https://byrishav.online/night/work/';
+mkdirSync(join(night, 'work'), { recursive: true });
+
+const escape = (text) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const host = (url) => new URL(url).host.replace(/^www\./, '');
+const paragraphs = (list) => list.map((text) => `<p>${escape(text)}</p>`).join('\n            ');
+const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>';
+const out = (href, label) => `<a class="visit" href="${href}">${escape(label)}${arrow}</a>`;
+
+const page = ({ title, description, path, image, body, extra = '' }) => `<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>${escape(title)}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="${escape(description)}" />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="${site}${path}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="${escape(title)}" />
+    <meta property="og:description" content="${escape(description)}" />
+    <meta property="og:url" content="${site}${path}" />
+    <meta property="og:image" content="${image ? `${site}img/${image}.webp` : 'https://byrishav.online/night/og.jpg'}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />${extra}
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html"${path ? '' : ' aria-current="page"'}>Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+${body}
+    </main>
+  </body>
+</html>
+`;
+
+const picture = (one, sizes, eager) =>
+  `<img src="img/${one.image}.webp" srcset="img/${one.image}-sm.webp 720w, img/${one.image}.webp 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;
+
+/* ---------- one page for each project ---------- */
+cases.forEach((one, i) => {
+  const after = cases[(i + 1) % cases.length];
+  for (const file of [one.image, one.phone && `${one.image}-phone`].filter(Boolean))
+    if (!existsSync(join(night, 'work/img', `${file}.webp`))) throw new Error(`${one.slug}: missing work/img/${file}.webp`);
+
+  const links = [
+    one.live && out(one.live, `Visit ${host(one.live).endsWith('vercel.app') ? 'the live site' : host(one.live)}`),
+    one.code && out(one.code, one.codeLabel ?? 'Read the code'),
+  ].filter(Boolean);
+
+  writeFileSync(
+    join(night, 'work', `${one.slug}.html`),
+    page({
+      title: `${one.name}: case study by Rishav Roy`,
+      description: one.lead,
+      path: `${one.slug}.html`,
+      image: one.image,
+      body: `      <article class="case" style="--light: ${one.light}">
+        <header class="case-top">
+          <h1>${escape(one.name)}</h1>
+          <p class="first">${escape(one.lead)}</p>
+        </header>
+${one.image ? `        <figure class="screen">${picture(one, '(max-width: 860px) 100vw, 92vw', true)}</figure>\n${one.caption ? `        <p class="caption">${escape(one.caption)}</p>\n` : ''}` : ''}        <div class="case-body${one.phone ? ' has-phone' : ''}">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>${escape(one.status ? `${one.kind}. ${one.status}.` : one.kind)}</dd></div>
+              <div><dt>Built with</dt><dd>${escape(one.stack.join(', '))}</dd></div>
+            </dl>
+${links.length ? `            <p class="links">${links.join('')}</p>\n` : ''}${
+        one.phone
+          ? `            <figure class="phone"><img src="img/${one.image}-phone.webp" alt="${escape(one.name)} on a phone" width="640" height="1385" loading="lazy" /></figure>\n`
+          : ''
+      }          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            ${paragraphs(one.problem)}
+            <h2>What I built</h2>
+            ${paragraphs(one.built)}
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt><dd>${escape(text)}</dd></div>`).join('\n')}
+            </dl>${one.learned ? `\n            <h2>What I took from it</h2>\n            <p>${escape(one.learned)}</p>` : ''}
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="${after.slug}.html"><span>Next</span>${escape(after.name)}</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>`,
+    }),
+  );
+});
+
+/* ---------- the list ---------- */
+const row = (one) => `            <li>
+              <a href="${one.slug}.html" style="--light: ${one.light}">
+                <span class="thumb">${one.image ? picture(one, '(max-width: 860px) 38vw, 260px', false) : `<i aria-hidden="true">${escape(one.name)}</i>`}</span>
+                <span class="text"><b>${escape(one.name)}</b><span>${escape(one.kind)}</span></span>
+              </a>
+            </li>`;
+writeFileSync(
+  join(night, 'work', 'index.html'),
+  page({
+    title: 'Case studies by Rishav Roy',
+    description: 'Every website and web app Rishav Roy has built: the problem, what was made and the choices behind it.',
+    path: '',
+    body: `      <div class="case-top">
+        <h1>Case studies</h1>
+        <p class="first">Every website and web app I’ve built: what was wrong, what I made and the choices behind it.</p>
+      </div>
+${groups
+  .map(
+    (group) => `      <section class="shelf">
+        <div class="shelf-top"><h2>${escape(group.title)}</h2><p>${escape(group.note)}</p></div>
+        <ul>
+${cases.filter((one) => one.group === group.id).map(row).join('\n')}
+        </ul>
+      </section>`,
+  )
+  .join('\n')}`,
+  }),
+);
+console.log(`${cases.length} case studies written`);

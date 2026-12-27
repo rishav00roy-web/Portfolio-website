@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Roy Group &amp; Co: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="A site for three houses under one name: events, a fashion studio and wedding films." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/roy-group.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Roy Group &amp; Co: case study by Rishav Roy" />
+    <meta property="og:description" content="A site for three houses under one name: events, a fashion studio and wedding films." />
+    <meta property="og:url" content="https://byrishav.online/night/work/roy-group.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/roy.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #ff3048">
+        <header class="case-top">
+          <h1>Roy Group &amp; Co</h1>
+          <p class="first">A site for three houses under one name: events, a fashion studio and wedding films.</p>
+        </header>
+        <figure class="screen"><img src="img/roy.webp" srcset="img/roy-sm.webp 720w, img/roy.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Roy Group &amp; Co home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Weddings, fashion and film. Showcase build.</dd></div>
+              <div><dt>Built with</dt><dd>Next.js 16, React 19, CSS scroll animations, Lenis</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://roy-and-co-website.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a><a class="visit" href="https://github.com/rishav00roy-web/Roy-and-co-website">Read the code<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>The three houses do different work and share a taste. The photographs are rich and crowded, so the page around them had to stay quiet and move slowly.</p>
+            <h2>What I built</h2>
+            <p>A home page that opens on the group, passes the three houses sideways and closes on one number to call. A second page takes enquiries for a date and writes them out as a WhatsApp message.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Scroll effects without JavaScript</dt><dd>Everything tied to scrolling is done in CSS and only moves or fades things, so the browser can run it smoothly on its own. A browser that cannot do it gets a normal, still page.</dd></div>
+              <div><dt>A header that reads the room</dt><dd>It turns cream over dark pictures and ink over light ones.</dd></div>
+              <div><dt>Only their own pictures</dt><dd>Every photograph is the houses’ own work. There is no stock and nothing generated.</dd></div>
+              <div><dt>Measured, not guessed</dt><dd>One script scrolls the whole page on a slowed-down processor and reports every late frame.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="willchris-kennels.html"><span>Next</span>Willchris Kennels</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

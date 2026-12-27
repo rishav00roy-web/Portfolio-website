@@ -349,6 +349,11 @@ footer a:focus-visible {
   height: 18px;
   transition: transform 0.2s var(--out);
 }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
 .flat {
   display: none;
   width: 100%;
@@ -362,6 +367,9 @@ footer a:focus-visible {
 .more ul {
   width: 100%;
   margin-top: 14px;
+}
+.more .acts {
+  margin-top: 22px;
 }
 .more li a {
   display: grid;
@@ -439,7 +447,7 @@ footer a:focus-visible {
 /* ---------- questionnaire ---------- */
 .ask {
   width: min(100%, 620px);
-  min-height: 330px;
+  min-height: 270px;
   padding: clamp(20px, 2vw, 32px);
   border: 1px solid rgb(201 205 226 / 0.22);
   border-radius: 10px;

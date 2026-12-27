@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Arcaven CRM: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/arcaven-crm.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Arcaven CRM: case study by Rishav Roy" />
+    <meta property="og:description" content="A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use." />
+    <meta property="og:url" content="https://byrishav.online/night/work/arcaven-crm.html" />
+    <meta property="og:image" content="https://byrishav.online/night/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #7fb4ff">
+        <header class="case-top">
+          <h1>Arcaven CRM</h1>
+          <p class="first">A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use.</p>
+        </header>
+        <div class="case-body">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Client records for a small team</dd></div>
+              <div><dt>Built with</dt><dd>Next.js, TypeScript, Convex, Cloudflare</dd></div>
+            </dl>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>The team’s leads were spread over several spreadsheets with different columns. Big sales software would have been mostly buttons they never press.</p>
+            <h2>What I built</h2>
+            <p>Lists of leads with owner, status, score and follow-up date, a page for each client with a timeline of notes, and a place for invoice files. Late follow-ups turn red and have their own filter.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>An importer that knows their sheets</dt><dd>Paste cells from a spreadsheet and it recognises the columns, reads three date styles, finds duplicates and shows a preview first. Emails marked as guesses are never brought in.</dd></div>
+              <div><dt>Finding the address gets you nothing</dt><dd>Every request checks that the person is signed in and on the team list before it answers.</dd></div>
+              <div><dt>Filling gaps, never overwriting</dt><dd>A lookup can add a missing phone number or website to a lead. It only touches empty fields.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="invoice-reader.html"><span>Next</span>Invoice Reader</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

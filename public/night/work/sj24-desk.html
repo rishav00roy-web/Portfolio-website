@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>SJ24 Desk: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/sj24-desk.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SJ24 Desk: case study by Rishav Roy" />
+    <meta property="og:description" content="Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts." />
+    <meta property="og:url" content="https://byrishav.online/night/work/sj24-desk.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/reporters.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #ff7a5c">
+        <header class="case-top">
+          <h1>SJ24 Desk</h1>
+          <p class="first">Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts.</p>
+        </header>
+        <figure class="screen"><img src="img/reporters.webp" srcset="img/reporters-sm.webp 720w, img/reporters.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The SJ24 Desk home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Morning leads for reporters</dd></div>
+              <div><dt>Built with</dt><dd>Next.js 15, Supabase, PostgreSQL, pg_cron</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://news-feed-for-reporters.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>A reporter covering Assam has to watch many papers and dozens of districts. Checking them one by one every morning is slow, and it is easy to miss the small places.</p>
+            <h2>What I built</h2>
+            <p>A page that gathers headlines from 55 feeds and sorts them by section and district, with search and the past week kept. One button opens a new story in the SJ24 newsroom with the source filled in.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>The database does the work</dt><dd>There is no server to run. The database wakes at 5:30 in the morning, fetches the feeds and reads the results a few minutes later. It all fits in a free plan.</dd></div>
+              <div><dt>One story, listed once</dt><dd>An article found by several feeds is kept once, and remembers every section and district it belongs to.</dd></div>
+              <div><dt>Headlines and links only</dt><dd>Nothing is copied. Each item opens on the publisher’s own page.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="arcaven-crm.html"><span>Next</span>Arcaven CRM</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

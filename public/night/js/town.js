@@ -35,6 +35,7 @@ export function createTown({ x = 20, width = 121 } = {}) {
     },
     lit,
     3.2,
+    0,
   );
   city.castShadow = city.receiveShadow = false;
   city.position.set(x, 14, -190);

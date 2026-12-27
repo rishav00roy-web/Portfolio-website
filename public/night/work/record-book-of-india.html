@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Record Book of India: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="A site where people register a sports, fitness or skill record." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/record-book-of-india.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Record Book of India: case study by Rishav Roy" />
+    <meta property="og:description" content="A site where people register a sports, fitness or skill record." />
+    <meta property="og:url" content="https://byrishav.online/night/work/record-book-of-india.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/record-book.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #ffc43d">
+        <header class="case-top">
+          <h1>Record Book of India</h1>
+          <p class="first">A site where people register a sports, fitness or skill record.</p>
+        </header>
+        <figure class="screen"><img src="img/record-book.webp" srcset="img/record-book-sm.webp 720w, img/record-book.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Record Book of India home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body has-phone">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Records and registration</dd></div>
+              <div><dt>Built with</dt><dd>HTML, CSS, JavaScript, GSAP</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://record-book-event-site.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <figure class="phone"><img src="img/record-book-phone.webp" alt="Record Book of India on a phone" width="640" height="1385" loading="lazy" /></figure>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>Someone with a record to claim wants to know if it counts and how to apply. Most of them will be on a phone, and most will feel more at home on WhatsApp than in a web form.</p>
+            <h2>What I built</h2>
+            <p>Three pages: the home page, the record categories and a registration page with answers to common questions. A board on the home page flips through the categories like a railway departures sign.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Each category starts its own conversation</dt><dd>The button beside a category opens WhatsApp with that category already filled in, so the first message is a useful one.</dd></div>
+              <div><dt>Nothing to maintain</dt><dd>Three plain pages and no server. The registration form checks what was typed, writes it out as a message and leaves the sending to the visitor.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="dr-laaraa-dutta.html"><span>Next</span>Dr. Laaraa Dutta</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

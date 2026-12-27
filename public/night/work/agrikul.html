@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Agrikul: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="The farming arm of Iskul India: students learn to grow, tend a kitchen garden at home and earn while they study." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/agrikul.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Agrikul: case study by Rishav Roy" />
+    <meta property="og:description" content="The farming arm of Iskul India: students learn to grow, tend a kitchen garden at home and earn while they study." />
+    <meta property="og:url" content="https://byrishav.online/night/work/agrikul.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/agrikul.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #8fd06a">
+        <header class="case-top">
+          <h1>Agrikul</h1>
+          <p class="first">The farming arm of Iskul India: students learn to grow, tend a kitchen garden at home and earn while they study.</p>
+        </header>
+        <figure class="screen"><img src="img/agrikul.webp" srcset="img/agrikul-sm.webp 720w, img/agrikul.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Agrikul home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body has-phone">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Farm training platform</dd></div>
+              <div><dt>Built with</dt><dd>Next.js, TypeScript, MySQL, GSAP, Groq</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://iskul-agri-innovation.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <figure class="phone"><img src="img/agrikul-phone.webp" alt="Agrikul on a phone" width="640" height="1385" loading="lazy" /></figure>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>The idea has several parts and several kinds of partner: schools, students, trainers, farmers and investors. Each one needs a different explanation, and some of it involves money or children under 18, so the wording has to be careful.</p>
+            <h2>What I built</h2>
+            <p>Pages for the three programmes, the ten-step kitchen garden, the buy-back scheme and each kind of partner, with a registration form for each. Behind them is an admin area for schools, teachers and students, and an assistant that answers questions about the programme.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Personal details locked away</dt><dd>Answers and uploaded documents are encrypted before they are stored. The key exists only on the server.</dd></div>
+              <div><dt>Promises kept in check</dt><dd>The buy-back and investment pages say plainly that no purchase or return is guaranteed. That notice is one shared block, so no page can forget it.</dd></div>
+              <div><dt>Consent by age</dt><dd>The student form asks whether the student is under 18, and asks for a guardian’s consent when they are.</dd></div>
+              <div><dt>An assistant with limits</dt><dd>It answers from the site’s own facts, and has caps on length and on questions per visitor, so nobody can run up a bill.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="arcaven-solutions.html"><span>Next</span>Arcaven Solutions</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

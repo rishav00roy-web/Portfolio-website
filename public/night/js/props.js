@@ -1,25 +1,67 @@
-/* The things he owns, in small cubes: shelf, helmet, chair, plants, mug, and the back of his monitor. */
+/* The things he owns: shelf, helmet, chair, plants, mug, and the back of his monitor. */
 import { box, flat, rnd, sculpt, slab } from './voxel.js';
+import { clamp } from './util.js';
 
 const T = window.THREE;
 const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
 const satin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.05 });
-const gold = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.35 });
 
 const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
 
-/** Something round, as if thrown on a wheel: `profile[y]` is its radius, `paint(y, r, x, z)` its colour. */
-function turned(set, profile, paint, y0 = 0) {
-  profile.forEach((radius, i) => {
-    const reach = Math.ceil(radius);
-    for (let x = -reach; x <= reach; x++)
-      for (let z = -reach; z <= reach; z++) {
-        const r = Math.hypot(x, z);
-        if (r > radius + 0.2) continue;
-        const colour = paint(i, r / Math.max(radius, 0.01), x, z, r);
-        if (colour) set(x, i + y0, z, colour);
-      }
-  });
+const gloss = (color, options = {}) => flat(color, { roughness: 0.35, ...options });
+
+/** Something round, as if thrown on a wheel. `outline` lists [radius, height] from the bottom up. */
+function thrown(outline, material) {
+  const mesh = new T.Mesh(
+    new T.LatheGeometry(
+      outline.map(([r, y]) => new T.Vector2(r, y)),
+      48,
+    ),
+    material,
+  );
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+/** A bent bar: part of a ring, for handles and rims. */
+function ring(radius, thick, material, arc = Math.PI * 2) {
+  const mesh = new T.Mesh(new T.TorusGeometry(radius, thick, 14, 48, arc), material);
+  mesh.castShadow = true;
+  return mesh;
+}
+/** A pot with a rolled rim, a painted band and soil inside. Heights and radii are in finished units. */
+function createPot({ foot, top, tall, body, band, rim }) {
+  const pot = new T.Group();
+  const at = (k) => foot + (top - foot) * Math.sin(k * Math.PI * 0.5);
+  const wall = (from, to, swell = 0) =>
+    Array.from({ length: 9 }, (_, i) => {
+      const k = from + ((to - from) * i) / 8;
+      return [at(k) + swell, k * tall];
+    });
+  const lip = top * 1.09;
+  pot.add(
+    thrown([[0, 0], [foot * 0.92, 0], ...wall(0.03, 1)], body),
+    thrown(wall(0.4, 0.54, 0.05), band),
+    thrown(
+      [
+        [top * 0.98, tall * 0.84],
+        [lip, tall * 0.86],
+        [lip * 1.015, tall * 0.92],
+        [lip, tall * 0.98],
+        [lip * 0.96, tall],
+        [lip * 0.9, tall * 0.98],
+        [lip * 0.87, tall * 0.9],
+      ],
+      rim,
+    ),
+    thrown(
+      [
+        [lip * 0.9, tall * 0.9],
+        [0, tall * 0.94],
+      ],
+      flat('#3b2a2a', { side: T.DoubleSide }),
+    ),
+  );
+  return pot;
 }
 
 /* ---------- the shelf ---------- */
@@ -83,109 +125,111 @@ function createBooks() {
   return group;
 }
 
-/** A proper cup: stepped base with a plate, a stem, a wide bowl and two looped handles. */
+/** A proper cup: a stepped base with a plate, a stem, a wide bowl and two looped handles. */
 function createTrophy() {
-  const shades = ['#ffd27a', '#ffc152', '#f2ab3a'];
-  return sculpt(
-    (set) => {
-      box(set, -5, 5, 0, 2, -4, 4, '#2a1c2c');
-      box(set, -4, 4, 3, 4, -3, 3, '#3a2739');
-      box(set, -2, 2, 1, 1, 5, 5, '#ffd27a');
-      const cup = [3, 2, 1.2, 1.2, 1.8, 3.2, 4.2, 4.8, 5.1, 5.2, 5.2, 5.4, 5.8];
-      turned(
-        set,
-        cup,
-        (y, edge) => {
-          if (y > 8 && edge < 0.8) return null; // hollow
-          return y === 12 ? '#ffe3a3' : shades[(y >> 1) % 3];
-        },
-        5,
-      );
-      for (const s of [-1, 1]) {
-        const loop = [
-          [6, 16],
-          [7, 16],
-          [8, 15],
-          [8, 14],
-          [8, 13],
-          [7, 12],
-          [6, 11],
-          [5, 10],
-        ];
-        loop.forEach(([x, y]) => set(s * x, y, 0, '#e09a34'));
-      }
-      for (const [x, y] of [
-        [0, 15],
-        [-1, 14],
-        [0, 14],
-        [1, 14],
-        [0, 13],
-      ])
-        set(x, y, 6, '#fff3cf'); // a star on the front
-    },
-    gold,
-    0.6,
+  const gold = flat('#ffbf4d', { roughness: 0.26, metalness: 0.4, side: T.DoubleSide });
+  const trophy = new T.Group();
+  trophy.add(
+    slab(6.4, 1.8, 5.2, gloss('#2a1c2c'), 0, 0.9, 0),
+    slab(5.2, 1.2, 4, gloss('#3a2739'), 0, 2.3, 0),
+    slab(2.8, 0.8, 0.3, gold, 0, 0.95, 2.6),
+    thrown(
+      [
+        [0, 2.9],
+        [1.9, 2.9],
+        [1.8, 3.4],
+        [0.8, 3.9],
+        [0.6, 4.7],
+        [0.9, 5.3],
+        [2, 5.9],
+        [2.9, 6.9],
+        [3.25, 8.2],
+        [3.3, 9.6],
+        [3.6, 10.3],
+        [3.35, 10.35],
+        [3, 9.6],
+        [2.8, 7.6],
+        [0, 6.4],
+      ],
+      gold,
+    ),
   );
+  for (const s of [-1, 1]) {
+    const handle = ring(1.55, 0.26, gold, Math.PI * 1.15);
+    handle.position.set(s * 3.2, 8, 0);
+    handle.rotation.z = s > 0 ? -Math.PI * 0.6 : Math.PI * 0.45;
+    trophy.add(handle);
+  }
+  return trophy;
 }
 
 /** A white pot with vines that spill over the front of the shelf. */
 function createTrailingPlant() {
-  const greens = ['#2f8a5f', '#3fa473', '#277050', '#56bd86'];
-  const group = new T.Group();
-  const pot = sculpt(
-    (set) =>
-      turned(set, [3.4, 4, 4.4, 4.8, 5, 5.2, 5.2, 5.8, 5.8], (y, edge) => {
-        if (y === 8 && edge < 0.8) return '#3b2a2a';
-        if (y > 6) return '#fff6e8';
-        return y === 3 ? '#ff7a62' : '#eadfcd';
-      }),
-    matte,
-    0.6,
-  );
-  const vines = sculpt(
-    (set) => {
-      // a leafy crown
-      for (let i = 0; i < 46; i++) {
-        const turn = i * 2.4;
-        const r = 1 + (i % 7) * 0.95;
-        const y = 9 + Math.round((6.8 - r) * 0.7 + rnd(i, 1, 2) * 2);
-        const x = Math.round(Math.cos(turn) * r);
-        const z = Math.round(Math.sin(turn) * r);
-        const colour = pick(greens, i, 3, 1);
-        set(x, y, z, colour);
-        set(x + 1, y, z, colour);
-        if (i % 3 === 0) set(x, y + 1, z, '#6fd49a');
-      }
-      // strings of leaves, left and right in turn
-      const strings = [
-        [-8, 5, 24],
-        [-6, 7, 13],
-        [0, 9, 5],
-        [5, 8, 19],
-        [7, 7, 31],
-        [9, 4, 22],
-      ];
-      strings.forEach(([x0, z0, length], n) => {
-        let x = x0;
-        for (let i = 0; i < length; i++) {
-          const y = 8 - i;
-          if (i % 6 === 5) x += n % 2 ? 1 : -1;
-          const z = i < 2 ? z0 - 1 : z0;
-          set(x, y, z, '#1f5a41');
-          if (i % 2 === 0 && i > 0) {
-            const s = i % 4 ? 1 : -1;
-            const colour = i > length - 4 ? '#6fd49a' : pick(greens, x, y, n);
-            set(x + s, y, z, colour);
-            if (i < length - 3) set(x + s * 2, y, z, colour);
-            set(x + s, y - 1, z, colour);
-          }
-        }
-      });
-    },
-    matte,
-    0.6,
-  );
-  group.add(pot, vines);
+  const greens = ['#2f8a5f', '#3fa473', '#277050', '#56bd86'].map((c) => new T.Color(c));
+  const tip = new T.Color('#6fd49a');
+  const group = createPot({
+    foot: 2,
+    top: 3.2,
+    tall: 5.4,
+    body: gloss('#eadfcd'),
+    band: gloss('#ff7a62'),
+    rim: gloss('#fff6e8', { side: T.DoubleSide }),
+  });
+
+  const leaves = [];
+  const leaf = (x, y, z, turn, tilt, size, colour) => leaves.push({ x, y, z, turn, tilt, size, colour });
+  for (let i = 0; i < 60; i++) {
+    const turn = i * 2.4;
+    const r = 0.5 + (i % 7) * 0.55;
+    leaf(
+      Math.cos(turn) * r,
+      5.4 + (4 - r) * 0.55 + rnd(i, 1, 2) * 0.8,
+      Math.sin(turn) * r,
+      -turn,
+      0.15 + r * 0.12,
+      0.95,
+      i % 5 ? greens[i % 4] : tip,
+    );
+  }
+  // strings of leaves, left and right in turn
+  const stem = flat('#1f5a41');
+  [
+    [-4.2, 2, 14],
+    [-2.8, 3.6, 8],
+    [0, 4.4, 4],
+    [2.6, 4, 11],
+    [3.8, 3.4, 18],
+    [4.4, 1.6, 13],
+  ].forEach(([x, z, long], n) => {
+    const path = new T.CatmullRomCurve3([
+      new T.Vector3(x * 0.55, 5.4, z * 0.55),
+      new T.Vector3(x, 5.6, z),
+      ...[0.35, 0.7, 1].map((k, i) => new T.Vector3(x + (((n + i) % 2) - 0.5) * 0.9, 5 - long * k, z + 0.3)),
+    ]);
+    const line = new T.Mesh(new T.TubeGeometry(path, 24, 0.1, 6), stem);
+    group.add(line);
+    const count = Math.round(long * 1.5);
+    for (let i = 0; i < count; i++) {
+      const at = path.getPoint(0.22 + (0.78 * i) / (count - 1));
+      const s = i % 2 ? 1 : -1;
+      leaf(at.x + s * 0.5, at.y, at.z, s > 0 ? 0.3 : Math.PI - 0.3, 0.75, 0.8, i > count - 3 ? tip : greens[(i + n) % 4]);
+    }
+  });
+
+  const blades = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), flat('#ffffff'), leaves.length);
+  const spot = new T.Object3D();
+  spot.rotation.order = 'YZX';
+  leaves.forEach(({ x, y, z, turn, tilt, size, colour }, i) => {
+    spot.position.set(x, y, z);
+    spot.rotation.set(0, turn, -tilt);
+    spot.scale.set(size, size * 0.16, size * 0.62);
+    spot.updateMatrix();
+    blades.setMatrixAt(i, spot.matrix);
+    blades.setColorAt(i, colour);
+  });
+  blades.castShadow = blades.receiveShadow = true;
+  blades.frustumCulled = false;
+  group.add(blades);
   return group;
 }
 
@@ -217,58 +261,95 @@ export function createShelf() {
 
 /** His riding helmet: a smooth shell, a dark visor, a chin bar with vents and two racing stripes. */
 export function createHelmet() {
-  const helmet = sculpt(
-    (set) => {
-      box(set, -9, 9, 0, 16, -10, 11, (x, y, z) => {
-        const ax = Math.abs(x);
-        const shell = (x / 8.6) ** 2 + ((y - 8) / 8.6) ** 2 + (z / 9.6) ** 2;
-        const chin = y < 6 && z > 0 && (x / 7.4) ** 2 + ((z - 1) / 10) ** 2 < 1 && y > 0;
-        if (shell > 1 && !chin) return null;
-        if (y === 0 && ax < 5 && Math.abs(z) < 6) return null; // where his head goes
-        const visor = z > 2 && y > 5 && y < 12;
-        if (visor) {
-          if (y === 6 || y === 11) return '#0d0e15';
-          return x + y > 8 && x + y < 12 ? '#4b5a86' : '#1a2036'; // a long reflection
-        }
-        if (chin && z > 8 && y > 1 && y < 5 && ax < 4) return ax % 2 ? '#0d0e15' : '#23252f';
-        if (ax > 0 && ax < 3 && y > 11) return '#ff4a3d';
-        if (y < 3) return '#1b1c26';
-        if (y === 5 && z < 3) return '#ff4a3d';
-        return y > 13 ? '#e9f55e' : '#d8ea3e';
-      });
-      for (const s of [-1, 1]) box(set, s * 8, s * 8, 6, 9, 0, 3, '#23252f'); // visor hinge
-    },
-    satin,
-    0.66,
+  const helmet = new T.Group();
+  const size = [5.8, 5.8, 6.5];
+  /** Part of the shell's own curve, a little further out: `wide` and [from, to] are angles. */
+  const patch = (grow, wide, from, to, material) => {
+    const mesh = new T.Mesh(
+      new T.SphereGeometry(1, 48, 24, Math.PI / 2 - wide, wide * 2, from * Math.PI, (to - from) * Math.PI),
+      material,
+    );
+    mesh.scale.set(...size.map((s) => s * grow));
+    mesh.position.y = 5.4;
+    mesh.castShadow = true;
+    return mesh;
+  };
+  const yellow = gloss('#d8ea3e', { roughness: 0.28 });
+  const red = gloss('#ff4a3d', { roughness: 0.28 });
+  const black = gloss('#14151d');
+  helmet.add(
+    patch(1, Math.PI, 0, 0.8, yellow),
+    patch(1.012, Math.PI, 0.63, 0.67, red),
+    patch(1.02, Math.PI, 0.74, 0.81, black),
+    patch(1.03, 1.32, 0.33, 0.62, black),
+    patch(1.05, 1.22, 0.36, 0.59, gloss('#1a2340', { roughness: 0.08 })),
   );
-  helmet.position.set(31, 27, 24);
+  for (const s of [-1, 1]) {
+    const stripe = ring(1, 0.075, red, Math.PI * 0.72);
+    stripe.scale.set(size[2] * 0.985, size[1] * 0.985, 5);
+    stripe.rotation.set(0, Math.PI / 2, 0);
+    const holder = new T.Group();
+    holder.add(stripe);
+    holder.position.set(s * 1.15, 5.4, 0);
+    holder.rotation.x = -0.42;
+    const hinge = new T.Mesh(new T.CylinderGeometry(1, 1, 0.5, 24), black);
+    hinge.rotation.z = Math.PI / 2;
+    hinge.position.set(s * 5.85, 5.3, 1.1);
+    helmet.add(holder, hinge);
+  }
+  // the chin bar, with its vents
+  const chin = new T.Mesh(new T.SphereGeometry(1, 40, 24), yellow);
+  chin.scale.set(4.9, 3, 4.6);
+  chin.position.set(0, 2.75, 2.3);
+  chin.castShadow = true;
+  helmet.add(chin);
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) helmet.add(slab(0.5, 1.3, 0.7, black, x, 2.2, 6.62 - x * x * 0.1));
+  helmet.position.set(31, 26.6, 24);
   helmet.rotation.y = 0.5;
   return helmet;
 }
 
 export function createMug() {
-  const mug = sculpt(
-    (set) => {
-      turned(set, [4, 4.4, 4.4, 4.4, 4.4, 4.4, 4.4, 4.4, 4.4, 4.4], (y, edge, x, z, r) => {
-        if (y > 7 && r < 3.3) return y === 8 ? '#5a3324' : null; // coffee
-        return y === 5 || y === 4 ? '#ff5a45' : '#f1f2f8';
-      });
-      for (const [x, y] of [
-        [5, 7],
-        [6, 7],
-        [7, 6],
-        [7, 5],
-        [7, 4],
-        [7, 3],
-        [6, 2],
-        [5, 2],
-      ])
-        set(x, y, 0, '#e3e5ef');
-    },
-    satin,
-    0.56,
+  const mug = new T.Group();
+  const white = gloss('#f1f2f8', { side: T.DoubleSide });
+  mug.add(
+    thrown(
+      [
+        [0, 0],
+        [2.1, 0],
+        [2.4, 0.25],
+        [2.5, 0.7],
+        [2.5, 5.2],
+        [2.42, 5.36],
+        [2.28, 5.3],
+        [2.2, 5],
+        [2.2, 3],
+      ],
+      white,
+    ),
+    thrown(
+      [
+        [2.52, 2.1],
+        [2.54, 2.2],
+        [2.54, 3.3],
+        [2.52, 3.4],
+      ],
+      gloss('#ff5a45'),
+    ),
+    thrown(
+      [
+        [2.25, 4.5],
+        [0, 4.5],
+      ],
+      gloss('#5a3324', { side: T.DoubleSide, roughness: 0.2 }),
+    ),
   );
-  mug.position.set(-21, 27, 19);
+  const handle = ring(1.35, 0.3, white, Math.PI * 1.1);
+  handle.position.set(2.45, 2.75, 0);
+  handle.rotation.z = -Math.PI * 0.55;
+  handle.scale.y = 1.15;
+  mug.add(handle);
+  mug.position.set(-21, 26.6, 19);
   return mug;
 }
 
@@ -292,15 +373,19 @@ export function createMonitorBack() {
   shell.position.set(0, 19.5, 0.9);
   const metal = flat('#4a4f68', { roughness: 0.4 });
   const neck = slab(3.4, 14, 1.8, metal, 0, 8, 4);
-  const foot = sculpt(
-    (set) =>
-      box(set, -8, 8, 0, 0, -5, 5, (x, y, z) =>
-        Math.abs(x) + Math.abs(z) > 11 ? null : Math.abs(x) + Math.abs(z) > 9 ? '#5a6080' : '#3a3e54',
-      ),
-    satin,
-    1,
+  const foot = thrown(
+    [
+      [0, 0],
+      [8.2, 0],
+      [8.5, 0.25],
+      [8.4, 0.6],
+      [7.9, 0.85],
+      [0, 1],
+    ],
+    metal,
   );
-  foot.position.set(0, 0.5, 2);
+  foot.scale.z = 0.62;
+  foot.position.set(0, 0, 2);
   const cable = slab(0.7, 12, 0.7, flat('#14151d'), 5.2, 6, 3.2);
   cable.rotation.z = 0.12;
   back.add(shell, neck, foot, cable);
@@ -373,46 +458,63 @@ export function createChair() {
 
 /** A big leafy plant in a coral pot. */
 export function createPlant() {
-  const greens = ['#2f8a5f', '#3fa473', '#277050'];
-  const plant = new T.Group();
-  const pot = sculpt(
-    (set) =>
-      turned(set, [5.6, 6.2, 6.6, 7, 7.4, 7.6, 7.8, 8, 8.2, 8.2, 9, 9], (y, edge) => {
-        if (y === 11 && edge < 0.82) return '#3b2a2a';
-        if (y > 9) return '#ff7a62';
-        return y === 5 || y === 6 ? '#ff8d73' : '#d9483b';
-      }),
-    matte,
-    0.85,
-  );
-  const leaves = sculpt(
-    (set) => {
-      for (let leaf = 0; leaf < 13; leaf++) {
-        const turn = leaf * 2.4 + 0.4;
-        const cos = Math.cos(turn);
-        const sin = Math.sin(turn);
-        const reach = 10 + (leaf % 4) * 2.6;
-        const height = 11 + ((leaf * 7) % 21);
-        const colour = greens[leaf % 3];
-        for (let i = 0; i <= 34; i++) {
-          const u = i / 34;
-          const r = reach * u ** 0.85;
-          const y = Math.round(10 + height * Math.sin(u * 2.05));
-          // a stem, then a blade that swells and narrows to a point
-          const half = u < 0.42 ? 0 : Math.round(3.2 * Math.sin(((u - 0.42) / 0.58) * Math.PI));
-          for (let w = -half; w <= half; w++) {
-            const x = Math.round(cos * r - sin * w);
-            const z = Math.round(sin * r + cos * w);
-            const vein = w === 0 && u > 0.42;
-            set(x, y, z, vein ? '#6fd49a' : u < 0.42 ? '#1f5a41' : colour);
-          }
-        }
+  const greens = ['#2f8a5f', '#3fa473', '#277050'].map((c) => new T.Color(c));
+  const vein = new T.Color('#6fd49a');
+  const stalk = new T.Color('#1f5a41');
+  const plant = createPot({
+    foot: 4.8,
+    top: 7.2,
+    tall: 10,
+    body: flat('#d9483b'),
+    band: flat('#ff8d73'),
+    rim: flat('#ff7a62', { side: T.DoubleSide }),
+  });
+
+  // every leaf is one bent strip: a thin stem that opens into a blade, folded along its vein
+  const ALONG = 26;
+  const ACROSS = [-1, -0.72, -0.4, -0.07, 0.07, 0.4, 0.72, 1];
+  const pos = [];
+  const col = [];
+  const idx = [];
+  for (let leaf = 0; leaf < 13; leaf++) {
+    const turn = leaf * 2.4 + 0.4;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const reach = 8.5 + (leaf % 4) * 2.2;
+    const height = 9.5 + ((leaf * 7) % 21) * 0.85;
+    const start = pos.length / 3;
+    for (let i = 0; i <= ALONG; i++) {
+      const u = i / ALONG;
+      const r = reach * u ** 0.85;
+      const y = 8.5 + height * Math.sin(u * 2.05);
+      const blade = clamp((u - 0.36) / 0.64);
+      const half = 0.22 + 3.3 * Math.sin(blade ** 0.8 * Math.PI) ** 0.85;
+      for (const w of ACROSS) {
+        const out = w * half;
+        pos.push(cos * r - sin * out, y + Math.abs(w) * half * 0.26, sin * r + cos * out);
+        const colour = u < 0.38 ? stalk : Math.abs(w) < 0.1 ? vein : greens[leaf % 3];
+        col.push(colour.r, colour.g, colour.b);
       }
-    },
-    matte,
-    0.85,
+      if (i === ALONG) continue;
+      const row = start + i * ACROSS.length;
+      for (let k = 0; k < ACROSS.length - 1; k++) {
+        const here = row + k;
+        const next = here + ACROSS.length;
+        idx.push(here, next, here + 1, here + 1, next, next + 1);
+      }
+    }
+  }
+  const strips = new T.BufferGeometry();
+  strips.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  strips.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  strips.setIndex(idx);
+  strips.computeVertexNormals();
+  const leaves = new T.Mesh(
+    strips,
+    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: T.DoubleSide }),
   );
-  plant.add(pot, leaves);
+  leaves.castShadow = leaves.receiveShadow = true;
+  plant.add(leaves);
   plant.position.set(51, 0, -8);
   return plant;
 }

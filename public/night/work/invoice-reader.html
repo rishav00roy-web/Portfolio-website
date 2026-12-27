@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoice Reader: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/invoice-reader.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Invoice Reader: case study by Rishav Roy" />
+    <meta property="og:description" content="Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use." />
+    <meta property="og:url" content="https://byrishav.online/night/work/invoice-reader.html" />
+    <meta property="og:image" content="https://byrishav.online/night/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #ffd27a">
+        <header class="case-top">
+          <h1>Invoice Reader</h1>
+          <p class="first">Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use.</p>
+        </header>
+        <div class="case-body">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Receipts into a spreadsheet</dd></div>
+              <div><dt>Built with</dt><dd>Next.js, TypeScript, PostgreSQL, Prisma, Docker, Gemini, OpenAI or Mistral</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://github.com/rishav00roy-web/Invoice-maker-app">Read the code<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>Small businesses keep their year in a drawer of paper. Someone types it all in at the end, usually late and in a hurry.</p>
+            <h2>What I built</h2>
+            <p>My edition of TaxHacker, an open-source project by Vasily Zubarev, set up for the small businesses I work with. It reads shop receipts, GST invoices, statements and handwritten slips. It sorts them, converts the currency at that day’s rate and exports a filtered table with the originals attached.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Start from something good</dt><dd>The original already solved the hard part. It made more sense to build on it, credit it and keep its licence than to write a weaker copy.</dd></div>
+              <div><dt>It runs on your own machine</dt><dd>One command starts it with its own database. The files stay there, and only the page being read goes to the AI service you choose.</dd></div>
+              <div><dt>Your choice of AI</dt><dd>It works with several providers, including any that speak the same language as OpenAI’s, so a business is not tied to one.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="support-chatbot.html"><span>Next</span>Support Chatbot</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

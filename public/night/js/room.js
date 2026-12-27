@@ -1,6 +1,6 @@
 /* His room: desk, walls, window, props and every light.
    It has a front side (he faces us) and a back side (we look over his shoulder). */
-import { box, flat, rnd, sculpt, slab } from './voxel.js';
+import { box, flat, rnd, sculpt, slab, softBox } from './voxel.js';
 import { clamp } from './util.js';
 import { createMonitor } from './monitor.js';
 import { createTown } from './town.js';
@@ -21,9 +21,28 @@ function createDesk() {
   );
   top.position.set(0, 25.6, 13);
   const legs = [-39, 39].map((x) => slab(3, 25, 24, flat('#241b2c'), x, 12.4, 26));
-  const mouse = slab(3, 1.6, 4.6, flat('#1d1f2b'), 18, 27.5, 18);
-  desk.add(top, ...legs, mouse);
+  desk.add(top, ...legs, createMouse());
   return desk;
+}
+
+/** A mouse: a low dome with a split down the front and a lit wheel. */
+function createMouse() {
+  const mouse = new T.Group();
+  const dome = new T.Mesh(
+    new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+    flat('#2a2d3f', { roughness: 0.35 }),
+  );
+  dome.scale.set(1.75, 1.7, 2.8);
+  dome.castShadow = true;
+  const wheel = new T.Mesh(
+    new T.CylinderGeometry(0.42, 0.42, 0.34, 20),
+    new T.MeshBasicMaterial({ color: '#ff5a45' }),
+  );
+  wheel.rotation.z = Math.PI / 2;
+  wheel.position.set(0, 1.42, -1.2);
+  mouse.add(dome, wheel);
+  mouse.position.set(18, 26.62, 18);
+  return mouse;
 }
 
 const KEYS = { rows: 5, cols: 14 };
@@ -33,7 +52,7 @@ function createKeyboard() {
   group.position.set(0, 27.1, 17.4);
   group.add(slab(25, 0.9, 9.4, flat('#14151d'), 0, 0, 0));
   const caps = new T.InstancedMesh(
-    new T.BoxGeometry(1.35, 0.8, 1.35),
+    softBox(1.35, 0.8, 1.35, 0.24),
     new T.MeshBasicMaterial(),
     KEYS.rows * KEYS.cols,
   );
@@ -175,7 +194,7 @@ export function createRoom(scene, weak) {
   scene.add(floor);
 
   const wall = createWall(flat('#30365f', { roughness: 0.95 }));
-  const town = createTown();
+  const town = createTown({ width: 261 });
   const hung = new T.Group(); // everything fixed to the wall leaves with it
   const shelf = createShelf();
   const shelfGlow = createShelfGlow();

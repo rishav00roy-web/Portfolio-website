@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>SPECTS: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with team entries, fee payments and live scores." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/spects.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SPECTS: case study by Rishav Roy" />
+    <meta property="og:description" content="Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with team entries, fee payments and live scores." />
+    <meta property="og:url" content="https://byrishav.online/night/work/spects.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/spects.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #5c86ff">
+        <header class="case-top">
+          <h1>SPECTS</h1>
+          <p class="first">Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with team entries, fee payments and live scores.</p>
+        </header>
+        <figure class="screen"><img src="img/spects.webp" srcset="img/spects-sm.webp 720w, img/spects.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The SPECTS home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body has-phone">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Events and talent platform</dd></div>
+              <div><dt>Built with</dt><dd>PHP 8, MySQL, JavaScript, GSAP, Hostinger</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://spects.in">Visit spects.in<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <figure class="phone"><img src="img/spects-phone.webp" alt="SPECTS on a phone" width="640" height="1385" loading="lazy" /></figure>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>A tournament is run from the ground, by people holding phones. Entries, fees, fixtures and scores all change on the day, and visitors want them in Hindi as well as English.</p>
+            <h2>What I built</h2>
+            <p>Public pages for the league, rules, gallery, sponsors, talent search and volunteers, with forms for each. Behind them is an admin made for a phone: entries, fees, live score, fixtures, teams, news, gallery, a fan vote and QR codes.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>Plain PHP, on purpose</dt><dd>It runs on ordinary shared hosting. A push to the main branch is live in about a minute, with nothing to build and no second server to look after.</dd></div>
+              <div><dt>Payments without a gateway</dt><dd>A team pays by UPI and enters the transaction number with its entry number. The organisers get a message, check their bank app and mark it as paid.</dd></div>
+              <div><dt>Counting visitors without following them</dt><dd>The visitor count uses no cookies. A visitor is a code that changes every day, so nobody can be traced from one day to the next.</dd></div>
+              <div><dt>Quietly turning bots away</dt><dd>A hidden field, a check on how fast a form was filled in, and limits on repeat tries keep junk out without a puzzle for real people.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="radha-krishna-prem-mandir.html"><span>Next</span>Shri Shri Radha Krishna</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Tea Country Holidays: case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="A travel agency’s site with an admin the owner runs herself: 34 packages across 24 destinations, and no developer needed." />
+    <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/night/work/tea-country-holidays.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Tea Country Holidays: case study by Rishav Roy" />
+    <meta property="og:description" content="A travel agency’s site with an admin the owner runs herself: 34 packages across 24 destinations, and no developer needed." />
+    <meta property="og:url" content="https://byrishav.online/night/work/tea-country-holidays.html" />
+    <meta property="og:image" content="https://byrishav.online/night/work/img/tea.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/desk-icon.svg" />
+    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/work.css" />
+  </head>
+  <body class="paper">
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="bar">
+      <a class="mark" href="../index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
+        ><a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <article class="case" style="--light: #35c9cf">
+        <header class="case-top">
+          <h1>Tea Country Holidays</h1>
+          <p class="first">A travel agency’s site with an admin the owner runs herself: 34 packages across 24 destinations, and no developer needed.</p>
+        </header>
+        <figure class="screen"><img src="img/tea.webp" srcset="img/tea-sm.webp 720w, img/tea.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Tea Country Holidays home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <div class="case-body has-phone">
+          <aside>
+            <dl>
+              <div><dt>What it is</dt><dd>Travel site and admin</dd></div>
+              <div><dt>Built with</dt><dd>Next.js 16, TypeScript, Supabase, PostgreSQL, Tailwind CSS, Google Gemini</dd></div>
+            </dl>
+            <p class="links"><a class="visit" href="https://tea-country-holidays.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <figure class="phone"><img src="img/tea-phone.webp" alt="Tea Country Holidays on a phone" width="640" height="1385" loading="lazy" /></figure>
+          </aside>
+          <div class="prose">
+            <h2>The problem</h2>
+            <p>The owner ran her business from Excel sheets and Word files. An earlier website had cost her a lot and done little, and she could not change a price without paying someone.</p>
+            <h2>What I built</h2>
+            <p>A site with holiday packages, hotels, events and a blog, and an assistant that answers travel questions. Behind it is an admin where she edits packages, prices, hotels, reviews, posts and offers.</p>
+            <h2>Choices that mattered</h2>
+            <dl class="choices">
+              <div><dt>An admin shaped like her business</dt><dd>Ready-made systems were too complicated for one person. This one uses her own words: packages, destinations, prices, offers.</dd></div>
+              <div><dt>Offers that end by themselves</dt><dd>A deal has a closing date, and the banner comes down when it passes.</dd></div>
+              <div><dt>Tested the way it is used</dt><dd>Automated browser tests go through sign-in, search and the pages visitors use, down to a 320-pixel phone.</dd></div>
+            </dl>
+            <h2>What I took from it</h2>
+            <p>For an owner who isn’t technical, the admin matters as much as the public site.</p>
+          </div>
+        </div>
+      </article>
+      <nav class="after" aria-label="More case studies">
+        <a class="after-next" href="iq-iron-fitness.html"><span>Next</span>IQ Iron Fitness</a>
+        <a class="visit" href="index.html">All case studies</a>
+      </nav>
+    </main>
+  </body>
+</html>

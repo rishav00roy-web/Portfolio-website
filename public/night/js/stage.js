@@ -1,5 +1,6 @@
 /* The renderer and camera, plus everything that keeps them quick on slow machines. */
 import { $ } from './util.js';
+import { keepBlocky } from './voxel.js';
 
 const T = window.THREE;
 const root = document.documentElement;
@@ -52,6 +53,7 @@ export const goFlat = () => root.classList.add('flat3', 'lit');
 export function createStage({ shadows = true, fov = 32 } = {}) {
   const canvas = $('#view');
   const weak = drawsInSoftware();
+  if (weak) keepBlocky();
   let gl;
   try {
     gl = new T.WebGLRenderer({ canvas, antialias: !weak, powerPreference: 'high-performance' });
