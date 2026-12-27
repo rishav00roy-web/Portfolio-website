@@ -83,7 +83,6 @@ function direct({ scene, cam, weak }) {
   const turntable = new T.Group();
   model.group.position.y = 1;
   turntable.add(stand, model.group);
-  me.root.scale.setScalar(0.62);
   scene.add(turntable, me.root, butterfly.group, createGlow(light));
 
   const floor = new T.Mesh(
@@ -130,23 +129,24 @@ function direct({ scene, cam, weak }) {
     // he stands at the edge of the stand, waves you in, then studies the thing with you
     const hop = span(t, cheer, cheer + 0.6);
     me.pose = hop > 0 && hop < 1 ? 'jump' : gone < 0.3 && t % 9 < 5 ? 'wave' : 'stand';
-    me.root.position.set(tall ? -17 : -29, -1 + Math.sin(hop * Math.PI) * 9, tall ? 36 : 27);
-    me.root.rotation.y = mix(0.12, 0.75, ease(gone));
-    me.look(mix(touch ? 0 : pointer.lx * 0.6, 0.5, gone), 0.1);
+    me.root.scale.setScalar(tall ? 0.4 : 0.62);
+    me.root.position.set(tall ? 20 : -29, -1 + Math.sin(hop * Math.PI) * 9, tall ? 38 : 27);
+    me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, ease(gone));
+    me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, gone), 0.1);
     me.update(t, still ? 1 : dt);
 
     const rise = ease(span(boot, 0.1, 1.3));
     const far = (tall ? 236 : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
     cam.position.set((touch ? 0 : pointer.lx * 7) + 12, 58 - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26, far);
     cam.lookAt(0, tall ? 17 : 19, 0);
-    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.225, 0.26, gone), tall ? H * (H < 700 ? 0.25 : 0.21) : 0, W, H);
+    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.225, 0.26, gone), tall ? H * (H < 700 ? 0.31 : 0.26) : 0, W, H);
     cam.updateProjectionMatrix();
 
     butterfly.update(t, dt, cam, {
       x: (tall ? 0.84 : 0.92) + Math.sin(t * 0.7) * 0.02,
       y: (tall ? 0.13 : 0.22) + Math.sin(t * 1.3) * 0.02,
       far: 118,
-      size: tall ? 0.9 : 0.85,
+      size: tall ? 0.62 : 0.85,
     });
     // on a phone the text goes over the model, so the model steps back
     shade.style.opacity = (ease(span(gone, 0.25, 0.8)) * (tall ? 0.93 : 0)).toFixed(3);
