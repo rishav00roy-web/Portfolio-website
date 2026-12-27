@@ -1,0 +1,25 @@
+/// The butterfly's flight: a small weight on a damped spring.
+namespace butterfly
+
+/// state: x, y, speed x, speed y. It leans towards the target and never quite stops short.
+@export("butterfly_fly")
+pub fn butterfly_fly(mut state: [f32], tx: f32, ty: f32, dt: f32) -> u32 {
+    if state.len < 4 { return 0u32 }
+    let pull: f32 = 15.0
+    let drag: f32 = 6.2
+    state[2] = state[2] + ((tx - state[0]) * pull - state[2] * drag) * dt
+    state[3] = state[3] + ((ty - state[1]) * pull - state[3] * drag) * dt
+    state[0] = state[0] + state[2] * dt
+    state[1] = state[1] + state[3] * dt
+    1u32
+}
+
+/// Entry point: keeps the export in the build.
+@export("butterfly_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 7u32 {
+        let s: [f32; 4] = [0.0, 0.0, 0.0, 0.0]
+        let _ = butterfly_fly(mut s, 1.0, 1.0, 0.01)
+    }
+    flag
+}

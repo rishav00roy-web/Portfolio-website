@@ -1,0 +1,169 @@
+/* The Atelier page, on top of style.css. */
+.atelier {
+  --night: #0b0d1f;
+}
+.atelier h1 {
+  font-size: clamp(50px, min(8.4vw, 20vh), 210px);
+}
+.atelier .hero-foot p:first-child {
+  max-width: 27em;
+}
+
+/* ---------- the wall ---------- */
+.stop {
+  display: flex;
+  align-items: center;
+  min-height: 86vh;
+  min-height: 86svh;
+  padding: 0 var(--gut);
+}
+.stop .copy {
+  width: min(100%, clamp(280px, 27vw, 560px));
+  text-shadow: 0 1px 14px var(--night);
+}
+#works {
+  padding: 24vh 0 18vh;
+}
+
+/* ---------- the studio ---------- */
+.studio {
+  padding: 26vh var(--gut) 22vh;
+}
+.studio .copy {
+  gap: 24px;
+  width: min(100%, clamp(320px, 50vw, 980px));
+}
+.studio h3 {
+  margin-top: clamp(52px, 11vh, 120px);
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 44px;
+  margin-top: 14px;
+}
+.services dt,
+.studio h4 {
+  font: 700 clamp(20px, 1.5vw, 27px) / 1.2 var(--text);
+}
+.services dd,
+.steps p,
+.clients p,
+.faq p {
+  margin-top: 5px;
+  color: var(--soft);
+}
+.steps {
+  display: grid;
+  gap: 26px;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  color: #ff8375;
+  font: 850 44px/0.86 var(--display);
+}
+.clients {
+  display: grid;
+  gap: 26px;
+}
+.clients li {
+  display: grid;
+  grid-template-columns: clamp(104px, 11vw, 176px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.clients img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+.faq {
+  width: 100%;
+  border-top: 1px solid rgb(201 205 226 / 0.28);
+}
+.faq details {
+  border-bottom: 1px solid rgb(201 205 226 / 0.28);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  padding: 14px 0;
+  font: 700 clamp(19px, 1.4vw, 25px) / 1.25 var(--text);
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #ff8375;
+  transition: transform 0.2s var(--out);
+}
+.faq details[open] svg {
+  transform: rotate(45deg);
+}
+.faq p {
+  margin: 0;
+  padding-bottom: 22px;
+}
+
+@media (max-width: 860px) {
+  .stop {
+    align-items: flex-end;
+    min-height: 84svh;
+    padding-bottom: 8vh;
+  }
+  .stop .copy,
+  .studio .copy {
+    width: 100%;
+  }
+  .stop .copy {
+    gap: 9px;
+  }
+  .studio {
+    padding-top: 50vh;
+  }
+  .services {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .atelier .key {
+    gap: 8px;
+    padding: 0 15px;
+    font-size: 16px;
+  }
+}
+@media (max-height: 700px) and (max-width: 420px) {
+  .atelier h1 {
+    font-size: 44px;
+  }
+}
+@media (max-height: 480px) {
+  .stop .copy {
+    width: 46vw;
+  }
+}
+
+.flat3 .stop {
+  flex-wrap: wrap;
+  gap: 30px;
+  min-height: 0;
+  padding-block: 40px;
+}

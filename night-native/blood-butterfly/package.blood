@@ -1,0 +1,9 @@
+/// The butterfly's flight. No capabilities: it can only do sums.
+Package {
+    name: "butterfly"
+    src: "."
+    entry: "butterfly.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["butterfly_*"] }
+}

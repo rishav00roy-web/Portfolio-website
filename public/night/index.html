@@ -1,140 +1,320 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Rishav Roy, up late building</title>
-<link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="supreme.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="claude:search" content="Interactive 3D portfolio of Rishav Roy, who designs and builds websites and tools. A small blocky character of him walks around his room and follows the cursor; scrolling flies the camera into his monitor, relights the room for each project, spins his chair to face you, then breaks the walls apart as he jumps over the desk. Dark blue, coral and magenta.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Rishav Roy designs and builds websites, dashboards and automations. Six years in operations, now building the tools that end manual work.">
-<meta name="theme-color" content="#0d1022">
-<meta property="og:title" content="Rishav Roy, up late building">
-<meta property="og:description" content="A design portfolio inside one night desk. Scroll to look over his shoulder.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://byrishav.online/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23151318' d='M0 0h8v4H0z'/%3E%3Cpath fill='%23b87f56' d='M1 3h6v5H1z'/%3E%3Cpath fill='%230c0d11' d='M1 4h6v1H1z'/%3E%3C/svg%3E">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<a class="skip" href="#work">Skip to the work</a>
-<canvas id="view" aria-hidden="true"></canvas>
-<div id="shade" aria-hidden="true"></div>
+  <head>
+    <meta charset="utf-8" />
+    <title>Rishav Roy, up late building</title>
+    <meta
+      name="claude:search"
+      content="Interactive 3D portfolio of Rishav Roy, who designs and builds websites and tools. A small blocky character of him walks around his room and follows the cursor; scrolling flies the camera into his monitor, relights the room for each project, spins his chair to face you, then breaks the walls apart as he jumps over the desk. Dark blue, coral and magenta."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Rishav Roy designs and builds websites, dashboards and automations. Six years in operations, now building the tools that end manual work."
+    />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="Rishav Roy, up late building" />
+    <meta
+      property="og:description"
+      content="A design portfolio inside one night desk. Scroll to look over his shoulder."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://byrishav.online/night/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23151318' d='M0 0h8v4H0z'/%3E%3Cpath fill='%23b87f56' d='M1 3h6v5H1z'/%3E%3Cpath fill='%230c0d11' d='M1 4h6v1H1z'/%3E%3C/svg%3E"
+    />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to the work</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
 
-<header class="bar">
-  <a class="mark" href="#top">Rishav Roy</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-</header>
+    <header class="bar">
+      <a class="mark" href="#top">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#about">About</a><a href="atelier.html">Atelier</a
+        ><a href="#contact">Contact</a>
+      </nav>
+    </header>
 
-<main>
-  <section class="hero" id="top" data-shot="hero">
-    <h1>Rishav<br>Roy</h1>
-    <div class="hero-foot">
-      <p>Ex-ops guy who got tired of manual work. Now I design and build tools so nobody else has to.</p>
-      <p class="acts"><a class="btn" href="#work">See the work</a><a class="btn line" href="#contact">Say hi</a></p>
-    </div>
-  </section>
+    <main>
+      <section class="hero" id="top">
+        <h1>Rishav<br />Roy</h1>
+        <div class="hero-foot">
+          <p>Ex-ops guy who got tired of manual work. Now I design and build tools so nobody else has to.</p>
+          <p class="acts">
+            <a class="key" href="#work" data-mood="point"
+              >See the work<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a
+            ><a class="key dark" href="#contact" data-mood="wave">Say hi</a>
+          </p>
+        </div>
+      </section>
 
-  <div class="turn" id="dive" aria-hidden="true"></div>
+      <div class="turn" id="dive" aria-hidden="true"></div>
 
-  <section class="work" id="work">
-    <h2 class="sr">Work</h2>
-    <article class="piece" data-shot="work" data-show="abondhu" data-light="#ffdf9e">
-      <div class="copy"><h3>Abondhu</h3><p class="kind">Scrap pickup platform</p><p>A verified dealer comes to your door, weighs your scrap and pays on the spot. I built the site, the dealer sign-up and the admin dashboard behind it.</p>
-      <a class="visit" href="https://abondhu.com">Visit abondhu.com<span class="sr">, Abondhu</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/abondhu.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <article class="piece" data-shot="work" data-show="sj24" data-light="#ff5a48">
-      <div class="copy"><h3>Satyamev Jayate 24</h3><p class="kind">News site and newsroom</p><p>News in two languages. Behind it sits a signed-in newsroom where reporters file their stories and editors publish them.</p>
-      <a class="visit" href="https://sj24.in">Visit sj24.in<span class="sr">, Satyamev Jayate 24</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/sj24.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <article class="piece" data-shot="work" data-show="tea" data-light="#35c9cf">
-      <div class="copy"><h3>Tea Country Holidays</h3><p class="kind">Travel site and admin</p><p>The owner isn’t technical, and she doesn’t need to be. She runs 34 packages across 24 destinations and changes her own prices.</p>
-      <a class="visit" href="https://tea-country-holidays.vercel.app">Visit the live site<span class="sr">, Tea Country Holidays</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/tea.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <article class="piece" data-shot="work" data-show="arcaven" data-light="#86c5ff">
-      <div class="copy"><h3>Arcaven Solutions</h3><p class="kind">Customer support company</p><p>Koi drift behind a site that sells support that never clocks out. A live demo answers the same message as people, as AI, or as both.</p>
-      <a class="visit" href="https://arcaven.solutions">Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/arcaven.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <article class="piece" data-shot="work" data-show="ggf" data-light="#ffb052">
-      <div class="copy"><h3>GGF Studios</h3><p class="kind">Rural cinema network</p><p>Cinema for every village. Pages for partners, producers and screenings, told through drawings that move as you scroll.</p>
-      <a class="visit" href="https://ggfsite.vercel.app">Visit the live site<span class="sr">, GGF Studios</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/ggf.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <article class="piece" data-shot="work" data-show="roy" data-light="#ff3048">
-      <div class="copy"><h3>Roy Group &amp; Co</h3><p class="kind">Showcase build, weddings and events</p><p>Made to show what careful design and smooth motion can do. The header changes colour with the room you scroll into.</p>
-      <a class="visit" href="https://roy-and-co-website.vercel.app">Visit the live site<span class="sr">, Roy Group &amp; Co</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a></div>
-      <img class="flat" src="img/roy.webp" alt="" width="1024" height="576" loading="lazy">
-    </article>
-    <div class="more" data-shot="list">
-      <div class="copy">
-        <h2>Also on the drive</h2>
-        <ul id="more">
-          <li><a href="https://job-tracker-and-email-tracker-web-five.vercel.app" data-show="jobs" data-light="#4fe0a8"><b>Agentic Job Tracker</b><span>Scores openings from 54 platforms</span></a></li>
-          <li><a href="https://iq-iron-fitness-online-crm.vercel.app" data-show="iq" data-light="#c9a45c"><b>IQ Iron Fitness</b><span>Gym memberships, billing and pay</span></a></li>
-          <li><a href="https://clash-bazar.vercel.app" data-show="clash" data-light="#ffc94a"><b>Clash Bazar</b><span>Store that holds payments for 7 days</span></a></li>
-          <li><a href="https://lioslab.org" data-show="lios" data-light="#e4e6ee"><b>Lios lab</b><span>Design and engineering studio</span></a></li>
-          <li><a href="https://microgreens-site.vercel.app" data-show="greens" data-light="#5fd46a"><b>Infinity Greens</b><span>Microgreens farm</span></a></li>
-          <li><a href="https://truwest-company-page.vercel.app" data-show="truwest" data-light="#ffe3b8"><b>TruWest Mortgage</b><span>Broker site with 30+ city pages</span></a></li>
-          <li><a href="https://spects.in" data-show="spects" data-light="#5c86ff"><b>SPECTS</b><span>Talent search with live scores</span></a></li>
-          <li><a href="https://rkpm.org" data-show="rkpm" data-light="#ffc06a"><b>Shri Shri Radha Krishna</b><span>Temple project in three languages</span></a></li>
-          <li><a href="https://vamshaa.org" data-show="vamshaa" data-light="#6fdc7c"><b>Vamshaa</b><span>Bamboo and waste foundation</span></a></li>
-          <li><a href="https://gramyasarvodaya.org" data-show="gramya" data-light="#7bd48e"><b>Gramya Sarvodaya</b><span>Rural development foundation</span></a></li>
-          <li><a href="https://iskulindia.org" data-show="iskul" data-light="#7fa6ff"><b>Iskul India</b><span>Schools and skills labs</span></a></li>
-          <li><a href="https://jduassam.org" data-show="jdu" data-light="#59c98c"><b>JD(U) Assam</b><span>Party site with a district map</span></a></li>
-          <li><a href="https://chriskennel-ruddy.vercel.app" data-show="willchris" data-light="#ffd58c"><b>Willchris Kennels</b><span>Showcase build, dog boarding</span></a></li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <section class="work" id="work">
+        <h2 class="sr">Work</h2>
+        <article class="piece" data-show="abondhu" data-light="#ffdf9e">
+          <div class="copy">
+            <h3>Abondhu</h3>
+            <p class="kind">Scrap pickup platform</p>
+            <p>
+              A verified dealer comes to your door, weighs your scrap and pays on the spot. I built the site, the dealer
+              sign-up and the admin dashboard behind it.
+            </p>
+            <a class="visit" href="https://abondhu.com"
+              >Visit abondhu.com<span class="sr">, Abondhu</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/abondhu.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="sj24" data-light="#ff5a48">
+          <div class="copy">
+            <h3>Satyamev Jayate 24</h3>
+            <p class="kind">News site and newsroom</p>
+            <p>
+              News in two languages. Behind it sits a signed-in newsroom where reporters file their stories and editors
+              publish them.
+            </p>
+            <a class="visit" href="https://sj24.in"
+              >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/sj24.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="tea" data-light="#35c9cf">
+          <div class="copy">
+            <h3>Tea Country Holidays</h3>
+            <p class="kind">Travel site and admin</p>
+            <p>
+              The owner isn’t technical, and she doesn’t need to be. She runs 34 packages across 24 destinations and
+              changes her own prices.
+            </p>
+            <a class="visit" href="https://tea-country-holidays.vercel.app"
+              >Visit the live site<span class="sr">, Tea Country Holidays</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/tea.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="arcaven" data-light="#86c5ff">
+          <div class="copy">
+            <h3>Arcaven Solutions</h3>
+            <p class="kind">Customer support company</p>
+            <p>
+              Koi drift behind a site that sells support that never clocks out. A live demo answers the same message as
+              people, as AI, or as both.
+            </p>
+            <a class="visit" href="https://arcaven.solutions"
+              >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/arcaven.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="ggf" data-light="#ffb052">
+          <div class="copy">
+            <h3>GGF Studios</h3>
+            <p class="kind">Rural cinema network</p>
+            <p>
+              Cinema for every village. Pages for partners, producers and screenings, told through drawings that move as
+              you scroll.
+            </p>
+            <a class="visit" href="https://ggfsite.vercel.app"
+              >Visit the live site<span class="sr">, GGF Studios</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/ggf.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="roy" data-light="#ff3048">
+          <div class="copy">
+            <h3>Roy Group &amp; Co</h3>
+            <p class="kind">Showcase build, weddings and events</p>
+            <p>
+              Made to show what careful design and smooth motion can do. The header changes colour with the room you
+              scroll into.
+            </p>
+            <a class="visit" href="https://roy-and-co-website.vercel.app"
+              >Visit the live site<span class="sr">, Roy Group &amp; Co</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/roy.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <div class="more">
+          <div class="copy">
+            <h2>Also on the drive</h2>
+            <ul id="more">
+              <li>
+                <a
+                  href="https://job-tracker-and-email-tracker-web-five.vercel.app"
+                  data-show="jobs"
+                  data-light="#4fe0a8"
+                  ><b>Agentic Job Tracker</b><span>Scores openings from 54 platforms</span></a
+                >
+              </li>
+              <li>
+                <a href="https://iq-iron-fitness-online-crm.vercel.app" data-show="iq" data-light="#c9a45c"
+                  ><b>IQ Iron Fitness</b><span>Gym memberships, billing and pay</span></a
+                >
+              </li>
+              <li>
+                <a href="https://clash-bazar.vercel.app" data-show="clash" data-light="#ffc94a"
+                  ><b>Clash Bazar</b><span>Store that holds payments for 7 days</span></a
+                >
+              </li>
+              <li>
+                <a href="https://lioslab.org" data-show="lios" data-light="#e4e6ee"
+                  ><b>Lios lab</b><span>Design and engineering studio</span></a
+                >
+              </li>
+              <li>
+                <a href="https://microgreens-site.vercel.app" data-show="greens" data-light="#5fd46a"
+                  ><b>Infinity Greens</b><span>Microgreens farm</span></a
+                >
+              </li>
+              <li>
+                <a href="https://truwest-company-page.vercel.app" data-show="truwest" data-light="#ffe3b8"
+                  ><b>TruWest Mortgage</b><span>Broker site with 30+ city pages</span></a
+                >
+              </li>
+              <li>
+                <a href="https://spects.in" data-show="spects" data-light="#5c86ff"
+                  ><b>SPECTS</b><span>Talent search with live scores</span></a
+                >
+              </li>
+              <li>
+                <a href="https://rkpm.org" data-show="rkpm" data-light="#ffc06a"
+                  ><b>Shri Shri Radha Krishna</b><span>Temple project in three languages</span></a
+                >
+              </li>
+              <li>
+                <a href="https://vamshaa.org" data-show="vamshaa" data-light="#6fdc7c"
+                  ><b>Vamshaa</b><span>Bamboo and waste foundation</span></a
+                >
+              </li>
+              <li>
+                <a href="https://gramyasarvodaya.org" data-show="gramya" data-light="#7bd48e"
+                  ><b>Gramya Sarvodaya</b><span>Rural development foundation</span></a
+                >
+              </li>
+              <li>
+                <a href="https://iskulindia.org" data-show="iskul" data-light="#7fa6ff"
+                  ><b>Iskul India</b><span>Schools and skills labs</span></a
+                >
+              </li>
+              <li>
+                <a href="https://jduassam.org" data-show="jdu" data-light="#59c98c"
+                  ><b>JD(U) Assam</b><span>Party site with a district map</span></a
+                >
+              </li>
+              <li>
+                <a href="https://chriskennel-ruddy.vercel.app" data-show="willchris" data-light="#ffd58c"
+                  ><b>Willchris Kennels</b><span>Showcase build, dog boarding</span></a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
-  <div class="turn" id="blackout" aria-hidden="true"></div>
+      <div class="turn" id="blackout" aria-hidden="true"></div>
 
-  <section class="about" id="about" data-shot="about">
-    <div class="copy">
-      <h2>Oh, hi.</h2>
-      <p class="first">I spent six years in operations, HR and procurement: quotations, budgets, hiring, and rooms full of paper files. Most of it was the same work every week. So I learned to build the software that does it.</p>
-      <p>Today I make websites, dashboards and automations for owners who aren’t technical. They change their own prices, run their own bookings and read their own numbers. I build with AI every day, and I check what it writes before it ships.</p>
-      <h3>How I got to this chair</h3>
-      <ol class="jobs">
-          <li><h4>Chief Technical Officer</h4><p class="when">Lios lab, Now</p><p>The person every technical question in the company ends up with.</p></li>
-          <li><h4>FOIA Specialist</h4><p class="when">SSB Media, 2025 to 2026, remote</p><p>Sent 1,500+ records requests to US agencies and brought back about 55 files a month.</p></li>
-          <li><h4>HR, Administration and Purchase</h4><p class="when">3RM Management, 2023 to 2024</p><p>Looked after 30 to 40 field staff, their budgets and the quotations.</p></li>
-          <li><h4>Assistant Manager</h4><p class="when">Yogesh Commercial, 2021 to 2023</p><p>Turned decades of paper account files into digital ones. The first manual job I made disappear.</p></li>
-          <li><h4>Chief Coordinating Officer</h4><p class="when">Shangrila Enterprise, 2020 to 2021</p><p>Ran purchasing, compliance and transport across 95+ locations.</p></li>
-      </ol>
-      <h3>What’s on the desk</h3>
-      <p>Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Python, Stripe, PayPal, Claude Code and Codex. The room you’re in runs on WebGL. Rust takes its walls apart, and Blood flies the butterfly.</p>
-      <p class="acts"><a class="btn" href="https://byrishav.online/Rishav-Roy-CV.pdf">Read my CV</a><a class="btn line" href="https://github.com/rishav00roy-web">See my GitHub</a></p>
-    </div>
-  </section>
+      <section class="about" id="about">
+        <div class="copy">
+          <h2>Oh, hi.</h2>
+          <p class="first">
+            I spent six years in operations, HR and procurement: quotations, budgets, hiring, and rooms full of paper
+            files. Most of it was the same work every week. So I learned to build the software that does it.
+          </p>
+          <p>
+            Today I make websites, dashboards and automations for owners who aren’t technical. They change their own
+            prices, run their own bookings and read their own numbers. I build with AI every day, and I check what it
+            writes before it ships.
+          </p>
+          <h3>The studio</h3>
+          <p>
+            Client work goes through Atelier Systems, the small studio I run. Every site we’ve made is up on its walls.
+          </p>
+          <p class="acts"><a class="key" href="atelier.html">Walk through Atelier</a></p>
+          <h3>How I got to this chair</h3>
+          <ol class="jobs">
+            <li>
+              <h4>Chief Technical Officer</h4>
+              <p class="when">Lios lab, Now</p>
+              <p>The person every technical question in the company ends up with.</p>
+            </li>
+            <li>
+              <h4>FOIA Specialist</h4>
+              <p class="when">SSB Media, 2025 to 2026, remote</p>
+              <p>Sent 1,500+ records requests to US agencies and brought back about 55 files a month.</p>
+            </li>
+            <li>
+              <h4>HR, Administration and Purchase</h4>
+              <p class="when">3RM Management, 2023 to 2024</p>
+              <p>Looked after 30 to 40 field staff, their budgets and the quotations.</p>
+            </li>
+            <li>
+              <h4>Assistant Manager</h4>
+              <p class="when">Yogesh Commercial, 2021 to 2023</p>
+              <p>Turned decades of paper account files into digital ones. The first manual job I made disappear.</p>
+            </li>
+            <li>
+              <h4>Chief Coordinating Officer</h4>
+              <p class="when">Shangrila Enterprise, 2020 to 2021</p>
+              <p>Ran purchasing, compliance and transport across 95+ locations.</p>
+            </li>
+          </ol>
+          <h3>What’s on the desk</h3>
+          <p>
+            Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Python, Stripe, PayPal, Claude Code and
+            Codex. The room you’re in runs on WebGL. Rust takes its walls apart, and Blood flies the butterfly.
+          </p>
+          <p class="acts">
+            <a class="key" href="https://byrishav.online/Rishav-Roy-CV.pdf">Read my CV</a
+            ><a class="key dark" href="https://github.com/rishav00roy-web">See my GitHub</a>
+          </p>
+        </div>
+      </section>
 
-  <div class="turn" id="walls" aria-hidden="true"></div>
+      <div class="turn" id="walls" aria-hidden="true"></div>
 
-  <section class="contact" id="contact" data-shot="contact">
-    <div class="copy">
-      <h2>Got a job you’re sick of doing by hand?</h2>
-      <p>Tell me about it. I’m probably still up.</p>
-      <p class="acts"><a class="btn" id="mail" href="mailto:rishav2000roy@gmail.com">Email me</a><button class="btn line" id="copy" type="button">Copy my address</button></p>
-      <p class="address">rishav2000roy@gmail.com</p>
-    </div>
-    <footer>
-      <ul><li><a href="https://www.linkedin.com/in/rishav-the-roy/">LinkedIn</a></li><li><a href="https://github.com/rishav00roy-web">GitHub</a></li><li><a href="https://instagram.com/justbeingpsunk_">Instagram</a></li><li><a href="https://byrishav.online/atelier">Atelier Systems</a></li></ul>
-      <a href="#top">Back to the desk</a>
-    </footer>
-  </section>
-</main>
-<p class="sr" id="live" role="status"></p>
-<script src="lenis.min.js"></script>
-<script src="three.min.js"></script>
-<script src="rishav.js"></script>
-<script src="set.js"></script>
-<script src="main.js"></script>
-</body>
+      <section class="contact" id="contact">
+        <div class="copy">
+          <h2>Got a job you’re sick of doing by hand?</h2>
+          <p>Tell me about it. I’m probably still up.</p>
+          <p class="acts">
+            <a class="key" id="mail" href="mailto:rishav2000roy@gmail.com">Email me</a
+            ><button class="key dark" id="copy" type="button">Copy my address</button>
+          </p>
+          <p class="address">rishav2000roy@gmail.com</p>
+        </div>
+        <footer>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/rishav-the-roy/">LinkedIn</a></li>
+            <li><a href="https://github.com/rishav00roy-web">GitHub</a></li>
+            <li><a href="https://instagram.com/justbeingpsunk_">Instagram</a></li>
+            <li><a href="atelier.html">Atelier Systems</a></li>
+          </ul>
+          <a href="#top">Back to the desk</a>
+        </footer>
+      </section>
+    </main>
+    <p class="sr" id="live" role="status"></p>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/home.js"></script>
+  </body>
 </html>

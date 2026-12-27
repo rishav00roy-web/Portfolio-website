@@ -1,0 +1,170 @@
+/* Atelier director: scrolling walks him along the showroom, one client site at a time. */
+import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
+import { setupPage } from './page.js';
+import { createStage, fontsReady, loop } from './stage.js';
+import { createGallery, SPACING } from './gallery.js';
+import { createRishav } from './rishav.js';
+import { createButterfly } from './butterfly.js';
+
+const T = window.THREE;
+const SIZE = 0.62; // he is small in here, the screens are the show
+const WALK_Z = 16;
+
+const tickPage = setupPage();
+const stage = createStage({ shadows: false, fov: 32 });
+if (stage) direct(stage);
+else
+  requestAnimationFrame(function idle(now) {
+    tickPage(now);
+    requestAnimationFrame(idle);
+  });
+
+function direct({ scene, cam }) {
+  scene.background = new T.Color('#0b0d1f');
+  scene.fog = new T.Fog('#0b0d1f', 190, 420);
+
+  const stops = $$('.stop');
+  const gallery = createGallery(
+    scene,
+    stops.map((s) => s.dataset),
+  );
+  const me = createRishav();
+  me.root.scale.setScalar(SIZE);
+  const butterfly = createButterfly();
+  scene.add(me.root, butterfly.group);
+
+  const hemi = new T.HemisphereLight('#8f9be0', '#2a1c3c', 1.1);
+  const front = new T.DirectionalLight('#ffd9b8', 1.7);
+  const screenLight = new T.PointLight('#ffffff', 5200, 190, 1.7);
+  scene.add(hemi, front, front.target, screenLight);
+  stage.ready([me.root]);
+
+  const shade = $('#shade');
+  const studio = $('#studio');
+  const contact = $('#contact');
+
+  /* ---------- where the scroll has got to ---------- */
+  const middleOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2 - stage.H / 2;
+  };
+  /** 0 at the sign, 1 at the first screen, and so on; it rests a while at each one. */
+  function stopAt() {
+    const first = middleOf(stops[0]);
+    if (first >= 0) return 1 - clamp(first / (stage.H * 0.95));
+    for (let i = 1; i < stops.length; i++) {
+      const next = middleOf(stops[i]);
+      if (next >= 0) {
+        const past = -middleOf(stops[i - 1]);
+        return i + past / (past + next);
+      }
+    }
+    return stops.length;
+  }
+  const rest = (v) => Math.floor(v) + ease(span(v % 1, 0.22, 0.78));
+
+  const lightNow = new T.Color('#ff6a55');
+  const lightNext = new T.Color();
+  const him = { x: 0, speed: 0, yaw: 0, z: WALK_Z };
+  let place = null; // the camera's spot along the wall
+  let boot = still ? 9 : 0;
+  let dim = 0;
+
+  function walkTo(x, dt, busy, facingRoom) {
+    const before = him.x;
+    if (still || Math.abs(x - him.x) > SPACING * 3) him.x = x;
+    else him.x = mix(him.x, x, follow(3.4, dt));
+    const moved = him.x - before;
+    him.speed = mix(him.speed, moved / Math.max(dt, 0.001), follow(12, dt));
+    me.walked(Math.abs(moved) / SIZE);
+    const going = Math.abs(him.speed) > 5;
+    // he turns to look at a screen once he has stopped in front of it
+    const idle = facingRoom ? 0 : 2.72;
+    const wish = going ? Math.sign(him.speed) * 1.35 : idle;
+    him.yaw = mix(him.yaw, wish, follow(going ? 11 : 6, dt));
+    me.pose = going ? 'walk' : busy;
+  }
+
+  function draw(now, dt, seconds) {
+    const t = still ? 3 : now / 1000;
+    tickPage(now);
+    easePointer(dt);
+    boot += Math.min(0.1, seconds);
+    if (boot > 0.7) document.documentElement.classList.add('lit');
+
+    const { W, H, tall } = stage;
+    const at = stopAt();
+    // past the last screen, out through the end of the wall
+    const outside = ease(1 - clamp((studio.getBoundingClientRect().top + H * 0.1) / (H * 1.1)));
+    const atEnd = clamp(1 - contact.getBoundingClientRect().top / (H * 0.8));
+    const aim = mix(rest(at) * SPACING, gallery.endX, outside);
+    if (place === null) him.x = place = aim;
+    place = still ? aim : mix(place, aim, follow(7, dt));
+
+    /* camera: straight on to the wall, easing back between screens */
+    const between = Math.sin((rest(at) % 1) * Math.PI) * (1 - outside);
+    const far = (tall ? (H < 700 ? 330 : 262) : cam.aspect < 1.35 ? 188 : 158) + between * 22;
+    const drift = touch ? 0 : pointer.lx * 5;
+    cam.position.set(place + drift, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
+    cam.lookAt(place + drift * 0.3, 36 + outside * 4, 0);
+    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19, tall ? H * ((H < 700 ? 0.27 : 0.21) + outside * 0.17) : 0, W, H);
+
+    /* him */
+    const homeX = place + (tall ? 0 : 4) + (outside > 0.5 && !tall ? 6 : 0);
+    const facing = at < 0.4 || outside > 0.9;
+    walkTo(homeX, dt, facing ? 'wave' : 'stand', facing);
+    me.root.position.set(him.x, 0, WALK_Z);
+    me.root.rotation.y = him.yaw;
+    me.update(t, still ? 1 : dt);
+    me.look(facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
+    gallery.pool.position.set(him.x, 0.15, WALK_Z);
+
+    /* light */
+    const flicker = boot < 0.35 ? 0 : boot < 0.45 ? 0.7 : boot < 0.62 ? 0.1 : boot < 0.7 ? 0.9 : boot < 0.78 ? 0.3 : 1;
+    gallery.sign.level(flicker * (0.95 + Math.sin(t * 21) * 0.02 + Math.sin(t * 1.3) * 0.03));
+    gallery.light(place, dt);
+    gallery.town.visible = place > gallery.wallEnd - 200;
+    const nearest = Math.round(at);
+    if (outside > 0.5) lightNext.set('#ffb09c');
+    else lightNext.copy(nearest ? gallery.screens[nearest - 1].light : new T.Color('#ff6a55'));
+    lightNow.lerp(lightNext, follow(4, dt));
+    screenLight.color.copy(lightNow);
+    screenLight.position.set(place, 52, 34);
+    screenLight.intensity = 5200 * flicker;
+    front.position.set(place + 40, 80, 110);
+    front.target.position.set(place, 20, 0);
+    front.intensity = 1.7 * flicker;
+    scene.fog.near = far + mix(32, 140, outside);
+    scene.fog.far = far + mix(262, 540, outside);
+
+    /* butterfly */
+    const sway = Math.sin(t * 0.7);
+    const bob = Math.sin(t * 1.3);
+    const spot = { far: tall ? 150 : 100, size: tall ? 0.8 : 0.62 };
+    const mail = $('#mail').getBoundingClientRect();
+    if (atEnd > 0.9 && mail.top < H) {
+      Object.assign(spot, {
+        x: (mail.right - 14) / W,
+        y: (mail.top - 13) / H,
+        far: 100,
+        size: tall ? 0.6 : 0.5,
+        resting: true,
+      });
+    } else if (tall) Object.assign(spot, { x: 0.8 + sway * 0.03, y: 0.52 + bob * 0.012 });
+    else Object.assign(spot, { x: 0.9 + sway * 0.015, y: 0.68 + bob * 0.02 });
+    butterfly.update(t, dt, cam, spot);
+
+    /* long text gets a calmer picture behind it */
+    const reading = studio.getBoundingClientRect();
+    const closing = tall ? 0 : atEnd * 0.6;
+    const overText = span(-reading.top, -H * 0.55, -H * 0.05) * (1 - span(H - reading.bottom, H * 0.1, H * 0.7));
+    dim = mix(dim, Math.max(overText, closing), follow(8, dt));
+    shade.style.opacity = (dim * (tall ? 1 : 0.9)).toFixed(3);
+
+    cam.updateProjectionMatrix();
+    stage.render(seconds);
+  }
+
+  window.__desk = { me, gallery, cam };
+  fontsReady().then(() => loop(draw));
+}

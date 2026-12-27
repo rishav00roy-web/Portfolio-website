@@ -1,0 +1,490 @@
+/* Home page director: turns the scroll position into camera, light and acting.
+
+   The story runs in three acts. The set is swapped while something hides it:
+     hero   he walks about in front of the desk
+     work   seen over his shoulder (swapped while the monitor fills the window)
+     about  he turns to face us (swapped in the dark), then jumps the desk as the walls go */
+import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
+import { setupPage } from './page.js';
+import { createStage, fontsReady, loop } from './stage.js';
+import { createRoom } from './room.js';
+import { createRishav } from './rishav.js';
+import { createButterfly } from './butterfly.js';
+import { createWalker } from './walker.js';
+import { TITLE } from './monitor.js';
+
+const T = window.THREE;
+
+/** Where the camera stands. sx: push the picture right (wide). sy: push it up (tall). up: push it up (wide). */
+const VIEW = {
+  hero: { from: [26, 42, 188], at: [0, 33, 10], fov: 33, sx: 0.2, sy: 0.24, up: 0.045 },
+  work: { from: [66, 60, -42], at: [1, 43, 32], fov: 36, sx: 0.13, sy: 0.2, up: 0 },
+  list: { from: [55, 70, -46], at: [1, 42, 32], fov: 36, sx: 0.13, sy: 0.2, up: 0 },
+  about: { from: [22, 50, 100], at: [0, 43, 2], fov: 30, sx: 0.26, sy: 0.22, up: 0 },
+  contact: { from: [16, 40, 192], at: [0, 34, 10], fov: 33, sx: 0.22, sy: 0.32, up: 0.07 },
+};
+/** On a phone the camera stands further back. */
+const PULL_TALL = { hero: 1.3, work: 1.32, list: 1.32, about: 1.5, contact: 1.3 };
+const GLASS_FOV = 58;
+const WARM = '#ff9d86';
+const WALK_Z = 56; // the strip of floor in front of the desk
+
+const tickPage = setupPage();
+const stage = createStage();
+if (stage) direct(stage);
+else
+  requestAnimationFrame(function idle(now) {
+    tickPage(now);
+    requestAnimationFrame(idle);
+  });
+
+function direct({ scene, cam, weak }) {
+  scene.background = new T.Color('#0d1022');
+  scene.fog = new T.Fog('#0d1022', 150, 380);
+
+  const room = createRoom(scene, weak);
+  const { lights, monitor } = room;
+  const me = createRishav();
+  const him = createWalker(me, 12);
+  const butterfly = createButterfly();
+  const seat = new T.Group();
+  seat.add(room.chair);
+  scene.add(seat, me.root, butterfly.group);
+  if (weak) lights.front.shadow.mapSize.set(512, 512);
+  stage.ready([me.root]);
+
+  /* ---------- the page ---------- */
+  const hero = $('.hero');
+  const shade = $('#shade');
+  const part = {
+    dive: $('#dive'),
+    work: $('#work'),
+    more: $('.more'),
+    blackout: $('#blackout'),
+    about: $('#about'),
+    walls: $('#walls'),
+    contact: $('#contact'),
+  };
+  const pieces = $$('.piece');
+  const listed = $$('#more a');
+  const showreel = pieces.map((p) => p.dataset);
+
+  let picked = listed[0];
+  const pick = (a) => {
+    picked = a;
+    listed.forEach((x) => x.classList.toggle('on', x === a));
+  };
+  listed.forEach((a) => {
+    a.addEventListener('pointerenter', () => pick(a));
+    a.addEventListener('focus', () => pick(a));
+  });
+
+  // he reacts to the two hero buttons
+  let mood = null;
+  $$('.hero [data-mood]').forEach((button) => {
+    const start = () => (mood = button.dataset.mood);
+    const stop = () => (mood = null);
+    button.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && start());
+    button.addEventListener('pointerleave', stop);
+    button.addEventListener('focus', () => button.matches(':focus-visible') && start());
+    button.addEventListener('blur', stop);
+  });
+
+  /* ---------- progress through the page ---------- */
+  const top = (el) => el.getBoundingClientRect().top;
+  /** 0 as a section enters, 1 when its end reaches the bottom of the window. */
+  function through(el) {
+    const r = el.getBoundingClientRect();
+    return clamp((stage.H - r.top) / (r.height + 1));
+  }
+  /** With reduced motion each transition is simply before or after. */
+  const turn = (el, next) => (still ? +(top(next) < stage.H * 0.5) : through(el));
+
+  /* ---------- camera ---------- */
+  const from = new T.Vector3();
+  const at = new T.Vector3();
+  const bend = new T.Vector3();
+  const a = new T.Vector3();
+  const b = new T.Vector3();
+  const glassAt = new T.Vector3();
+  const glassFront = new T.Vector3();
+  const shot = { fov: 33, sx: 0, sy: 0, up: 0 };
+
+  function frameOn({ from: f, at: t, fov, sx, sy, up }) {
+    from.set(...f);
+    at.set(...t);
+    Object.assign(shot, { fov, sx, sy, up });
+  }
+  function blendTo(view, k) {
+    from.lerp(a.set(...view.from), k);
+    at.lerp(a.set(...view.at), k);
+    for (const key of ['fov', 'sx', 'sy', 'up']) shot[key] = mix(shot[key], view[key], k);
+  }
+  /** Find the spot where the glass covers the whole window. */
+  function findGlass() {
+    const half = Math.tan((GLASS_FOV * Math.PI) / 360);
+    const distance = Math.min(12.2 / half, 21.7 / (half * cam.aspect));
+    monitor.glass.updateWorldMatrix(true, false);
+    monitor.glass.getWorldPosition(glassAt);
+    monitor.glass.getWorldDirection(glassFront);
+    glassFront.multiplyScalar(distance).add(glassAt);
+  }
+  function shiftScale(k) {
+    shot.sx *= k;
+    shot.sy *= k;
+    shot.up *= k;
+  }
+
+  function placeCamera(t, act, mode, loose) {
+    const side = act === 'work' ? -1 : 1;
+    from.x += (pointer.lx * 5 * side + Math.sin(t * 0.31) * 1.1) * loose;
+    from.y += (-pointer.ly * 3 + Math.sin(t * 0.43) * 0.7) * loose;
+    let pull = 1;
+    if (stage.tall) pull = mix(1, PULL_TALL[mode] * (stage.H < 700 ? 1.16 : 1), loose);
+    else if (cam.aspect < 1.35) pull = 1.12;
+    cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
+    cam.fov = shot.fov;
+    cam.lookAt(at);
+    const { W, H, tall } = stage;
+    const lift = tall ? shot.sy + (H < 700 && mode === 'hero' ? 0.05 * loose : 0) : shot.up;
+    cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
+  }
+
+  /* ---------- the three acts ---------- */
+  const light = new T.Color(WARM); // what the monitor throws on the room
+  const wanted = new T.Color(WARM);
+  const story = { dive: 0, dark: 0, walls: 0, yaw: 0, level: 1 };
+
+  function playHero(t) {
+    const { dive } = story;
+    const e = ease(span(dive, 0.04, 0.5));
+    frameOn(VIEW.hero);
+    findGlass();
+    // a curve: out in front of the glass, then straight into it
+    bend.set(6, 48, 104);
+    a.copy(from).lerp(bend, e);
+    b.copy(bend).lerp(glassFront, e);
+    from.copy(a).lerp(b, e);
+    at.lerp(glassAt, ease(span(dive, 0.02, 0.36)));
+    shot.fov = mix(shot.fov, GLASS_FOV, e);
+    shiftScale(1 - e);
+
+    // the monitor runs his reel until you scroll, then types the word
+    if (dive < 0.012) {
+      const reel = showreel[still ? 0 : Math.floor(t / 4.2) % showreel.length];
+      const next = showreel[(Math.floor(t / 4.2) + 1) % showreel.length];
+      monitor.show(reel.show);
+      monitor.preload(next.show);
+      wanted.set(reel.light).lerp(light.clone().set(WARM), 0.45);
+    } else {
+      monitor.show(TITLE);
+      wanted.set(WARM);
+    }
+    monitor.type(Math.floor(span(dive, 0.05, 0.36) * 4.99), cam.aspect);
+    if (dive > 0.1) monitor.preload(showreel[0].show);
+    story.yaw = 0;
+    return 'hero';
+  }
+
+  function playWork(inList) {
+    const { dive, dark } = story;
+    const toList = still ? +inList : ease(span(stage.H - top(part.more), stage.H * 0.1, stage.H));
+    frameOn(VIEW.work);
+    blendTo(VIEW.list, toList);
+    findGlass();
+    const out = ease(span(dive, 0.54, 1));
+    from.lerpVectors(glassFront, a.copy(from), out);
+    from.x += Math.sin(out * Math.PI) * 30;
+    at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
+    shot.fov = mix(GLASS_FOV, shot.fov, out);
+    shiftScale(out);
+    story.level = 1 - span(dark, 0.12, 0.42);
+    story.yaw = 0;
+    me.pose = 'type';
+
+    if (dive > 0.72) {
+      const current = inList ? picked : nearestPiece();
+      monitor.show(current.dataset.show);
+      wanted.set(current.dataset.light);
+      const after = pieces[pieces.indexOf(current) + 1];
+      if (after) monitor.preload(after.dataset.show);
+    } else {
+      wanted.set('#ff8a78');
+    }
+    return inList ? 'list' : 'work';
+  }
+  function nearestPiece() {
+    const middle = stage.H / 2;
+    const off = (p) => {
+      const r = p.getBoundingClientRect();
+      return Math.abs(r.top + r.height / 2 - middle);
+    };
+    return pieces.reduce((best, p) => (off(p) < off(best) ? p : best));
+  }
+
+  function playAbout() {
+    const { dark, walls } = story;
+    frameOn(VIEW.about);
+    blendTo(VIEW.contact, ease(span(walls, 0.05, 0.52)));
+    // look up a little to keep him in the picture while he is in the air
+    const airborne = Math.sin(span(walls, 0.26, 0.56) * Math.PI);
+    if (stage.tall) shot.sy -= airborne * 0.2;
+    else shot.up -= airborne * 0.19;
+    const arriving = 1 - ease(span(dark, 0.5, 1));
+    from.add(a.set(-26, 10, -16).multiplyScalar(arriving));
+    story.level = span(dark, 0.56, 0.74);
+    story.yaw = mix(3.5, 0.28, ease(span(dark, 0.6, 0.98)));
+    if (dark < 0.84) me.pose = 'listen';
+    else me.pose = dark < 0.97 || through(part.about) < 0.52 ? 'hello' : 'listen';
+    const mode = walls > 0.5 ? 'contact' : 'about';
+    wanted.set(mode === 'contact' ? WARM : '#a9d2ff');
+    return mode;
+  }
+
+  /* ---------- Rishav ---------- */
+  const strip = () => (stage.tall ? [-7, 7] : [6, cam.aspect < 1.35 ? 15 : 26]);
+  let exitedBy = 0; // how far he has walked out of the hero
+  let jump = 'seated';
+
+  // tap him and he hops
+  let hopAt = -9;
+  const headAt = new T.Vector3();
+  function overHim(e) {
+    if (me.root.visible === false || !me.root.userData.free) return false;
+    headAt.set(0, 32, 0).applyMatrix4(me.root.matrixWorld).project(cam);
+    const x = (e.clientX / stage.W) * 2 - 1 - headAt.x;
+    const y = 1 - (e.clientY / stage.H) * 2 - headAt.y;
+    return Math.hypot(x * cam.aspect, y) < (stage.tall ? 0.3 : 0.38);
+  }
+  addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('a, button') && overHim(e)) hopAt = performance.now() / 1000;
+  });
+  function hop(t) {
+    const u = (t - hopAt) / 0.62;
+    if (u < 0 || u > 1.12) return 0;
+    if (u > 1) {
+      me.land();
+      hopAt = -9;
+      return 0;
+    }
+    me.pose = 'jump';
+    return Math.sin(u * Math.PI) * 13;
+  }
+
+  function moveHim(t, dt, act) {
+    const body = me.root;
+    const [lo, hi] = strip();
+    body.visible = true;
+    body.rotation.x = 0;
+    body.userData.free = false;
+
+    // he rolls his chair in once the camera is out of the screen, so it never passes through him
+    const roll = act === 'work' ? 1 - ease(span(story.dive, 0.6, 0.96)) : 0;
+    if (act === 'work') seat.position.set(-14 - roll * 26, 0, 1 - roll * 46);
+    else seat.position.set(0, 0, 3);
+    seat.rotation.y = story.yaw + roll * 0.35;
+
+    if (act === 'hero') {
+      const leaving = story.dive > 0.01;
+      him.roam(t, dt, lo, hi, leaving ? 'stand' : mood);
+      const out = span(story.dive, 0.015, 0.26);
+      const exit = out * (stage.tall ? 34 : 62 - him.x);
+      if (out > 0) {
+        me.walked(Math.abs(exit - exitedBy));
+        me.pose = 'walk';
+        him.yaw = mix(him.yaw, exit < exitedBy - 0.01 ? -1.2 : 1.2, follow(10, dt));
+      }
+      exitedBy = exit;
+      body.visible = out < 1;
+      body.userData.free = out === 0;
+      body.position.set(him.x + exit, 0.5 + hop(t), WALK_Z);
+      body.rotation.y = him.yaw;
+      return;
+    }
+
+    const flight = still ? +(story.walls > 0) : span(story.walls, 0.26, 0.56);
+    if (act === 'work' || flight === 0) {
+      jump = 'seated';
+      body.position.copy(seat.position);
+      body.rotation.y = seat.rotation.y;
+      return;
+    }
+    if (flight < 1) {
+      // up out of the chair, over the desk, and down on our side of it
+      const landing = stage.tall ? 0 : 12;
+      const e = ease(flight);
+      jump = 'air';
+      him.placeAt(landing, 3.4);
+      me.pose = 'jump';
+      body.position.set(landing * e, Math.sin(flight * Math.PI) * 31 + (1 - e) * 11, mix(3, WALK_Z, e));
+      body.rotation.y = mix(0.28, 0, e);
+      body.rotation.x = Math.sin(flight * Math.PI) * -0.12;
+      return;
+    }
+    if (jump === 'air') me.land();
+    jump = 'landed';
+    him.roam(t, dt, lo, hi);
+    body.userData.free = true;
+    body.position.set(him.x, 0.5 + hop(t), WALK_Z);
+    body.rotation.y = him.yaw;
+  }
+
+  function aimGaze(act) {
+    if (act === 'work') me.look(0, 0);
+    else if (act === 'hero' && mood === 'point') me.look(-0.9, 0.2);
+    else if (act === 'hero' || jump !== 'seated')
+      me.look(-him.yaw * 0.55 + (touch ? 0 : pointer.lx * 0.35), touch ? 0 : -pointer.ly * 0.5);
+    else me.look(touch ? 0.15 : clamp(pointer.lx - shot.sx * 2, -1, 1) * 0.8 + 0.1, -pointer.ly * 0.7);
+  }
+
+  /* ---------- light ---------- */
+  const hsl = {};
+  let boot = still ? 9 : 0; // seconds since the lights came on
+
+  /** The room starts dark; the keyboard wakes, the lamps flicker, then everything comes up. */
+  function lampLevel() {
+    if (boot < 0.9) return 0;
+    if (boot < 1) return 0.5;
+    if (boot < 1.12) return 0.12;
+    return clamp((boot - 1.1) / 1.3);
+  }
+  function setLights(t, dt, act, mode) {
+    const back = act === 'work';
+    const power = story.level * lampLevel();
+    const open = ease(story.walls);
+    light.lerp(wanted, follow(4, dt));
+    light.getHSL(hsl);
+
+    lights.hemi.intensity = 0.8 * power * (back ? 0.95 : 1) + 0.03;
+    lights.front.intensity = power * (back ? 0.25 : mode === 'about' ? 2.1 : 2.9);
+    lights.rim.intensity = power * (back ? 2600 : 15000) * (1 - open * 0.55);
+    lights.cool.intensity = power * (back ? 500 : 1500) + open * 900;
+    lights.key.intensity = power * (back ? 3600 : mode === 'about' ? 850 : 1700);
+    lights.wash.intensity = back ? power * 2100 : 0;
+    lights.key.color.copy(light);
+    lights.wash.color.copy(light);
+    room.strip.material.color.copy(light).multiplyScalar(power);
+    room.shelf.strip.material.color.set('#ff7a62').multiplyScalar(power);
+    room.shelfGlow.material.opacity = power;
+
+    const focus = back ? seat.position : me.root.position;
+    lights.front.position.set(focus.x + 42, 84, focus.z + 58);
+    lights.front.target.position.set(focus.x, 14, focus.z - 8);
+
+    let screen = 1;
+    if (boot < 0.9) screen = 0;
+    else if (boot < 1.12) screen = 0.4;
+    else if (act !== 'hero') screen = back ? story.level : power;
+    monitor.glass.material.color.setScalar(screen);
+
+    const keys = clamp((boot - 0.25) * 2);
+    if (back) room.keyboard.glow(t, keys, hsl.h, 0.06, Math.max(0.7, hsl.s));
+    else room.keyboard.glow(t, keys, 0.93, 0.13, 0.95);
+    lights.glow.color.setHSL(back ? hsl.h : 0.97, 0.9, 0.62);
+    lights.glow.intensity = (170 + Math.sin(t * 2.4) * 45) * keys;
+
+    scene.fog.near = back ? 150 : mix(240, 270, open);
+    scene.fog.far = back ? 380 : mix(480, 640, open);
+    return power;
+  }
+
+  /* ---------- butterfly ---------- */
+  function moveButterfly(t, dt, act, mode, power) {
+    const { W, H, tall } = stage;
+    const sway = Math.sin(t * 0.7);
+    const bob = Math.sin(t * 1.3);
+    const spot = { far: tall ? 84 : 92, size: tall ? 0.72 : 0.9, facing: act === 'work' ? -1 : 1 };
+    if (mode === 'contact' && story.walls > 0.8) {
+      // it comes to sit on the email button
+      const r = $('#mail').getBoundingClientRect();
+      Object.assign(spot, {
+        x: (r.right - 14) / W,
+        y: (r.top - (tall ? 13 : 15)) / H,
+        far: 100,
+        size: 0.6,
+        resting: true,
+      });
+    } else if (act === 'work') {
+      Object.assign(spot, { x: (tall ? 0.3 : 0.52) + sway * 0.03, y: (tall ? 0.085 : 0.13) + bob * 0.012, far: 88 });
+    } else if (mode === 'hero') {
+      Object.assign(spot, { x: (tall ? 0.84 : 0.945) + sway * 0.012, y: (tall ? 0.135 : 0.2) + bob * 0.02 });
+    } else {
+      Object.assign(spot, { x: (tall ? 0.84 : 0.92) + sway * 0.02, y: (tall ? 0.125 : 0.22) + bob * 0.02 });
+    }
+    butterfly.update(t, dt, cam, spot);
+    butterfly.group.visible = (story.dive < 0.06 || story.dive > 0.9) && !(power < 0.05 && boot > 4);
+  }
+
+  /* ---------- text ---------- */
+  let dim = 0;
+  /** Long text gets a calmer picture behind it. */
+  function shadeText(dt) {
+    const { H, tall } = stage;
+    const about = part.about.getBoundingClientRect();
+    const list = part.more.getBoundingClientRect();
+    let over = span(-about.top, -H * 0.15, H * 0.25);
+    over *= 1 - span(H - about.bottom, H * (tall ? 0.5 : 0.15), H * (tall ? 0.95 : 0.7));
+    if (tall) {
+      const onList = span(-list.top, -H * 0.3, H * 0.1) * (1 - span(H - list.bottom, H * 0.55, H * 0.95));
+      over = Math.max(over, onList);
+    }
+    dim = mix(dim, over, follow(8, dt));
+    shade.style.opacity = (dim * (tall ? 1 : 0.85)).toFixed(3);
+    hero.style.opacity = (1 - span(story.dive, 0.05, 0.17)).toFixed(3);
+    hero.style.visibility = story.dive > 0.18 && story.dive < 1 ? 'hidden' : '';
+  }
+
+  /* ---------- every frame ---------- */
+  let playing = null;
+
+  function draw(now, dt, seconds) {
+    const t = still ? 3 : now / 1000;
+    tickPage(now);
+    easePointer(dt);
+    boot += Math.min(0.1, seconds);
+    if (boot > 1.1) document.documentElement.classList.add('lit');
+
+    story.dive = turn(part.dive, part.work);
+    story.dark = turn(part.blackout, part.about);
+    story.walls = turn(part.walls, part.contact);
+    story.level = 1;
+    const act = story.dive < 0.5 ? 'hero' : story.dark < 0.5 ? 'work' : 'about';
+    const cut = act !== playing;
+    if (cut) {
+      room.arrange({ hero: 'intro', work: 'back', about: 'front' }[act]);
+      if (story.dive > 0 && story.dive < 1) monitor.cutTo(TITLE, t);
+      playing = act;
+    }
+
+    let mode;
+    if (act === 'hero') mode = playHero(t);
+    else if (act === 'work') mode = playWork(top(part.more) < stage.H * 0.55);
+    else mode = playAbout();
+
+    let loose = 1;
+    if (story.dive < 0.5) loose = 1 - span(story.dive, 0, 0.4);
+    else if (story.dive < 1) loose = span(story.dive, 0.6, 1);
+    placeCamera(t, act, mode, loose);
+
+    const open = act === 'work' ? 0 : span(story.walls, 0.06, 0.92);
+    const gone = ease(span(open, 0.1, 0.7));
+    room.wall.open(open, t, !still);
+    room.hung.position.set(0, gone * 90, -gone * 220);
+    room.hung.visible = open < 0.72;
+    room.town.visible = act !== 'work';
+
+    moveHim(t, dt, act);
+    if (cut) me.snap();
+    me.update(t, still ? 1 : dt);
+    aimGaze(act);
+    const power = setLights(t, dt, act, mode);
+    moveButterfly(t, dt, act, mode, power);
+    shadeText(dt);
+    monitor.update(t, still ? 1 : dt);
+    cam.updateProjectionMatrix();
+    stage.render(seconds);
+  }
+
+  window.__desk = { me, room, cam, him };
+  fontsReady().then(() => loop(draw));
+}
