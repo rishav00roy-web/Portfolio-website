@@ -84,7 +84,8 @@ function fill(node, text) {
   node.textContent = '';
   const parts = text
     .replace(/\*\*/g, '')
-    .replace(/ ?— ?/g, ', ')
+    .replace(/\s?[—]\s?| – /g, ', ')
+    .replace(/\u2011/g, '-')
     .split(/(\[[^\]]+\]\([^)\s]+\)|https?:\/\/[^\s)]+[^\s).,;:!?])/g);
   for (const part of parts) {
     const named = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
