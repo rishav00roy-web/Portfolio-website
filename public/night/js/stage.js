@@ -101,6 +101,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   stage.render = (seconds) => {
     if (weak && frames++ % 6 === 0) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
+    if (seconds > 0.25) return; // the browser is idling a hidden window, not struggling
     // give up some sharpness before giving up smoothness
     slowFrames = seconds > 0.036 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 24 && ratio > 0.45 && !locked) {
