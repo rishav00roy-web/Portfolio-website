@@ -136,8 +136,8 @@ export function setupPsunk() {
   if ($('#psunk')) return;
   const root = el('div', { id: 'psunk' });
   const label = el('span', { class: 'psunk-label' }, STUDIO ? 'Ask our AI' : 'Ask my AI');
-  const button = el('button', { type: 'button', class: 'psunk-button', 'aria-expanded': 'false', 'aria-controls': 'psunk-panel' }); // prettier-ignore
-  button.append(label, el('span', { class: 'psunk-head' }, createFace()), el('span', { class: 'sr' }, ', Psunk'));
+  const button = el('button', { type: 'button', class: 'psunk-button', 'aria-expanded': 'false', 'aria-label': `${STUDIO ? 'Ask our AI' : 'Ask my AI'}, Psunk`, 'aria-controls': 'psunk-panel' }); // prettier-ignore
+  button.append(label, el('span', { class: 'psunk-head' }, createFace()));
 
   const log = el('div', { class: 'psunk-log', role: 'log', 'aria-live': 'polite', tabindex: '0', 'aria-label': 'Conversation', 'data-lenis-prevent': '' }); // prettier-ignore
   const input = el('input', { type: 'text', 'aria-label': 'Your question', placeholder: 'Ask me anything about the work', maxlength: MOST, autocomplete: 'off', enterkeyhint: 'send' }); // prettier-ignore
