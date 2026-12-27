@@ -53,7 +53,7 @@ h3 {
 }
 h1 {
   margin-left: -0.01em;
-  font-size: min(21vw, 28vh);
+  font-size: min(18.5vw, 28vh);
   line-height: 0.89;
   letter-spacing: 0;
 }
