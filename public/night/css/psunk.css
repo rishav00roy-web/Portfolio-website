@@ -27,49 +27,131 @@
 .psunk-button:focus-visible {
   outline-offset: 6px;
 }
-/* the head: a pale shell round a dark screen, ears either side, an aerial on top */
+/* the head: blocks with real sides, turned by js/psunk-head.js */
 .psunk-head {
+  --u: 4.4px;
   position: relative;
   display: block;
-  width: 72px;
-  padding: 6px;
-  background: var(--shell);
-  box-shadow:
-    inset 0 -5px 0 #c3bbdb,
-    0 6px 0 #0a0c1b,
-    0 14px 26px rgb(3 4 14 / 0.55);
-  clip-path: none;
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 17);
+  perspective: calc(var(--u) * 85);
 }
-.psunk-head canvas {
-  display: block;
-  width: 100%;
-  height: auto;
+/* its shadow, a stepped patch on the ground */
+.psunk-button .psunk-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 8% calc(var(--u) * -2.6);
+  height: calc(var(--u) * 2);
+  background: rgb(4 5 16 / 0.6);
+  clip-path: polygon(
+    8% 0,
+    92% 0,
+    92% 33%,
+    100% 33%,
+    100% 67%,
+    92% 67%,
+    92% 100%,
+    8% 100%,
+    8% 67%,
+    0 67%,
+    0 33%,
+    8% 33%
+  );
+  transition: transform 0.24s var(--out);
+}
+.psunk-turn,
+.block {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform-style: preserve-3d;
+}
+.block {
+  top: 0;
+  left: 0;
+}
+.block i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  outline: 1px solid transparent; /* smooths the edges as he turns */
+  background: var(--f);
+}
+.block .left {
+  background: var(--l);
+}
+.block .right {
+  background: var(--r);
+}
+.block .top {
+  background: var(--t);
+}
+.block .under {
+  background: var(--b);
+}
+.shell {
+  --f: #f3eefb;
+  --l: #d3cbe8;
+  --r: #aaa0cb;
+  --t: #ffffff;
+  --b: #8279a6;
+}
+.coral {
+  --f: #ff5a45;
+  --l: #e24a39;
+  --r: #b43530;
+  --t: #ff8d76;
+  --b: #7f2426;
+}
+.steel {
+  --f: #7a83b8;
+  --l: #666fa3;
+  --r: #4c5484;
+  --t: #a3abd6;
+  --b: #4c5484;
+}
+.lime {
+  --f: #e4f45a;
+  --l: #d3e542;
+  --r: #a9ba2c;
+  --t: #f7ffa6;
+  --b: #98a826;
+}
+.psunk-turn canvas {
+  position: absolute;
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 8.125);
+  margin: calc(var(--u) * -4.0625) 0 0 calc(var(--u) * -6.5);
+  border: 0;
+  box-shadow: 0 0 0 var(--u) #10132a;
   image-rendering: pixelated;
+  transform: translateZ(calc(var(--u) * 5.62));
 }
-.psunk-head::before {
-  content: '';
-  position: absolute;
-  inset: 16px -6px 17px;
-  z-index: -1;
-  background: #ff5a45;
-}
-.psunk-head::after {
-  content: '';
-  position: absolute;
-  right: 15px;
-  bottom: 100%;
-  width: 6px;
-  height: 14px;
-  background: linear-gradient(var(--lime) 6px, #5b628f 0);
+/* a hop when you point at him */
+.psunk-button .psunk-turn {
+  translate: 0 0;
+  transition: translate 0.24s var(--out);
 }
 .psunk-label {
-  margin-right: 18px;
-  padding: 11px 14px;
+  position: relative;
+  margin-right: 20px;
+  padding: 13px 16px;
   background: var(--lime);
+  box-shadow: 0 4px 0 #8f9c22;
   color: #17190a;
   transition:
     opacity 0.2s ease,
     transform 0.24s var(--out);
+}
+.psunk-label::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 100%;
+  width: 10px;
+  height: 15px;
+  background: var(--lime);
+  clip-path: polygon(0 0, 50% 0, 50% 33.4%, 100% 33.4%, 100% 66.6%, 50% 66.6%, 50% 100%, 0 100%);
 }
 .quiet .psunk-label,
 .open .psunk-label {
@@ -77,8 +159,11 @@
   transform: translateX(10px);
 }
 @media (hover: hover) and (pointer: fine) {
-  .psunk-button:hover {
-    transform: translateY(-3px);
+  .psunk-button:hover .psunk-turn {
+    translate: 0 -7px;
+  }
+  .psunk-button:hover .psunk-head::after {
+    transform: scaleX(0.82);
   }
   #psunk:not(.open) .psunk-button:hover .psunk-label {
     opacity: 1;
@@ -125,20 +210,8 @@
   background: #1d2250;
 }
 .psunk-top .psunk-head {
-  width: 54px;
-  padding: 4px;
-  box-shadow: inset 0 -3px 0 #c3bbdb;
-}
-.psunk-top .psunk-head::before {
-  inset: 11px -4px 12px;
-  z-index: 0;
-  clip-path: polygon(0 0, 4px 0, 4px 100%, 0 100%, 0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, calc(100% - 4px) 0);
-}
-.psunk-top .psunk-head::after {
-  right: 11px;
-  width: 4px;
-  height: 9px;
-  background: linear-gradient(var(--lime) 4px, #5b628f 0);
+  --u: 3.1px;
+  flex: none;
 }
 .psunk-top p {
   flex: 1;
@@ -295,17 +368,7 @@
     padding-bottom: 70px;
   }
   .psunk-head {
-    width: 58px;
-    padding: 5px;
-  }
-  .psunk-head::before {
-    inset: 12px -5px 13px;
-  }
-  .psunk-label {
-    display: none;
-  }
-  .psunk-top .psunk-head {
-    width: 50px;
+    --u: 3.7px;
   }
 }
 @media (max-width: 560px) {
@@ -317,6 +380,16 @@
   }
   .open .psunk-panel {
     bottom: 0;
+  }
+  .paper .psunk-label {
+    display: none;
+  }
+  /* while you read he ducks, and only his eyes stay up */
+  .psunk-button {
+    transition: transform 0.36s var(--out);
+  }
+  .reading #psunk:not(.open) .psunk-button:not(:focus-visible) {
+    transform: translateY(calc(44px + env(safe-area-inset-bottom)));
   }
 }
 .flat3 #psunk,

@@ -1,6 +1,6 @@
 /* The join between the monitor and a case study. The desk dives into the screen until the picture fills
    the window; the next page opens on that same picture, which then turns away in strips. */
-import { still } from './util.js';
+import { pictureOf, still } from './util.js';
 
 const KEY = 'desk:dive';
 const STRIPS = 12;
@@ -33,7 +33,7 @@ export function openCover(id) {
     strip.style.setProperty('--i', i);
     cover.append(strip);
   }
-  cover.style.setProperty('--picture', `url("${new URL(`img/${id}.webp`, document.baseURI)}")`);
+  cover.style.setProperty('--picture', `url("${new URL(pictureOf(id), document.baseURI)}")`);
   cover.classList.add('strips');
   requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.add('open')));
   setTimeout(() => cover.remove(), 1500);

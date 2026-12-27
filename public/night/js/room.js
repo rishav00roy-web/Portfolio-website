@@ -165,7 +165,7 @@ export function createRoom(scene, weak) {
   const { wall: backWall, strip } = createBackWall();
   rear.add(backWall);
 
-  const monitor = createMonitor(weak ? 1 : 1.5);
+  const monitor = createMonitor(weak ? 1 : 1.875);
   const keyboard = createKeyboard();
   const mat = createMat();
   const mouse = createMouse();

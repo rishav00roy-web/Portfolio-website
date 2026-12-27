@@ -41,7 +41,11 @@
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
       <a class="mark" href="../">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
         ><a href="../#contact">Contact</a>
       </nav>
@@ -52,7 +56,7 @@
           <h1>Clash Bazar</h1>
           <p class="first">A store I’m still building for the V7 CLASH gaming channel, where a buyer’s money will wait until the order has been checked.</p>
         </header>
-        <figure class="screen"><img src="img/clash.webp" srcset="img/clash-sm.webp 720w, img/clash.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Clash Bazar home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <figure class="screen"><video src="../films/clash.mp4?v=2" poster="../img/clash.webp?v=2" width="1920" height="1080" muted loop playsinline preload="none" aria-label="A short film of the Clash Bazar site"></video></figure>
         <div class="case-body has-phone">
           <aside>
             <dl>

@@ -1,6 +1,6 @@
 /* His monitor. The picture turns over tile by tile when it changes, then its film plays if it has one. */
 import { flat, rnd, slab } from './voxel.js';
-import { clamp } from './util.js';
+import { clamp, pictureOf } from './util.js';
 import { filmOf } from './film.js';
 import { createMonitorBack } from './props.js';
 
@@ -39,8 +39,8 @@ function createBezel(black) {
   return front;
 }
 
-/** `detail` 1.5 is sharp; 1 is lighter for machines without a graphics chip. */
-export function createMonitor(detail = 1.5) {
+/** `detail` 1.875 is full HD; 1 is lighter for machines without a graphics chip. */
+export function createMonitor(detail = 1.875) {
   const group = new T.Group();
   const black = flat('#15161f');
   group.add(slab(46, 27, 1.6, black, 0, 19.5, 0), createBezel(black), createMonitorBack());
@@ -53,7 +53,7 @@ export function createMonitor(detail = 1.5) {
   g.imageSmoothingQuality = 'high';
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   const glass = new T.Mesh(
     new T.PlaneGeometry(44, 24.75),
     new T.MeshBasicMaterial({ map: texture, toneMapped: false }),
@@ -63,7 +63,7 @@ export function createMonitor(detail = 1.5) {
   group.add(glass);
 
   const pictures = {};
-  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), { src: `img/${id}.webp` }));
+  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), { src: pictureOf(id) }));
   const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
 
   let now = TITLE;
@@ -114,6 +114,9 @@ export function createMonitor(detail = 1.5) {
     g.drawImage(before, 0, 0, W, H);
     const w = W / COLS;
     const h = H / ROWS;
+    const picture = pictures[next]; // none for the title card
+    const sw = picture ? picture.naturalWidth / COLS : 0;
+    const sh = picture ? picture.naturalHeight / ROWS : 0;
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         const turn = clamp(flip * 1.7 - ((x + y) / (COLS + ROWS)) * 0.7 - rnd(x, y, 3) * 0.15);
@@ -127,7 +130,7 @@ export function createMonitor(detail = 1.5) {
           g.fillStyle = CORAL;
           g.fillRect(left, y * h, w * open + 0.6, h + 0.6);
         } else {
-          g.drawImage(pictures[next], x * w, y * h, w, h, left, y * h, w * open + 0.6, h + 0.6);
+          g.drawImage(picture, x * sw, y * sh, sw, sh, left, y * h, w * open + 0.6, h + 0.6);
         }
       }
     }

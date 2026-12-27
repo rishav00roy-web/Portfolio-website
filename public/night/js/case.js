@@ -8,6 +8,7 @@ import { createButterfly } from './butterfly.js';
 import { sculpt } from './voxel.js';
 import { setupDemo } from './demos.js';
 import { openCover } from './cover.js';
+import { setupInlineFilms } from './inline-films.js';
 
 const T = window.THREE;
 const { model: id, light } = document.body.dataset;
@@ -16,13 +17,7 @@ const tickPage = setupPage();
 setupDemo($('#demo'));
 openCover(id);
 
-// films start when they are nearly in view and rest when they are not
-document.querySelectorAll('video').forEach((film) => {
-  if (still || navigator.connection?.saveData) return;
-  new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause()), {
-    threshold: 0.3,
-  }).observe(film);
-});
+setupInlineFilms();
 
 const stage = createStage({ fov: 30 });
 if (stage) direct(stage);

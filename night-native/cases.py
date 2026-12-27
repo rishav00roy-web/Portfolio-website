@@ -2,7 +2,7 @@
 import html, sys
 
 ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
-FILMED = {'abondhu', 'sj24'}
+EDITION = 2  # the same number as in public/night/js/util.js: raise both when films or pictures change
 
 CASES = [
     {
@@ -200,9 +200,8 @@ def page(c, nxt):
     e = lambda s: html.escape(s, quote=True)
     facts = '\n'.join(f'            <div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in c['facts'])
     visit = f'\n            <a class="key dark" href="{c["visit"][0]}">{c["visit"][1]}</a>' if c['visit'] else ''
-    still = f'img/{c["id"]}.webp'
-    media = (f'<video src="films/{c["id"]}.mp4" poster="{still}" width="960" height="540" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
-             if c['id'] in FILMED else f'<img src="{still}" alt="The {e(full)} site" width="1024" height="576" loading="lazy" />')
+    still = f'img/{c["id"]}.webp?v={EDITION}'
+    media = f'<video src="films/{c["id"]}.mp4?v={EDITION}" poster="{still}" width="1920" height="1080" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
     caption = f'<figcaption>{c["caption"]}</figcaption>' if c.get('caption') else ''
     more = '\n'.join(f'''      <section class="chapter">
         <div class="copy">
@@ -259,7 +258,11 @@ def page(c, nxt):
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
       <a class="mark" href="./">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>

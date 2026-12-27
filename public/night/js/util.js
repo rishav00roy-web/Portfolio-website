@@ -10,8 +10,13 @@ export const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 /** Where v sits between a and b, from 0 to 1. */
 export const span = (v, a, b) => clamp((v - a) / (b - a));
 
+/** Raise this when the pictures or films change, so nobody is shown an old one from their browser's store. */
+export const EDITION = 2;
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const touch = matchMedia('(pointer: coarse)').matches;
+
+/** A site's picture: full HD, or 1280 wide on phones and tablets, which show it smaller. */
+export const pictureOf = (id) => `img/${touch ? 'small/' : ''}${id}.webp?v=${EDITION}`;
 
 /** How far to move towards a target this frame; the same feel at any frame rate. */
 export const follow = (rate, dt) => (still ? 1 : 1 - Math.exp(-dt * rate));

@@ -1,5 +1,5 @@
 /* The renderer and camera, plus everything that keeps them quick on slow machines. */
-import { $ } from './util.js';
+import { $, touch } from './util.js';
 
 const T = window.THREE;
 const root = document.documentElement;
@@ -78,7 +78,9 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 
   let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, 2);
   const sharpest = ratio;
-  const least = weak ? 0.55 : 0.8;
+  // the picture is never drawn below the screen's own sharpness (or 1.5 dots a point on a phone): shadows give way first
+  const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.5 : 1);
+  let shadowEvery = 1; // redraw the shadows every so many frames
   let slow = 0; // frames that came late, out of the last hundred or so
   let settling = 90; // frames to wait before judging the speed
   let calm = 0; // seconds without a late frame
@@ -112,7 +114,8 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     // a new size wipes the canvas, so it is only ever set right before drawing: no blank frame
     if (resized || drawnAt !== ratio) stage.resize();
     resized = false;
-    if (weak && frames++ % 6 === 0) gl.shadowMap.needsUpdate = true;
+    if (weak) gl.shadowMap.needsUpdate = frames++ % 6 === 0;
+    else if (shadowEvery > 1) gl.shadowMap.needsUpdate = frames++ % shadowEvery === 0;
     gl.render(scene, cam);
     // Sharpness goes before smoothness. A machine with a graphics chip is held to 55 frames a second or
     // better; one without is let off at 30.
@@ -122,8 +125,17 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     slow += ((late ? 1 : 0) - slow) * 0.03;
     calm = slow > 0.08 ? 0 : calm + seconds;
     if (settling > 0) return;
-    if (slow > 0.35 && ratio > least) {
+    if (slow > 0.35 && !weak && shadowEvery === 1) {
+      shadowEvery = 2;
+      gl.shadowMap.autoUpdate = false;
+      settling = 45;
+      slow = 0;
+    } else if (slow > 0.35 && ratio > least) {
       ratio = Math.max(least, ratio * 0.86);
+      settling = 45;
+      slow = 0;
+    } else if (slow > 0.35 && shadowEvery === 2) {
+      shadowEvery = 4;
       settling = 45;
       slow = 0;
     } else if (calm > 12 && ratio < sharpest && raised < 2 && !weak) {
@@ -164,7 +176,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     const map = new T.Texture(image);
     map.flipY = false;
     map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = 4;
+    map.anisotropy = 16;
     map.needsUpdate = true;
     await new Promise((done) => (window.requestIdleCallback || setTimeout)(done, { timeout: 300 }));
     gl.initTexture(map);

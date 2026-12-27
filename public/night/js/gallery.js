@@ -1,6 +1,6 @@
 /* The Atelier showroom: one long wall of lit screens, ending at an open balcony over the city. */
 import { box, flat, rnd, sculpt, slab } from './voxel.js';
-import { clamp, follow, mix } from './util.js';
+import { clamp, follow, mix, pictureOf } from './util.js';
 import { createTown, fade } from './town.js';
 import { filmOf } from './film.js';
 import { createPlant } from './props.js';
@@ -152,7 +152,7 @@ function createScreen(x, site, halo, blank, loadPicture) {
     load() {
       if (asked) return;
       asked = true;
-      loadPicture(`img/${site.show}.webp`)
+      loadPicture(pictureOf(site.show))
         .then((map) => (stillPicture = picture.map = map))
         .catch(() => (asked = false)); // offline for a moment: ask again next time
     },

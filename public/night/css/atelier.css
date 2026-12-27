@@ -428,3 +428,9 @@ html.js:not(.flat3) .stop .copy {
     font-size: 16px;
   }
 }
+
+/* the studio's own mark in the bar */
+.atelier .mark::before {
+  background: #1a0f24 url('../img/atelier-icon.svg') center / 78% no-repeat;
+  box-shadow: 0 4px 0 #07040f;
+}

@@ -1,9 +1,9 @@
 /* Scroll too fast and somebody trips, shouts and gets left behind. The page comes to rest at the next
    site and waits: Blip the butterfly tells you off, one of the others notices, and the lost one comes
    running back. Who falls and who notices is random. */
-import { $, clamp, ease, follow, mix, span, still } from './util.js';
+import { $, clamp, ease, follow, mix, span, still, touch } from './util.js';
 
-const TOO_FAST = 2.4; // screens of scroll a second
+const TOO_FAST = touch ? 6 : 2.4; // screens of scroll a second; an ordinary flick of the thumb is 3 or 4
 const FALL = 0.55; // how long the tumble stays in view
 const SHOUT = 2.6;
 const PAUSE = 0.7; // standing still before anyone notices

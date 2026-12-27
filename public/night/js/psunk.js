@@ -1,7 +1,7 @@
-/* Psunk, his AI, as a chat. The button and the panel wear the same pixel face as the robot on the desk,
+/* Psunk, his AI, as a chat. The button and the panel wear the same head as the robot on the desk,
    and tell it how to feel through "psunk:mood" events. Answers come from /api/chat. */
-import { $, still } from './util.js';
-import { FACE, paintFace } from './face.js';
+import { $ } from './util.js';
+import { createHead } from './psunk-head.js';
 
 const SITE = new URL('../', import.meta.url);
 const MOST = 600; // characters the server accepts
@@ -64,19 +64,7 @@ addEventListener(
   },
   { passive: true },
 );
-function createFace() {
-  const canvas = el('canvas', {
-    width: FACE.w,
-    height: FACE.h,
-    'aria-hidden': 'true',
-  });
-  const ink = canvas.getContext('2d');
-  let key = '';
-  const paint = () => (key = paintFace(ink, mood, still ? 1 : performance.now() / 1000, gaze, key));
-  paint();
-  setInterval(() => document.hidden || paint(), 90);
-  return canvas;
-}
+const face = () => createHead(() => ({ mood, gaze }));
 
 /* ---------- words ---------- */
 /** Turns web addresses and [names](links) into links, and nothing else: replies are never read as HTML. */
@@ -138,7 +126,7 @@ export function setupPsunk() {
   const root = el('div', { id: 'psunk' });
   const label = el('span', { class: 'psunk-label' }, STUDIO ? 'Ask our AI' : 'Ask my AI');
   const button = el('button', { type: 'button', class: 'psunk-button', 'aria-expanded': 'false', 'aria-label': `${STUDIO ? 'Ask our AI' : 'Ask my AI'}, Psunk`, 'aria-controls': 'psunk-panel' }); // prettier-ignore
-  button.append(label, el('span', { class: 'psunk-head' }, createFace()));
+  button.append(label, face());
 
   const log = el('div', { class: 'psunk-log', role: 'log', 'aria-live': 'polite', tabindex: '0', 'aria-label': 'Conversation', 'data-lenis-prevent': '' }); // prettier-ignore
   const input = el('input', { type: 'text', 'aria-label': 'Your question', placeholder: 'Ask me anything about the work', maxlength: MOST, autocomplete: 'off', enterkeyhint: 'send' }); // prettier-ignore
@@ -159,7 +147,7 @@ export function setupPsunk() {
   const panel = el('div', { id: 'psunk-panel', class: 'psunk-panel', role: 'dialog', 'aria-label': 'Chat with Psunk' }); // prettier-ignore
   panel.inert = true;
   panel.append(
-    el('div', { class: 'psunk-top' }, el('span', { class: 'psunk-head' }, createFace()), el('p', {}, el('b', {}, 'Psunk'), state), close), // prettier-ignore
+    el('div', { class: 'psunk-top' }, face(), el('p', {}, el('b', {}, 'Psunk'), state), close), // prettier-ignore
     log,
     form,
   );

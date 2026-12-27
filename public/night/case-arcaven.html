@@ -15,7 +15,7 @@
     <meta property="og:title" content="Arcaven, a case study" />
     <meta property="og:description" content="A support company’s site that answers you before you call." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/img/arcaven.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/arcaven.webp?v=2" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function (root) {
@@ -47,7 +47,11 @@
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
       <a class="mark" href="./">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
@@ -96,7 +100,17 @@
         <div class="copy">
           <h2>Less to read, more to press</h2>
           <figure class="screen">
-            <img src="img/arcaven.webp" alt="The Arcaven site" width="1024" height="576" loading="lazy" />
+            <video
+              src="films/arcaven.mp4?v=2"
+              poster="img/arcaven.webp?v=2"
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="The Arcaven site, scrolling"
+            ></video>
           </figure>
           <ul class="plain">
             <li>Choose who answers and how many messages you get, and the monthly price rolls to match.</li>

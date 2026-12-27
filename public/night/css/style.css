@@ -146,7 +146,7 @@ section {
   pointer-events: none;
 }
 
-/* ---------- top bar ---------- */
+/* ---------- top bar: a row of keys (js/bar.js) ---------- */
 .bar {
   position: fixed;
   inset: 0 0 auto;
@@ -154,7 +154,7 @@ section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px var(--gut);
+  padding: 16px var(--gut);
   pointer-events: none;
   transition: transform 0.32s var(--out);
 }
@@ -173,31 +173,111 @@ section {
 .bar.away:not(:focus-within) {
   transform: translateY(-101%);
 }
-.bar a {
+.bar :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 16px;
-  font-weight: 600;
+  font: 650 16px/1 var(--text);
   text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+/* his face, then his name */
+.bar .mark {
+  gap: 14px;
+  font: 400 34px/1 var(--display);
+  letter-spacing: 0.025em;
   text-shadow:
     0 1px 14px var(--night),
     0 1px 5px var(--night);
+}
+.mark::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  background: url('../img/face.svg') center / cover;
+  box-shadow: 0 4px 0 var(--hot-edge);
+  transition:
+    transform 0.14s var(--out),
+    box-shadow 0.14s var(--out);
+}
+.mark:active::before {
+  box-shadow: 0 1px 0 var(--hot-edge);
+  transform: translateY(3px);
+}
+/* the tray the keys sit in */
+.bar nav {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  padding: 6px 6px 12px;
+  border-radius: 10px;
+  background: #12152f;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 4px 0 #080a18,
+    0 14px 30px rgb(4 5 16 / 0.45);
   pointer-events: auto;
 }
-.bar nav {
-  display: flex;
-  gap: clamp(14px, 2.4vw, 38px);
-}
 .bar nav a,
-footer a {
-  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.72em) / 0 1.5px no-repeat;
-  transition: background-size 0.24s var(--out);
+.menu-key {
+  --drop: 4px;
+  --face: var(--key);
+  --edge: #161a3d;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--face);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 var(--drop) 0 var(--edge);
+  color: var(--ink);
+  cursor: pointer;
+  transform: translateY(calc(4px - var(--drop)));
+  margin: -4px 0 4px;
+  transition:
+    transform 0.14s var(--out),
+    box-shadow 0.14s var(--out),
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
-.bar a:focus-visible,
-.bar a[aria-current],
-footer a:focus-visible {
-  background-size: 100% 1.5px;
+.bar nav a {
+  margin: 0;
+}
+.bar nav a:last-of-type {
+  --face: var(--ink);
+  --edge: #b3a28c;
+  color: #17162b;
+}
+.bar nav a[aria-current] {
+  --drop: 1px;
+  --face: var(--hot);
+  --edge: var(--hot-edge);
+  color: var(--on-hot);
+}
+.bar nav a:active,
+.menu-key:active {
+  --drop: 0px;
+}
+.bar :is(a, button):focus-visible {
+  outline-offset: 3px;
+}
+/* the light under the keys fills as you read */
+.bar-glow {
+  position: absolute;
+  inset: auto 10px 4px;
+  height: 2px;
+  background: var(--hot);
+  box-shadow: 0 0 10px var(--hot);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.bar .menu-key,
+.menu-wall {
+  display: none;
 }
 
 /* ---------- buttons: keys from his keyboard ---------- */
@@ -649,9 +729,19 @@ footer a {
 
 /* ---------- mouse only ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .bar nav a:hover,
   footer a:hover {
     background-size: 100% 1.5px;
+  }
+  .bar nav a:not([aria-current]):hover {
+    --drop: 2px;
+    --face: #3a4384;
+  }
+  .bar nav a:last-of-type:not([aria-current]):hover {
+    --face: #fff;
+  }
+  .mark:hover::before {
+    box-shadow: 0 2px 0 var(--hot-edge);
+    transform: translateY(2px);
   }
   .key:hover {
     --drop: 4px;
@@ -691,7 +781,7 @@ footer a {
     background: rgb(9 11 26 / 0.88);
   }
   .bar {
-    padding-block: 6px;
+    padding-block: 12px;
   }
   .turn {
     height: 170vh;
@@ -699,26 +789,29 @@ footer a {
   }
   .piece {
     align-items: flex-end;
-    min-height: 104svh;
-    padding-bottom: 7vh;
+    min-height: 142svh;
+    padding: 0 var(--gut);
   }
   .copy,
   .about .copy,
   .contact .copy {
     width: 100%;
   }
+  /* the words wait under the monitor while its film plays, so they never cover it */
   .piece .copy {
-    position: relative;
+    position: sticky;
+    bottom: 0;
     isolation: isolate;
     gap: 10px;
+    padding-bottom: 66px;
   }
   /* the desk is busy down here, so the words bring their own dark */
   .piece .copy::before {
     content: '';
     position: absolute;
-    inset: -56px calc(var(--gut) * -1) -14vh;
+    inset: -64px calc(var(--gut) * -1) -90px;
     z-index: -1;
-    background: linear-gradient(transparent, rgb(9 11 26 / 0.86) 84px);
+    background: linear-gradient(transparent, rgb(9 11 26 / 0.9) 92px calc(100% - 90px), transparent);
   }
   .piece h3 {
     font-size: clamp(56px, 17vw, 110px);
@@ -734,13 +827,6 @@ footer a {
   }
 }
 @media (max-width: 420px) {
-  .bar nav {
-    gap: 12px;
-  }
-  .bar a {
-    font-size: 14.5px;
-    white-space: nowrap;
-  }
   .key {
     padding: 0 20px;
     font-size: 17px;
@@ -748,6 +834,167 @@ footer a {
   .chip {
     padding: 0 13px;
     font-size: 16px;
+  }
+}
+/* ---------- the bar on a phone: one Menu key, and a full page of links ---------- */
+@media (max-width: 700px) {
+  .bar .mark {
+    gap: 12px;
+    font-size: 30px;
+  }
+  /* the room runs right up behind the name here, so the bar always brings some dark */
+  .bar::before {
+    opacity: 0.8;
+  }
+  .mark::before {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 700px) and (scripting: enabled) {
+  .bar .menu-key {
+    display: inline-flex;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px 0 16px;
+    text-shadow: none;
+  }
+  /* nine lights: all on for the menu, a cross to close it */
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 3px;
+  }
+  .dots i {
+    height: 4px;
+    background: var(--hot);
+    transition:
+      transform 0.2s var(--out),
+      background-color 0.2s ease;
+  }
+  .menu-open .dots i {
+    background: var(--ink);
+    transform: scale(1.5);
+  }
+  .menu-open .dots i:nth-child(even) {
+    transform: scale(0);
+  }
+  .menu-open .bar {
+    z-index: 40;
+  }
+  .menu-open .bar::before {
+    opacity: 0;
+  }
+  .menu-open .bar :is(.mark, .menu-key) {
+    position: relative;
+    z-index: 1;
+  }
+  .bar nav {
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(4px, 1.6vh, 16px);
+    height: 100vh;
+    height: 100dvh;
+    padding: 84px var(--gut) calc(34px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    transition: visibility 0s 0.42s;
+  }
+  .menu-open .bar nav {
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+  .menu-wall {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+  }
+  .menu-wall i {
+    flex: 1;
+    margin-right: -1px;
+    background: #171b40;
+    transform: translateY(-101%);
+    transition: transform 0.3s var(--out) calc((5 - var(--i)) * 22ms);
+  }
+  .menu-open .menu-wall i {
+    transform: none;
+    transition: transform 0.42s var(--out) calc(var(--i) * 34ms);
+  }
+  .bar nav a,
+  .bar nav a:last-of-type,
+  .bar nav a[aria-current] {
+    justify-content: space-between;
+    min-height: 0;
+    padding: 6px 0 10px;
+    border-bottom: 3px solid #2d3571;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
+    font: 400 clamp(56px, min(29vw, 15vh), 150px) / 0.95 var(--display);
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.12s ease,
+      transform 0.2s ease,
+      color 0.14s ease;
+  }
+  .bar nav a[aria-current] {
+    color: #ff6a5c;
+  }
+  .bar nav a::after {
+    content: '';
+    width: 0.2em;
+    height: 0.2em;
+    margin-right: 6px;
+    background: currentColor;
+    transform: scale(0.5);
+    transition: transform 0.2s var(--out);
+  }
+  .bar nav a:is([aria-current], :active)::after {
+    transform: none;
+  }
+  .bar nav a:active {
+    color: #ff6a5c;
+  }
+  .menu-open .bar nav a {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.24s ease calc(190ms + var(--i) * 45ms),
+      transform 0.46s var(--out) calc(190ms + var(--i) * 45ms),
+      color 0.14s ease;
+  }
+  .bar-glow {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (scripting: none) {
+  .bar nav a {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 480px) {
+  .tally {
+    gap: 10px 20px;
+  }
+  .tally dt {
+    font-size: 14.5px;
+  }
+}
+@media (max-width: 860px) and (max-height: 720px) {
+  .piece .tally {
+    display: none;
   }
 }
 @media (max-height: 480px) {
@@ -777,6 +1024,9 @@ footer a {
 /* ---------- no WebGL: plain pictures instead ---------- */
 .flat3 :is(#view, #shade, .turn) {
   display: none;
+}
+.flat3 .piece .copy {
+  position: relative;
 }
 .flat3 .piece {
   flex-wrap: wrap;

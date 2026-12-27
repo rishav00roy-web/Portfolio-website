@@ -28,14 +28,14 @@
   background: #05060d;
   box-shadow: 0 0 0 1px rgb(201 205 226 / 0.16);
 }
-.screen img,
+.screen :is(img, video),
 .phone img,
 .thumb img {
   display: block;
   width: 100%;
   height: auto;
 }
-.screen img {
+.screen :is(img, video) {
   border-radius: 3px;
 }
 .caption {

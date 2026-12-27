@@ -4,6 +4,7 @@ import { setupQuestions } from './questions.js';
 import { setupSocial } from './social.js';
 import { setupPassage } from './passage.js';
 import { setupPsunk } from './psunk.js';
+import { setupBar } from './bar.js';
 
 /**
  * Lets a scene bring the page to rest somewhere and hold it for a moment. Links, Escape and dragging
@@ -21,6 +22,7 @@ export const scroll = {
   release: () => {},
 };
 const LONGEST_HOLD = 11000;
+const SHORTEST_STOP = 900; // once the page has stopped, a new swipe or turn of the wheel counts from here on
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
 
 function setupHold(smooth) {
@@ -43,8 +45,13 @@ function setupHold(smooth) {
     root.style.overflow = '';
   };
   const byHand = (yes) => () => (scroll.byHand = yes);
-  addEventListener('wheel', byHand(true), { passive: true });
-  addEventListener('touchstart', byHand(true), { passive: true });
+  /** Once the page has stopped, moving on is always one fresh swipe or turn of the wheel away. */
+  const moveOn = () => {
+    const { held } = scroll;
+    if (held?.arrived && performance.now() - held.start > held.length + SHORTEST_STOP) scroll.release();
+  };
+  addEventListener('wheel', () => ((scroll.byHand = true), moveOn()), { passive: true });
+  addEventListener('touchstart', () => ((scroll.byHand = true), moveOn()), { passive: true });
   addEventListener('pointerdown', (e) => e.pointerType === 'mouse' && (scroll.byHand = false), { passive: true });
   addEventListener('touchmove', (e) => scroll.held && e.cancelable && e.preventDefault(), { passive: false });
   addEventListener('keydown', (e) => {
@@ -112,16 +119,14 @@ export function setupPage() {
   setupSocial();
   if ($('#ask')) setupQuestions();
 
-  // the bar steps aside on the way down and comes back on the way up
-  const bar = $('.bar');
-  let lastY = 0;
+  const tickBar = setupBar((stopped) => {
+    document.documentElement.style.overflow = stopped ? 'hidden' : '';
+    if (stopped) smooth?.stop();
+    else smooth?.start();
+  });
   return function tick(now) {
     tickHold(now);
     smooth?.raf(now);
-    const y = scrollY;
-    bar.classList.toggle('over', y > 40);
-    if (Math.abs(y - lastY) < 8) return;
-    bar.classList.toggle('away', y > lastY && y > innerHeight * 0.5);
-    lastY = y;
+    tickBar();
   };
 }

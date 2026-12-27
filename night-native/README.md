@@ -23,17 +23,21 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `town.js` | The city at night |
 | `film.js` | The short films on the screens (files in `films/`) |
 | `questions.js` | The contact questionnaire that opens WhatsApp |
+| `bar.js` | The top bar of keys, the phone menu, and which key is lit |
+| `psunk-head.js` | The robot head in the corner, built from CSS blocks |
+| `inline-films.js` | Plays the films on the case study pages |
 | `social.js` | Keeps the contact icons' cards on the screen (the look is in `css/social.css`) |
 | `stage.js` | Renderer, plus the lighter mode for PCs without a graphics chip |
 | `voxel.js`, `page.js`, `util.js` | Cube tools, page behaviour, small helpers |
 
 ## Common edits
 
-- Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1024x576 picture to `img/`,
+- Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1920x1080 picture to `img/`,
   and set `data-show` (picture name) and `data-light` (room colour).
-- Add a film for a site: put a 960x540 mp4 in `films/` and a 640x360 copy in `films/small/`, both named like its
-  picture, and add that name to `FILMED` in `film.js`. The picture in `img/` must be the film's first frame, and the
-  film should end where it begins, or you will see a jump.
+- Add a film for a site: put a 1920x1080 mp4 in `films/` and a 1152x648 copy in `films/small/`, both named like its
+  picture. The pictures (`img/`, and 1280 wide in `img/small/`) must be the film's first frame, and the film should end
+  where it begins, or you will see a jump. When you replace one, raise `EDITION` in `util.js`, `cases.py` and
+  `build.mjs` so nobody is shown the old one.
 - Sites on their own domain go first, `vercel.app` ones last.
 - Change the character: colours are at the top of `rishav.js`.
 

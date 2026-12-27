@@ -2,10 +2,9 @@
 
    Each film starts on exactly the picture in img/ and ends where it began, so
    going from picture to film, and round the loop, never shows a jump. */
-import { still, touch } from './util.js';
+import { EDITION, still, touch } from './util.js';
 
 const T = window.THREE;
-const FILMED = new Set(['abondhu', 'sj24', 'iskul', 'spects', 'ggf', 'rkpm', 'vamshaa', 'gramya', 'pheonix']);
 const allowed = !still && !navigator.connection?.saveData;
 
 const films = new Map();
@@ -13,17 +12,15 @@ let playing = null;
 
 function createFilm(id, small) {
   const video = Object.assign(document.createElement('video'), {
-    src: `films/${small ? 'small/' : ''}${id}.mp4`,
+    src: `films/${small ? 'small/' : ''}${id}.mp4?v=${EDITION}`,
     muted: true,
     loop: true,
     playsInline: true,
     preload: 'auto',
-    width: small ? 640 : 960, // three.js sizes the texture from these
-    height: small ? 360 : 540,
   });
   const texture = new T.Texture(video);
   texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 16;
 
   let fresh = false; // a frame is waiting to be drawn
   const watch = () => {
@@ -61,6 +58,8 @@ function createFilm(id, small) {
     update() {
       if (!fresh || playing !== film || video.readyState < 2) return;
       fresh = false;
+      // the file's own size: a wrong one would leave black bars on the screen
+      if (!shown) Object.assign(video, { width: video.videoWidth, height: video.videoHeight });
       shown = true;
       texture.needsUpdate = true;
     },
@@ -68,10 +67,10 @@ function createFilm(id, small) {
   return film;
 }
 
-/** The film for a site, or null if there is none (or the visitor asked for less motion or data).
+/** The film for a site, or null if the visitor asked for less motion or data.
     `light` picks the smaller file; phones always get it. */
 export function filmOf(id, light) {
-  if (!allowed || !FILMED.has(id)) return null;
+  if (!allowed) return null;
   if (!films.has(id)) films.set(id, createFilm(id, light || touch));
   return films.get(id);
 }

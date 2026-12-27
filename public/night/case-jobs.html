@@ -15,7 +15,7 @@
     <meta property="og:title" content="Agentic Job Tracker, a case study" />
     <meta property="og:description" content="It reads the job adverts so I only read the good ones." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/img/jobs.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/jobs.webp?v=2" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function (root) {
@@ -47,7 +47,11 @@
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
       <a class="mark" href="./">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
@@ -98,7 +102,17 @@
         <div class="copy">
           <h2>One board, from first sight to final answer</h2>
           <figure class="screen">
-            <img src="img/jobs.webp" alt="The Agentic Job Tracker site" width="1024" height="576" loading="lazy" />
+            <video
+              src="films/jobs.mp4?v=2"
+              poster="img/jobs.webp?v=2"
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="The Agentic Job Tracker site, scrolling"
+            ></video>
             <figcaption>The real board, running on made-up openings.</figcaption>
           </figure>
           <ul class="plain">

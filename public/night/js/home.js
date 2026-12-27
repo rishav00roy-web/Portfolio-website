@@ -53,11 +53,13 @@ const VIEW = {
     up: 0.07,
   },
 };
+/** On a phone the monitor is seen nearly head on, so a site fills the width of the screen. */
+const WORK_TALL = { from: [13, 47, -52], at: [0.5, 40, 32], fov: 58, sx: 0, sy: 0.195, up: 0 };
 /** On a phone the camera stands further back. */
 const PULL_TALL = {
   hero: 1.3,
-  work: 1.32,
-  list: 1.32,
+  work: 1,
+  list: 1,
   about: 1.5,
   contact: 1.3,
 };
@@ -263,12 +265,12 @@ function direct({ scene, cam, weak }) {
   function playWork(inList) {
     const { dive, dark } = story;
     const toList = still ? +inList : ease(span(stage.H - top(part.more), stage.H * 0.1, stage.H));
-    frameOn(VIEW.work);
-    blendTo(VIEW.list, toList);
+    frameOn(stage.tall ? WORK_TALL : VIEW.work);
+    blendTo(stage.tall ? WORK_TALL : VIEW.list, toList);
     findGlass();
     const out = ease(span(dive, 0.54, 1));
     from.lerpVectors(glassFront, a.copy(from), out);
-    from.x += Math.sin(out * Math.PI) * 30;
+    from.x += Math.sin(out * Math.PI) * (stage.tall ? 8 : 30);
     at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
     shot.fov = mix(GLASS_FOV, shot.fov, out);
     shiftScale(out);
@@ -289,7 +291,7 @@ function direct({ scene, cam, weak }) {
   }
   const showing = (id) => [...pieces, ...listed].find((x) => x.dataset.show === id);
   function nearestPiece() {
-    const middle = stage.H / 2;
+    const middle = stage.H * (stage.tall ? 0.72 : 0.5); // on a phone the words sit low
     const off = (p) => {
       const r = where(p);
       return Math.abs(r.top + r.height / 2 - middle);
@@ -378,7 +380,7 @@ function direct({ scene, cam, weak }) {
 
     // he rolls his chair in once the camera is out of the screen, so it never passes through him
     const roll = act === 'work' ? 1 - ease(span(story.dive, 0.6, 0.96)) : 0;
-    if (act === 'work') seat.position.set(-14 - roll * 26, 0, 1 - roll * 46);
+    if (act === 'work') seat.position.set((stage.tall ? -34 : -14) - roll * 26, 0, 1 - roll * 46);
     else seat.position.set(0, 0, 3);
     seat.rotation.y = story.yaw + roll * 0.35;
 
@@ -563,8 +565,11 @@ function direct({ scene, cam, weak }) {
       pieces.forEach((piece, i) => {
         const r = where(piece);
         const off = (r.top + r.height / 2 - H / 2) / H;
-        if (Math.abs(off) > 0.9) return;
-        const k = ease(span(Math.abs(off), tall ? 0.42 : 0.2, tall ? 0.7 : 0.52));
+        if (Math.abs(off) > 1.3) return;
+        // on a phone they stay put under the monitor, then clear out before they would reach it
+        const k = tall
+          ? ease(Math.max(span(H - r.bottom, H * 0.01, H * 0.17), 1 - span(H - r.top, H * 0.16, H * 0.42)))
+          : ease(span(Math.abs(off), 0.2, 0.52));
         words[i].style.opacity = (1 - k).toFixed(3);
         words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
       });

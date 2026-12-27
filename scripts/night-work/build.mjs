@@ -59,7 +59,11 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
       <a class="mark" href="../">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="index.html"${path ? '' : ' aria-current="page"'}>Case studies</a><a href="../atelier.html">Atelier</a
         ><a href="../#contact">Contact</a>
       </nav>
@@ -72,8 +76,16 @@ ${body}
 </html>
 `;
 
+const EDITION = 2; // the same number as in public/night/js/util.js: raise both when films or pictures change
+
 const picture = (one, sizes, eager) =>
-  `<img src="img/${one.image}.webp" srcset="img/${one.image}-sm.webp 720w, img/${one.image}.webp 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;
+  `<img src="img/${one.image}.webp?v=${EDITION}" srcset="img/${one.image}-sm.webp?v=${EDITION} 720w, img/${one.image}.webp?v=${EDITION} 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;
+
+/** The site's film if it has one, or else its picture. */
+const screen = (one) =>
+  existsSync(join(night, 'films', `${one.image}.mp4`))
+    ? `<video src="../films/${one.image}.mp4?v=${EDITION}" poster="../img/${one.image}.webp?v=${EDITION}" width="1920" height="1080" muted loop playsinline preload="none" aria-label="A short film of the ${escape(one.name)} site"></video>`
+    : picture(one, '(max-width: 860px) 100vw, 92vw', true);
 
 /* ---------- one page for each project ---------- */
 cases.forEach((one, i) => {
@@ -104,7 +116,7 @@ cases.forEach((one, i) => {
           <h1>${escape(one.name)}</h1>
           <p class="first">${escape(one.lead)}</p>
         </header>
-${one.image ? `        <figure class="screen">${picture(one, '(max-width: 860px) 100vw, 92vw', true)}</figure>\n${one.caption ? `        <p class="caption">${escape(one.caption)}</p>\n` : ''}` : ''}        <div class="case-body${one.phone ? ' has-phone' : ''}">
+${one.image ? `        <figure class="screen">${screen(one)}</figure>\n${one.caption ? `        <p class="caption">${escape(one.caption)}</p>\n` : ''}` : ''}        <div class="case-body${one.phone ? ' has-phone' : ''}">
           <aside>
             <dl>
               <div><dt>What it is</dt><dd>${escape(one.status ? `${one.kind}. ${one.status}.` : one.kind)}</dd></div>

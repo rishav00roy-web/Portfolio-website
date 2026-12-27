@@ -15,7 +15,7 @@
     <meta property="og:title" content="IQ Iron Fitness, a case study" />
     <meta property="og:description" content="A gym’s whole register in one file. No internet needed." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/img/iq.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/iq.webp?v=2" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function (root) {
@@ -47,7 +47,11 @@
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
       <a class="mark" href="./">Rishav Roy</a>
-      <nav aria-label="Main">
+      <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-word">Menu</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav id="menu" aria-label="Main">
         <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
@@ -95,7 +99,17 @@
         <div class="copy">
           <h2>Double-click it and it runs</h2>
           <figure class="screen">
-            <img src="img/iq.webp" alt="The IQ Iron Fitness site" width="1024" height="576" loading="lazy" />
+            <video
+              src="films/iq.mp4?v=2"
+              poster="img/iq.webp?v=2"
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="The IQ Iron Fitness site, scrolling"
+            ></video>
             <figcaption>The real file, running on made-up members.</figcaption>
           </figure>
           <ul class="plain">
