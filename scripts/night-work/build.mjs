@@ -6,6 +6,7 @@ import { cases, groups } from './cases.mjs';
 
 const night = join(dirname(fileURLToPath(import.meta.url)), '../../public/night');
 const site = 'https://byrishav.online/night/work/';
+const pageOf = (one) => one.page ?? `${one.slug}.html`;
 mkdirSync(join(night, 'work'), { recursive: true });
 
 const escape = (text) =>
@@ -58,6 +59,7 @@ const picture = (one, sizes, eager) =>
 
 /* ---------- one page for each project ---------- */
 cases.forEach((one, i) => {
+  if (one.page) return;
   const after = cases[(i + 1) % cases.length];
   for (const file of [one.image, one.phone && `${one.image}-phone`].filter(Boolean))
     if (!existsSync(join(night, 'work/img', `${file}.webp`))) throw new Error(`${one.slug}: missing work/img/${file}.webp`);
@@ -103,7 +105,7 @@ ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="${after.slug}.html"><span>Next</span>${escape(after.name)}</a>
+        <a class="after-next" href="${pageOf(after)}"><span>Next</span>${escape(after.name)}</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>`,
     }),
@@ -112,7 +114,7 @@ ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt>
 
 /* ---------- the list ---------- */
 const row = (one) => `            <li>
-              <a href="${one.slug}.html" style="--light: ${one.light}">
+              <a href="${pageOf(one)}" style="--light: ${one.light}">
                 <span class="thumb">${one.image ? picture(one, '(max-width: 860px) 38vw, 260px', false) : `<i aria-hidden="true">${escape(one.name)}</i>`}</span>
                 <span class="text"><b>${escape(one.name)}</b><span>${escape(one.kind)}</span></span>
               </a>

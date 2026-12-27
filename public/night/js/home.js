@@ -12,6 +12,7 @@ import { createRishav } from './rishav.js';
 import { createButterfly } from './butterfly.js';
 import { createWalker } from './walker.js';
 import { TITLE } from './monitor.js';
+import { leaveThrough } from './cover.js';
 
 const T = window.THREE;
 
@@ -90,6 +91,34 @@ function direct({ scene, cam, weak }) {
     button.addEventListener('focus', () => button.matches(':focus-visible') && start());
     button.addEventListener('blur', stop);
   });
+
+  let playing = null; // which act is on
+
+  /* ---------- into a case study, through the monitor ---------- */
+  let entering = null; // { url, id, start }
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-case]');
+    if (!link || entering || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button || playing !== 'work') return;
+    e.preventDefault();
+    entering = { url: link.href, id: link.dataset.case, start: performance.now(), k: 0 };
+    leaveThrough(entering.id);
+    monitor.rewind(entering.id); // the next page opens on this picture
+    document.documentElement.classList.add('leaving');
+  });
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    entering = null; // came back with the back button
+    document.documentElement.classList.remove('leaving');
+  });
+  function dive(now) {
+    if (!entering) return 0;
+    entering.k = clamp((now - entering.start) / 950);
+    if (entering.k === 1 && !entering.gone) {
+      entering.gone = true;
+      location.href = entering.url;
+    }
+    return entering.k ** 2 * (3 - 2 * entering.k);
+  }
 
   /* ---------- progress through the page ---------- */
   const top = (el) => el.getBoundingClientRect().top;
@@ -206,7 +235,7 @@ function direct({ scene, cam, weak }) {
     me.pose = 'type';
 
     if (dive > 0.72) {
-      const current = inList ? picked : nearestPiece();
+      const current = entering ? showing(entering.id) : inList ? picked : nearestPiece();
       monitor.show(current.dataset.show);
       wanted.set(current.dataset.light);
       const after = pieces[pieces.indexOf(current) + 1];
@@ -216,6 +245,7 @@ function direct({ scene, cam, weak }) {
     }
     return inList ? 'list' : 'work';
   }
+  const showing = (id) => [...pieces, ...listed].find((x) => x.dataset.show === id);
   function nearestPiece() {
     const middle = stage.H / 2;
     const off = (p) => {
@@ -457,7 +487,6 @@ function direct({ scene, cam, weak }) {
   }
 
   /* ---------- every frame ---------- */
-  let playing = null;
 
   function draw(now, dt, seconds) {
     const t = still ? 3 : now / 1000;
@@ -486,6 +515,15 @@ function direct({ scene, cam, weak }) {
     let loose = 1;
     if (story.dive < 0.5) loose = 1 - span(story.dive, 0, 0.4);
     else if (story.dive < 1) loose = span(story.dive, 0.6, 1);
+    const into = act === 'work' ? dive(now) : 0;
+    if (into) {
+      from.lerp(glassFront, into);
+      at.lerp(glassAt, Math.min(1, into * 1.5));
+      shot.fov = mix(shot.fov, GLASS_FOV, into);
+      shiftScale(1 - into);
+      loose *= 1 - into;
+      monitor.glass.material.color.setScalar(1);
+    }
     placeCamera(t, act, mode, loose);
 
     const open = act === 'work' ? 0 : span(story.walls, 0.06, 0.92);

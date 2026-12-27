@@ -773,3 +773,18 @@ footer a {
     height: 0 !important;
   }
 }
+
+/* going into a case study: the words get out of the way of the monitor */
+.leaving :is(main, .bar) {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.leaving #shade {
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

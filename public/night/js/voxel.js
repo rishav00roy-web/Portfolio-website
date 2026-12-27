@@ -75,7 +75,7 @@ function relaxed(cubes, size, soft) {
   const shades = []; // the colours that meet there
   const known = new Map();
   const corner = (x, y, z) => {
-    const key = ((x + 2048) * 4096 + y + 2048) * 4096 + z + 2048; // whole numbers, far quicker than text
+    const key = ((x + 512) * 1024 + y + 512) * 1024 + z + 512; // small whole numbers look up fastest; good to 255 cubes each way
     let i = known.get(key);
     if (i === undefined) {
       i = points.length / 3;
@@ -135,8 +135,12 @@ function relaxed(cubes, size, soft) {
   // one smooth normal per corner
   const normals = new Float64Array(now.length);
   for (const [[a, b, c, d]] of quads) {
-    const [ux, uy, uz] = [0, 1, 2].map((k) => now[c * 3 + k] - now[a * 3 + k]);
-    const [vx, vy, vz] = [0, 1, 2].map((k) => now[d * 3 + k] - now[b * 3 + k]);
+    const ux = now[c * 3] - now[a * 3];
+    const uy = now[c * 3 + 1] - now[a * 3 + 1];
+    const uz = now[c * 3 + 2] - now[a * 3 + 2];
+    const vx = now[d * 3] - now[b * 3];
+    const vy = now[d * 3 + 1] - now[b * 3 + 1];
+    const vz = now[d * 3 + 2] - now[b * 3 + 2];
     for (const i of [a, b, c, d]) {
       normals[i * 3] += uy * vz - uz * vy;
       normals[i * 3 + 1] += uz * vx - ux * vz;

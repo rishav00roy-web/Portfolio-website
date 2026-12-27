@@ -8,10 +8,10 @@ const satin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, 
 
 const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
 
-const gloss = (color, options = {}) => flat(color, { roughness: 0.35, ...options });
+export const gloss = (color, options = {}) => flat(color, { roughness: 0.35, ...options });
 
 /** Something round, as if thrown on a wheel. `outline` lists [radius, height] from the bottom up. */
-function thrown(outline, material) {
+export function thrown(outline, material) {
   const mesh = new T.Mesh(
     new T.LatheGeometry(
       outline.map(([r, y]) => new T.Vector2(r, y)),
@@ -23,7 +23,7 @@ function thrown(outline, material) {
   return mesh;
 }
 /** A bent bar: part of a ring, for handles and rims. */
-function ring(radius, thick, material, arc = Math.PI * 2) {
+export function ring(radius, thick, material, arc = Math.PI * 2) {
   const mesh = new T.Mesh(new T.TorusGeometry(radius, thick, 14, 48, arc), material);
   mesh.castShadow = true;
   return mesh;

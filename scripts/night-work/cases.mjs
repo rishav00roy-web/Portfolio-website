@@ -17,52 +17,20 @@ const ts = 'TypeScript';
 export const cases = [
   /* ---------- client work ---------- */
   {
-    slug: 'abondhu',
+    page: '../case-abondhu.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'Abondhu',
     kind: 'Scrap pickup platform',
     light: '#ffdf9e',
-    live: 'https://abondhu.com',
     image: 'abondhu',
-    phone: true,
-    stack: [next, ts, 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Leaflet'],
-    lead: 'Doorstep scrap pickup, starting in Jorhat. A verified dealer comes to your door, weighs your scrap and pays on the spot.',
-    problem: [
-      'Selling scrap at home means waiting for whoever walks past and taking the rate they offer. The dealers have the opposite problem: they are good at the work, but nothing tells a household who they are or whether to open the door.',
-      'So the site has two very different visitors. One wants to book a pickup in a minute. The other may be filling in an online form for the first time.',
-    ],
-    built: [
-      'A public site with rates, a waste guide and a booking flow with a map. A dealer sign-up in English, with one tap to Assamese. An admin dashboard that shows applications, dealers by area and recent activity, where each application is approved or rejected.',
-    ],
-    choices: [
-      ['A sign-up for first-time users', 'Big buttons, short words, one step at a time. Every line a dealer reads sits in one file with its English and Assamese side by side, so the two never drift apart.'],
-      ['ID numbers nobody can browse', 'Dealers prove who they are with an Aadhaar number. The server encrypts it before it is saved, and the key never touches the database. Even an admin has to ask the server for it, and every look is logged.'],
-      ['Rules in the database', 'Who may read or change what is enforced by Postgres itself, not only by hiding buttons. A set of security tests runs against those rules.'],
-    ],
   },
   {
-    slug: 'satyamev-jayate-24',
+    page: '../case-sj24.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'Satyamev Jayate 24',
     kind: 'News site and newsroom',
     light: '#ff5a48',
-    live: 'https://sj24.in',
     image: 'sj24',
-    stack: ['Next.js 15', ts, 'Supabase', 'PostgreSQL', 'Google sign-in'],
-    lead: 'A news site in English and Assamese, with a signed-in newsroom behind it where reporters file stories and editors publish them.',
-    problem: [
-      'A small newsroom covering every district of Assam needs to publish quickly without a developer in the loop. It also needs a line between writing a story and putting it in front of readers.',
-    ],
-    built: [
-      'The public site has sections, a page for each district, search and a morning newsletter. Every page exists in both languages, and the reader’s choice is remembered.',
-      'The stories desk covers the whole life of an article: draft, sent for review, sent back with a note, scheduled, live, corrected, archived. Editors also choose the homepage lead and the order of the top stories.',
-    ],
-    choices: [
-      ['Permissions that cannot be clicked around', 'Reporters see only their own stories, and only editors can publish. The database enforces this, so the screen simply offers the buttons each person is allowed to use.'],
-      ['It stays up when the database does not', 'If the stories table cannot be reached, the site shows a bundled copy instead of an error.'],
-      ['Sources under every story', 'Each article lists where its facts came from, and each photo carries its credit.'],
-      ['Readable by AI assistants', 'A small read-only service lets an assistant search the news and open a story. Nothing in it can be changed from outside.'],
-    ],
   },
   {
     slug: 'spects',
@@ -159,27 +127,12 @@ export const cases = [
     ],
   },
   {
-    slug: 'arcaven-solutions',
+    page: '../case-arcaven.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'Arcaven Solutions',
     kind: 'Customer support company',
     light: '#86c5ff',
-    live: 'https://arcaven.solutions',
     image: 'arcaven',
-    phone: true,
-    stack: [next, 'React 19', 'GSAP', 'Motion', 'Lenis', 'Groq'],
-    lead: 'A site for a company that answers customer messages for online shops, with people, with AI, or with both.',
-    problem: [
-      'Every support company says it is fast and friendly. A shop owner wants to know something simpler: what will my customers actually be told, and what will it cost me?',
-    ],
-    built: [
-      'A site that lets you try the service before you talk to anyone. A switch changes one chat window between people, AI and both, and you can type your own message into it. A slider turns your monthly ticket count into a price. A short set of questions takes the enquiry.',
-    ],
-    choices: [
-      ['The demo is the pitch', 'Each mode opens with a scripted conversation, so it always makes sense. After that the replies are live and in that mode’s style.'],
-      ['Koi made of letters', 'A pond of fish drawn in text characters drifts behind the whole site. It fades under the headline, stops when the tab is hidden and holds still for anyone who prefers less motion.'],
-      ['A lighter version for slower machines', 'The page checks what the device can handle and drops the expensive effects when it needs to.'],
-    ],
   },
   {
     slug: 'lios-lab',
@@ -319,54 +272,20 @@ export const cases = [
     ],
   },
   {
-    slug: 'tea-country-holidays',
+    page: '../case-tea.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'Tea Country Holidays',
     kind: 'Travel site and admin',
     light: '#35c9cf',
-    live: 'https://tea-country-holidays.vercel.app',
     image: 'tea',
-    phone: true,
-    stack: ['Next.js 16', ts, 'Supabase', 'PostgreSQL', 'Tailwind CSS', 'Google Gemini'],
-    lead: 'A travel agency’s site with an admin the owner runs herself: 34 packages across 24 destinations, and no developer needed.',
-    problem: [
-      'The owner ran her business from Excel sheets and Word files. An earlier website had cost her a lot and done little, and she could not change a price without paying someone.',
-    ],
-    built: [
-      'A site with holiday packages, hotels, events and a blog, and an assistant that answers travel questions. Behind it is an admin where she edits packages, prices, hotels, reviews, posts and offers.',
-    ],
-    choices: [
-      ['An admin shaped like her business', 'Ready-made systems were too complicated for one person. This one uses her own words: packages, destinations, prices, offers.'],
-      ['Offers that end by themselves', 'A deal has a closing date, and the banner comes down when it passes.'],
-      ['Tested the way it is used', 'Automated browser tests go through sign-in, search and the pages visitors use, down to a 320-pixel phone.'],
-    ],
-    learned: 'For an owner who isn’t technical, the admin matters as much as the public site.',
   },
   {
-    slug: 'iq-iron-fitness',
+    page: '../case-iq.html', // has its own model and demo, written by hand
     group: 'client',
     name: 'IQ Iron Fitness',
     kind: 'Gym membership system',
     light: '#c9a45c',
-    live: 'https://iq-iron-fitness-online-crm.vercel.app',
-    code: 'https://github.com/rishav00roy-web/gym-crm',
-    codeLabel: 'The first version’s code',
     image: 'iq',
-    stack: [next, ts, 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
-    lead: 'Memberships, billing, trainer pay and a daily dashboard for a gym, sold to its owner as a product.',
-    problem: [
-      'The owner had more than 110 members to track, bills to send and trainer pay to work out. It all had to run well on an old laptop and on his phone.',
-    ],
-    built: [
-      'It started as a single file that ran in the browser and kept its data on one computer. That proved the idea. The second version moved online, so every device shows the same thing.',
-      'The dashboard opens on the day: memberships expiring and expired, birthdays, money owed. From there he writes invoices, makes salary slips with each trainer’s commission, and messages members.',
-    ],
-    choices: [
-      ['Changes appear everywhere', 'When someone saves at the front desk, the owner’s phone updates by itself. Two people editing at once no longer see old data.'],
-      ['Invoices that print from a phone', 'The first layouts spilled off the page on mobile browsers. The print version was rebuilt on a plain grid, and comes out clean.'],
-      ['Built for his laptop, not mine', 'It was tuned on the owner’s own machine and in Safari on his phone.'],
-    ],
-    learned: 'Designing for the owner’s real laptop shaped the product more than any benchmark would have.',
   },
   {
     slug: 'clash-bazar',

@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>IQ Iron Fitness, a case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="How I built IQ Iron Fitness: a gym system that began as one HTML file, moved online, and taught me how iPhones print."
+    />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="IQ Iron Fitness, a case study" />
+    <meta property="og:description" content="A gym’s whole register, first in one file, then on every phone." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/night/img/iq.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/case.css" />
+  </head>
+  <body class="case" data-model="iq" data-light="#ffc152" style="--light: #ffc152">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark" href="index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1>IQ Iron</h1>
+        <div class="hero-foot">
+          <p class="intro">A gym’s whole register, first in one file, then on every phone.</p>
+          <dl class="facts">
+            <div>
+              <dt>For</dt>
+              <dd>A local gym owner</dd>
+            </div>
+            <div>
+              <dt>My part</dt>
+              <dd>Design and build</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>Jun to Jul 2026</dd>
+            </div>
+            <div>
+              <dt>Built with</dt>
+              <dd>First plain JavaScript, then Next.js and Supabase</dd>
+            </div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try"
+              >Work out a salary<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
+            ></a>
+          </p>
+        </div>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>About ninety members and a paper register</h2>
+          <p class="lead">
+            Who has paid, who is about to expire, whose birthday it is, what each trainer has earned. All of it lived on
+            paper.
+          </p>
+          <p>It had to run on his old laptop, and there was no budget for a monthly fee.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Version one was a single file</h2>
+          <figure class="screen">
+            <img src="img/iq.webp" alt="The IQ Iron Fitness site" width="1024" height="576" loading="lazy" />
+          </figure>
+          <ul class="plain">
+            <li>
+              One HTML file. Double-click it and it runs, with no internet and nothing to install. I sold it to him and
+              he used it.
+            </li>
+            <li>
+              Then he asked for the same thing on his phone, so version two went online, with every device in step.
+            </li>
+            <li>
+              The first screen answers the morning’s questions: expiring this week, still owing, birthdays, money in.
+            </li>
+            <li>
+              It makes the invoices and the trainers’ salary slips, and opens WhatsApp with the reminder already
+              written.
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>A trainer’s pay is a sum nobody enjoys</h2>
+          <p class="lead">
+            Each trainer earns a base wage plus the fee from every client they train. Clients come and go mid-year, and
+            doing it by hand each month is how arguments start.
+          </p>
+          <p>
+            Now it adds itself up from the members’ list. The owner can still overrule it, because there is always a
+            reason.
+          </p>
+          <div class="demo" id="demo" data-demo="iq"></div>
+          <p class="note">The same sum, with made-up names and fees.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Five days to print one invoice</h2>
+          <p class="lead">The invoice printed fine from a computer. From an iPhone it came out blank.</p>
+          <p>
+            The tool that takes the picture of the page didn’t understand the way my colours were written, so it
+            crashed. I swapped it. Then Safari blocked the download. Then the pop-up. Each fix broke something on
+            Android.
+          </p>
+          <p>
+            In the end I stopped fighting. On an iPhone it makes the PDF first, then opens the normal Share sheet, so he
+            can send it straight to WhatsApp. Everywhere else it just prints.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Where it stands</h2>
+          <p class="lead">
+            It’s his gym’s own system with his members in it, so I don’t link to it. Ask me and I’ll walk you through a
+            copy.
+          </p>
+          <dl class="numbers">
+            <div>
+              <dt>file, for the whole of version one</dt>
+              <dd>1</dd>
+            </div>
+            <div>
+              <dt>changes to version two in seventeen days</dt>
+              <dd>69</dd>
+            </div>
+            <div>
+              <dt>phones it was tuned on, his iPhone and my OnePlus</dt>
+              <dd>2</dd>
+            </div>
+            <div>
+              <dt>monthly fees in version one</dt>
+              <dd>0</dd>
+            </div>
+          </dl>
+          <p class="note">Counted from the project’s own code in December 2026.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="case-abondhu.html">Abondhu<span class="sr">, the Abondhu case study</span></a>
+          <p>Doorstep scrap pickup, starting in Jorhat.</p>
+          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="work/index.html">All case studies</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/case.js"></script>
+  </body>
+</html>

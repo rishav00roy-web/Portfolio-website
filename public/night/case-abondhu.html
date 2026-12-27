@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Abondhu, a case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="How I built Abondhu, a scrap pickup service for Jorhat: booking, dealer sign-up in two languages, and a rule that gives each pickup to exactly one dealer."
+    />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="Abondhu, a case study" />
+    <meta property="og:description" content="Doorstep scrap pickup, starting in Jorhat." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/night/img/abondhu.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/case.css" />
+  </head>
+  <body class="case" data-model="abondhu" data-light="#ffdf9e" style="--light: #ffdf9e">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark" href="index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1>Abondhu</h1>
+        <div class="hero-foot">
+          <p class="intro">Doorstep scrap pickup, starting in Jorhat.</p>
+          <dl class="facts">
+            <div>
+              <dt>My part</dt>
+              <dd>Design and build</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>Nov 2026, still going</dd>
+            </div>
+            <div>
+              <dt>Built with</dt>
+              <dd>Next.js, TypeScript, Supabase</dd>
+            </div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try"
+              >Accept a pickup<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
+            ></a>
+            <a class="key dark" href="https://abondhu.com">Visit abondhu.com</a>
+          </p>
+        </div>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>Selling scrap means waiting for a shout in the street</h2>
+          <p class="lead">
+            You sell old paper and metal to whichever collector happens to pass. You don’t know when he’ll come, what
+            he’ll pay, or if his scale is right.
+          </p>
+          <p>It’s no better for him. He walks all day without knowing which house has anything worth the stop.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>A booking for one side, a job list for the other</h2>
+          <figure class="screen">
+            <video
+              src="films/abondhu.mp4"
+              poster="img/abondhu.webp"
+              width="960"
+              height="540"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="The Abondhu site, scrolling"
+            ></video>
+          </figure>
+          <ul class="plain">
+            <li>Customers add photos, a rough weight, a map pin and a time slot.</li>
+            <li>Dealers sign up in English or Assamese, one tap to switch, with big buttons and short words.</li>
+            <li>An admin checks every dealer’s papers before they can see a single address.</li>
+            <li>Each booking goes to every approved dealer who covers that pincode.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>One pickup, three dealers, no double booking</h2>
+          <p class="lead">
+            If three dealers press Accept in the same second, two of them must lose, and nobody should drive across town
+            for nothing.
+          </p>
+          <p>
+            So the button doesn’t decide. The database does, in a single step: give this pickup to this dealer only if
+            it is still open and they’re allowed to see it. Everyone else is told it’s gone.
+          </p>
+          <p>
+            Regular customers can also ask for the dealer who came last time. That dealer gets a 30 minute head start
+            before the others can see it.
+          </p>
+          <div class="demo" id="demo" data-demo="abondhu"></div>
+          <p class="note">This is the real rule, with made-up dealers. Press Accept twice.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>The most private number on the site</h2>
+          <p class="lead">
+            Dealers prove who they are with their Aadhaar number. I didn’t want it sitting in a normal table.
+          </p>
+          <p>
+            It’s encrypted before it’s saved, in a separate vault that no browser can read. Each time an admin opens
+            one, that gets logged. A second, one-way code stops the same number from signing up twice without anyone
+            having to look at it.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>What I built and then took out</h2>
+          <p class="lead">
+            I made dealer payouts, with bank and UPI details. Then I deleted all of it. Dealers pay the customer at the
+            door, so there was no reason to hold anyone’s bank account.
+          </p>
+          <p>
+            I also greyed out phone login until text messages really work, and marked it “Coming soon”. A button that
+            half works is worse than one that waits.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Where it stands</h2>
+          <p class="lead">
+            Pickups are open in Jorhat only. Next is more dealers in each area, then phone login by text message.
+          </p>
+          <dl class="numbers">
+            <div>
+              <dt>automated checks on its rules and sums</dt>
+              <dd>88</dd>
+            </div>
+            <div>
+              <dt>pull requests merged</dt>
+              <dd>86</dd>
+            </div>
+            <div>
+              <dt>languages, down to the error messages</dt>
+              <dd>2</dd>
+            </div>
+            <div>
+              <dt>weeks from the first mockup to here</dt>
+              <dd>7</dd>
+            </div>
+          </dl>
+          <p class="note">Counted from the project’s own code in December 2026.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="case-sj24.html">SJ24<span class="sr">, the Satyamev Jayate 24 case study</span></a>
+          <p>A news site in two languages, and the newsroom behind it.</p>
+          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="work/index.html">All case studies</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/case.js"></script>
+  </body>
+</html>

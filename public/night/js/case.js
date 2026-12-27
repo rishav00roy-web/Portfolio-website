@@ -1,0 +1,152 @@
+/* A case study page: its model turns beside the text while you read, with Rishav and Blip looking on. */
+import { $, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
+import { setupPage } from './page.js';
+import { createStage, fontsReady, loop } from './stage.js';
+import { MODELS } from './models.js';
+import { createRishav } from './rishav.js';
+import { createButterfly } from './butterfly.js';
+import { thrown } from './props.js';
+import { setupDemo } from './demos.js';
+import { openCover } from './cover.js';
+
+const T = window.THREE;
+const { model: id, light } = document.body.dataset;
+
+const tickPage = setupPage();
+setupDemo($('#demo'));
+openCover(id);
+
+// films start when they are nearly in view and rest when they are not
+document.querySelectorAll('video').forEach((film) => {
+  if (still || navigator.connection?.saveData) return;
+  new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause()), {
+    threshold: 0.3,
+  }).observe(film);
+});
+
+const stage = createStage({ fov: 30 });
+if (stage) direct(stage);
+else
+  requestAnimationFrame(function idle(now) {
+    tickPage(now);
+    requestAnimationFrame(idle);
+  });
+
+/** A round stand in the project's colour. */
+function createStand(colour) {
+  const tint = new T.Color(colour);
+  const hsl = tint.getHSL({});
+  const shade = (l) => `#${new T.Color().setHSL(hsl.h, Math.min(0.55, hsl.s), l).getHexString()}`;
+  const matte = (l) => new T.MeshStandardMaterial({ color: shade(l), roughness: 0.8 });
+  const stand = new T.Group();
+  stand.add(
+    thrown([[41.4, -3], [42.2, -2.4], [42.6, 0]], matte(0.16)),
+    thrown([[42.6, 0], [42.3, 0.7], [41.6, 1], [37.8, 1], [37.4, 0.6]], matte(0.5)), // a raised rim
+    thrown([[37.4, 0.6], [0, 0.6]], matte(0.26)), // the top
+  );
+  return stand;
+}
+
+/** A soft pool of the project's colour behind the model. The side with the words stays dark. */
+function createGlow(colour) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  const g = canvas.getContext('2d');
+  const gradient = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gradient.addColorStop(0, `${colour}5c`);
+  gradient.addColorStop(0.45, `${colour}22`);
+  gradient.addColorStop(1, `${colour}00`);
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, 256, 256);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  const glow = new T.Mesh(
+    new T.PlaneGeometry(270, 210),
+    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false }),
+  );
+  glow.position.set(12, 26, -90);
+  return glow;
+}
+
+function direct({ scene, cam, weak }) {
+  scene.background = new T.Color('#0d1022');
+  scene.fog = new T.Fog('#0d1022', 210, 460);
+
+  const model = MODELS[id]();
+  const me = createRishav();
+  const butterfly = createButterfly();
+  const stand = createStand(light);
+  const turntable = new T.Group();
+  model.group.position.y = 1;
+  turntable.add(stand, model.group);
+  scene.add(turntable, me.root, butterfly.group, createGlow(light));
+
+  const floor = new T.Mesh(
+    new T.PlaneGeometry(900, 700),
+    new T.MeshStandardMaterial({ color: '#171b38', roughness: 0.85 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -3;
+  floor.receiveShadow = true;
+
+  const front = new T.DirectionalLight('#ffe3c9', 2.5);
+  front.castShadow = true;
+  front.shadow.mapSize.set(weak ? 512 : 1536, weak ? 512 : 1536);
+  Object.assign(front.shadow.camera, { left: -62, right: 62, top: 62, bottom: -30, near: 10, far: 260 });
+  front.shadow.bias = -0.0008;
+  front.shadow.normalBias = 0.6;
+  front.position.set(44, 92, 74);
+  const back = new T.PointLight(light, 9000, 240, 1.7);
+  back.position.set(-34, 52, -46);
+  scene.add(floor, front, new T.HemisphereLight('#9aa6ea', '#33234a', 1.05), back);
+  stage.ready([me.root]);
+
+  const shade = $('#shade');
+  const hero = $('.hero');
+  let boot = still ? 9 : 0;
+  let progress = 0;
+  let cheer = -9;
+  addEventListener('desk:demo', () => (cheer = performance.now() / 1000));
+
+  loop(function draw(now, dt, seconds) {
+    const t = still ? 3 : now / 1000;
+    tickPage(now);
+    easePointer(dt);
+    boot += Math.min(0.5, seconds);
+    if (boot > 0.25) document.documentElement.classList.add('lit');
+    const { W, H, tall } = stage;
+    const length = document.documentElement.scrollHeight - H;
+    const gone = clamp(-hero.getBoundingClientRect().top / H); // how far the first view has scrolled off
+    progress = mix(progress, clamp(scrollY / Math.max(1, length)), follow(6, dt));
+
+    turntable.rotation.y = -0.42 + progress * 1.5 + (still ? 0 : Math.sin(t * 0.25) * 0.08) + pointer.lx * 0.12;
+    model.update(t, progress);
+
+    // he stands at the edge of the stand, waves you in, then studies the thing with you
+    const hop = span(t, cheer, cheer + 0.6);
+    me.pose = hop > 0 && hop < 1 ? 'jump' : gone < 0.3 && t % 9 < 5 ? 'wave' : 'stand';
+    me.root.scale.setScalar(tall ? 0.4 : 0.62);
+    me.root.position.set(tall ? 20 : -29, -1 + Math.sin(hop * Math.PI) * 9, tall ? 38 : 27);
+    me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, ease(gone));
+    me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, gone), 0.1);
+    me.update(t, still ? 1 : dt);
+
+    const rise = ease(span(boot, 0.1, 1.3));
+    const far = (tall ? 236 : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
+    cam.position.set((touch ? 0 : pointer.lx * 7) + 12, 58 - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26, far);
+    cam.lookAt(0, tall ? 17 : 19, 0);
+    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.225, 0.26, gone), tall ? H * (H < 700 ? 0.31 : 0.26) : 0, W, H);
+    cam.updateProjectionMatrix();
+
+    butterfly.update(t, dt, cam, {
+      x: (tall ? 0.84 : 0.92) + Math.sin(t * 0.7) * 0.02,
+      y: (tall ? 0.13 : 0.22) + Math.sin(t * 1.3) * 0.02,
+      far: 118,
+      size: tall ? 0.62 : 0.85,
+    });
+    // on a phone the text goes over the model, so the model steps back
+    shade.style.opacity = (ease(span(gone, 0.25, 0.8)) * (tall ? 0.93 : 0)).toFixed(3);
+    stage.render(seconds);
+  });
+  window.__desk = { me, model, cam };
+  fontsReady('Moonscape');
+}

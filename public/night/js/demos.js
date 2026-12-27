@@ -1,0 +1,340 @@
+/* A small working model of the hard part of each project. The rules are the real ones, copied from the
+   project's code; the names and numbers in them are made up. */
+import { clamp } from './util.js';
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const button = (text, onclick, className = 'chip') =>
+  el('button', { type: 'button', textContent: text, onclick, className });
+const cheer = () => dispatchEvent(new Event('desk:demo'));
+const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+/** Choose one of a few. Works with arrow keys, like any set of radio buttons. */
+function choice(label, options, chosen, onpick) {
+  const name = `c${Math.random().toString(36).slice(2)}`;
+  const set = el('fieldset', { className: 'choice' }, el('legend', { textContent: label }));
+  options.forEach(([value, text]) => {
+    const input = el('input', { type: 'radio', name, value, checked: value === chosen, onchange: () => onpick(value) });
+    set.append(el('label', {}, input, el('span', { textContent: text })));
+  });
+  return set;
+}
+function slider(label, { min, max, step, value, show }, oninput) {
+  const out = el('output', { textContent: show(value) });
+  const input = el('input', { type: 'range', min, max, step, value });
+  input.setAttribute('aria-valuetext', show(value));
+  input.oninput = () => {
+    out.textContent = show(+input.value);
+    input.setAttribute('aria-valuetext', show(+input.value));
+    oninput(+input.value);
+  };
+  return el('label', { className: 'slide' }, el('span', { textContent: label }), out, input);
+}
+
+/** Abondhu: every dealer nearby is told, and the first to accept gets the pickup. */
+function firstToAccept(root) {
+  const dealers = ['Dealer A', 'Dealer B', 'Dealer C'];
+  let again = false; // the customer asked for Dealer B, who came last time
+  let minutes = 0;
+  let taken = null;
+  const said = {};
+  const list = el('ul', { className: 'rows' });
+  const news = el('p', { className: 'news' });
+  news.setAttribute('role', 'status');
+
+  const sees = (i) => !again || i === 1 || minutes >= 30;
+  function accept(i) {
+    // the same question the database asks: is it still open, and may this dealer have it?
+    if (taken !== null || !sees(i)) said[i] = 'Pickup is no longer available';
+    else {
+      taken = i;
+      said[i] = 'Yours. Address unlocked';
+      cheer();
+    }
+    draw();
+  }
+  function draw() {
+    list.replaceChildren(
+      ...dealers.map((name, i) => {
+        const hidden = !sees(i) && taken === null;
+        const row = el('li', { className: taken === i ? 'won' : '' }, el('b', { textContent: name }));
+        if (hidden) row.append(el('span', { textContent: 'Can’t see it yet' }));
+        else if (said[i]) row.append(el('span', { textContent: said[i] }));
+        else row.append(button('Accept', () => accept(i), 'key small'));
+        return row;
+      }),
+    );
+    news.textContent =
+      taken !== null
+        ? `${dealers[taken]} has it. Try accepting with someone else.`
+        : again && minutes < 30
+          ? 'Dealer B came last time, so for the first 30 minutes only Dealer B sees it.'
+          : 'All three can see it. Whoever presses first gets it.';
+    wait.hidden = !(again && minutes < 30 && taken === null);
+  }
+  function reset(value = again) {
+    again = value;
+    minutes = 0;
+    taken = null;
+    dealers.forEach((_, i) => delete said[i]);
+    draw();
+  }
+  const wait = button('Skip 30 minutes', () => {
+    minutes = 30;
+    draw();
+  });
+  root.append(
+    choice(
+      'The customer wants',
+      [
+        ['any', 'Any dealer'],
+        ['same', 'The same dealer as last time'],
+      ],
+      'any',
+      (v) => reset(v === 'same'),
+    ),
+    list,
+    news,
+    el(
+      'div',
+      { className: 'chips' },
+      wait,
+      button('New booking', () => reset()),
+    ),
+  );
+  reset(false);
+}
+
+/** SJ24: the moves a story may make, and who may make them. */
+function storyDesk(root) {
+  const STAGES = [
+    ['draft', 'Draft'],
+    ['review', 'In review'],
+    ['published', 'Live'],
+    ['archived', 'Archived'],
+  ];
+  const MOVES = {
+    draft: ['review', 'published', 'archived'],
+    review: ['draft', 'published', 'archived'],
+    published: ['draft', 'archived'],
+    archived: ['draft'],
+  };
+  const REPORTER = { draft: ['review'], review: ['draft'] };
+  let who = 'reporter';
+  let at = 'draft';
+  const track = el('ol', { className: 'track' });
+  const news = el('p', { className: 'news' });
+  news.setAttribute('role', 'status');
+
+  function move(to) {
+    const name = Object.fromEntries(STAGES);
+    if (to === at) return;
+    if (!MOVES[at].includes(to))
+      news.textContent = `Refused: a story can’t go from ${name[at].toLowerCase()} to ${name[to].toLowerCase()}.`;
+    else if (who === 'reporter' && !REPORTER[at]?.includes(to)) {
+      news.textContent =
+        at === 'published' || at === 'archived'
+          ? 'Refused: once it has been live, only an editor can change it.'
+          : 'Refused: only an editor can do that.';
+    } else {
+      at = to;
+      news.textContent = {
+        draft: 'Back to draft. Its old publish time is forgotten.',
+        review: 'Sent to the editors.',
+        published: 'Live on the site, stamped with the time.',
+        archived: 'Off the site, but kept.',
+      }[to];
+      if (to === 'published') cheer();
+    }
+    draw();
+  }
+  function draw() {
+    track.replaceChildren(
+      ...STAGES.map(([id, text]) => {
+        const b = button(text, () => move(id), 'stage');
+        if (id === at) b.setAttribute('aria-current', 'step');
+        return el('li', {}, b);
+      }),
+    );
+    track
+      .querySelector('[aria-current]')
+      ?.setAttribute('aria-label', `${Object.fromEntries(STAGES)[at]}, the story is here`);
+  }
+  news.textContent = 'Press any stage to try moving the story there. Try going live as a reporter.';
+  root.append(
+    choice(
+      'You are',
+      [
+        ['reporter', 'A reporter'],
+        ['editor', 'An editor'],
+      ],
+      who,
+      (v) => {
+        who = v;
+        news.textContent =
+          v === 'editor'
+            ? 'Editors can publish. Even they can’t skip from archived to live.'
+            : 'Reporters write drafts and send them for review.';
+      },
+    ),
+    track,
+    news,
+  );
+  draw();
+}
+
+/** Arcaven: the price picker from the live site, with its real AI prices. */
+function pricePicker(root) {
+  const VOLUMES = ['300', '1k', '2.5k', '5k', '10k+'];
+  const PLANS = {
+    people: ['A dedicated team on every message.', [499, 899, 1499, 2499, 3999]],
+    ai: ['An agent answering 24/7, set up and tuned by the team.', [249, 249, 449, 799, 1299]],
+    both: ['The agent answers first, the team takes the rest.', [399, 699, 1099, 1799, 2799]],
+  };
+  let plan = 'both';
+  let step = 2;
+  let shown = 1099;
+  let timer = 0;
+  const price = el('p', { className: 'big' });
+  const news = el('p', { className: 'news' });
+  news.setAttribute('role', 'status');
+  function draw() {
+    const [line, prices] = PLANS[plan];
+    news.textContent = line;
+    cancelAnimationFrame(timer);
+    const goal = prices[step];
+    const from = shown;
+    const start = performance.now();
+    // the number rolls to its new value, as it does on the site
+    (function roll(now) {
+      const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp((now - start) / 380);
+      shown = Math.round(from + (goal - from) * (1 - (1 - k) ** 3));
+      price.innerHTML = `$${shown.toLocaleString('en-US')} <small>a month</small>`;
+      if (k < 1) timer = requestAnimationFrame(roll);
+    })(start);
+  }
+  root.append(
+    choice(
+      'Who answers',
+      [
+        ['people', 'People'],
+        ['ai', 'AI agents'],
+        ['both', 'Both'],
+      ],
+      plan,
+      (v) => {
+        plan = v;
+        draw();
+      },
+    ),
+    slider('Messages a month', { min: 0, max: 4, step: 1, value: step, show: (v) => VOLUMES[v] }, (v) => {
+      step = v;
+      draw();
+    }),
+    price,
+    news,
+  );
+  draw();
+}
+
+/** Tea Country: her admin on one side, the public site on the other. */
+function ownersAdmin(root) {
+  const title = el('input', { type: 'text', value: 'Kaziranga weekend', maxLength: 32 });
+  const price = el('input', { type: 'text', inputMode: 'numeric', value: '14500', maxLength: 7 });
+  const offer = el('input', { type: 'checkbox' });
+  const card = el('div', { className: 'card-live' });
+  const news = el('p', { className: 'news', textContent: 'Change something, then save.' });
+  news.setAttribute('role', 'status');
+  let published = { title: title.value, price: 14500, offer: false };
+  function draw() {
+    card.replaceChildren(
+      el('span', { className: 'ribbon', textContent: 'Early bird offer', hidden: !published.offer }),
+      el('b', { textContent: published.title }),
+      el('span', { textContent: `from ${money(published.price)}` }),
+    );
+  }
+  const form = el(
+    'form',
+    { className: 'admin' },
+    el('p', { className: 'side', textContent: 'What she sees' }),
+    el('label', {}, el('span', { textContent: 'Package' }), title),
+    el('label', {}, el('span', { textContent: 'Price in rupees' }), price),
+    el('label', { className: 'tick' }, offer, el('span', { textContent: 'Show the early bird offer' })),
+    el('button', { className: 'key small', textContent: 'Save' }),
+  );
+  form.noValidate = true;
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const amount = Number(price.value.replace(/[^\d]/g, ''));
+    if (!title.value.trim() || !amount) {
+      news.textContent = 'It needs a name and a price above zero. Nothing was changed on the site.';
+      (title.value.trim() ? price : title).focus();
+      return;
+    }
+    published = { title: title.value.trim(), price: amount, offer: offer.checked };
+    draw();
+    news.textContent = 'Saved. The site has already changed.';
+    cheer();
+  };
+  root.append(
+    el(
+      'div',
+      { className: 'pair' },
+      form,
+      el('div', { className: 'site' }, el('p', { className: 'side', textContent: 'What visitors see' }), card),
+    ),
+    news,
+  );
+  draw();
+}
+
+/** IQ Iron: a trainer's pay, worked out from base pay and each client's training fee. */
+function salarySlip(root) {
+  let base = 12000;
+  const clients = [
+    ['Client 1', 2500, true],
+    ['Client 2', 3000, true],
+    ['Client 3', 2000, false],
+  ];
+  const slip = el('dl', { className: 'slip' });
+  const line = (a, b, c = '') =>
+    el('div', { className: c }, el('dt', { textContent: a }), el('dd', { textContent: b }));
+  function draw() {
+    const active = clients.filter((c) => c[2]);
+    const commission = active.reduce((sum, c) => sum + c[1], 0);
+    slip.replaceChildren(
+      line('Base pay', money(base)),
+      ...active.map(([name, fee]) => line(`${name}, training fee`, money(fee), 'sub')),
+      line('Commission', money(commission)),
+      line('To pay', money(base + commission), 'total'),
+    );
+  }
+  const ticks = el('fieldset', { className: 'ticks' }, el('legend', { textContent: 'Trains this month' }));
+  clients.forEach((client) => {
+    const input = el('input', { type: 'checkbox', checked: client[2] });
+    input.onchange = () => {
+      client[2] = input.checked;
+      draw();
+    };
+    ticks.append(
+      el('label', { className: 'tick' }, input, el('span', { textContent: `${client[0]}, ${money(client[1])}` })),
+    );
+  });
+  root.append(
+    slider('Base pay', { min: 6000, max: 30000, step: 500, value: base, show: money }, (v) => {
+      base = v;
+      draw();
+    }),
+    ticks,
+    slip,
+  );
+  draw();
+}
+
+const DEMOS = { abondhu: firstToAccept, sj24: storyDesk, arcaven: pricePicker, tea: ownersAdmin, iq: salarySlip };
+export function setupDemo(root) {
+  if (root) DEMOS[root.dataset.demo](root);
+}
