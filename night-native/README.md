@@ -15,6 +15,9 @@ No build step. Edit a file and reload.
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
 | `butterfly.js` | The butterfly (Blood, with a JavaScript fallback) |
 | `town.js` | The city at night |
+| `film.js` | The short films on the screens (files in `films/`) |
+| `questions.js` | The contact questionnaire that opens WhatsApp |
+| `social.js` | Keeps the contact icons' cards on the screen (the look is in `css/social.css`) |
 | `stage.js` | Renderer, plus the lighter mode for PCs without a graphics chip |
 | `voxel.js`, `page.js`, `util.js` | Cube tools, page behaviour, small helpers |
 
@@ -22,6 +25,9 @@ No build step. Edit a file and reload.
 
 - Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1024x576 picture to `img/`,
   and set `data-show` (picture name) and `data-light` (room colour).
+- Add a film for a site: put a 960x540 mp4 in `films/` with the same name as its picture, and add that name to
+  `FILMED` in `film.js`.
+- Sites on their own domain go first, `vercel.app` ones last.
 - Change the character: colours are at the top of `rishav.js`.
 
 ## Rebuilding the native parts

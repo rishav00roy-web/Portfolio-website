@@ -56,6 +56,7 @@ function direct({ scene, cam, weak }) {
   /* ---------- the page ---------- */
   const hero = $('.hero');
   const shade = $('#shade');
+  const perch = $('#ask');
   const part = {
     dive: $('#dive'),
     work: $('#work'),
@@ -246,8 +247,9 @@ function direct({ scene, cam, weak }) {
   let exitedBy = 0; // how far he has walked out of the hero
   let jump = 'seated';
 
-  // tap him and he hops
+  // tap him and he hops; he also jumps for joy when you send a message
   let hopAt = -9;
+  addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   const headAt = new T.Vector3();
   function overHim(e) {
     if (me.root.visible === false || !me.root.userData.free) return false;
@@ -395,8 +397,8 @@ function direct({ scene, cam, weak }) {
     const bob = Math.sin(t * 1.3);
     const spot = { far: tall ? 84 : 92, size: tall ? 0.72 : 0.9, facing: act === 'work' ? -1 : 1 };
     if (mode === 'contact' && story.walls > 0.8) {
-      // it comes to sit on the email button
-      const r = $('#mail').getBoundingClientRect();
+      // it comes to sit on the questionnaire
+      const r = perch.getBoundingClientRect();
       Object.assign(spot, {
         x: (r.right - 14) / W,
         y: (r.top - (tall ? 13 : 15)) / H,
@@ -480,11 +482,11 @@ function direct({ scene, cam, weak }) {
     const power = setLights(t, dt, act, mode);
     moveButterfly(t, dt, act, mode, power);
     shadeText(dt);
-    monitor.update(t, still ? 1 : dt);
+    monitor.update(t, still ? 1 : dt, act !== 'about');
     cam.updateProjectionMatrix();
     stage.render(seconds);
   }
 
   window.__desk = { me, room, cam, him };
-  fontsReady().then(() => loop(draw));
+  fontsReady('Bespoke Stencil').then(() => loop(draw));
 }

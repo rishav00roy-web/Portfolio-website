@@ -1,7 +1,8 @@
-/* Page behaviour that needs no 3D: smooth scroll, links, the top bar, copying the address. */
+/* Page behaviour that needs no 3D: smooth scroll, links, the top bar and the contact section. */
 import { $, still, touch } from './util.js';
+import { setupQuestions } from './questions.js';
+import { setupSocial } from './social.js';
 
-const EMAIL = 'rishav2000roy@gmail.com';
 const inOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
 export function setupPage() {
@@ -30,18 +31,8 @@ export function setupPage() {
     goTo(target);
   });
 
-  $('#copy')?.addEventListener('click', async (e) => {
-    const button = e.currentTarget;
-    const label = button.textContent;
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      button.textContent = 'Address copied';
-    } catch {
-      button.textContent = 'Select it below';
-    }
-    $('#live').textContent = button.textContent;
-    setTimeout(() => (button.textContent = label), 2200);
-  });
+  setupSocial();
+  setupQuestions();
 
   // the bar steps aside on the way down and comes back on the way up
   const bar = $('.bar');

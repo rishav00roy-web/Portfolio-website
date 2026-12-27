@@ -1,6 +1,7 @@
-/* His monitor. The picture turns over tile by tile when it changes. */
+/* His monitor. The picture turns over tile by tile when it changes, then its film plays if it has one. */
 import { flat, rnd, slab } from './voxel.js';
 import { clamp } from './util.js';
+import { filmOf } from './film.js';
 
 const T = window.THREE;
 const W = 1024;
@@ -45,23 +46,21 @@ export function createMonitor(detail = 1.5) {
   let fit = 0.8; // how much of the screen's width the word fills
   let caretState = -1;
   let frames = 0;
+  let rolling = null; // the film that is playing
 
   function paintTitle(t) {
     g.fillStyle = CORAL;
     g.fillRect(0, 0, W, H);
     g.fillStyle = '#180403';
-    g.fontStretch = 'expanded';
-    g.font = "850 100px 'Anybody'";
-    g.letterSpacing = '-4px';
-    const size = (100 * fit * W) / (g.measureText('Work').width + 22);
+    g.font = "700 100px 'Bespoke Stencil'";
+    const size = (100 * fit * W) / (g.measureText('Work').width + 26);
     const left = (W * (1 - fit)) / 2;
-    g.font = `850 ${size}px 'Anybody'`;
-    g.letterSpacing = `${-0.04 * size}px`;
+    g.font = `700 ${size}px 'Bespoke Stencil'`;
     const word = 'Work'.slice(0, letters);
-    g.fillText(word, left, H / 2 + size * 0.35);
+    g.fillText(word, left, H / 2 + size * 0.33);
     if (t % 1.1 < 0.6 || letters % 4) {
       const caret = word ? g.measureText(word).width + size * 0.07 : 0;
-      g.fillRect(left + caret, H / 2 - size * 0.38, size * 0.1, size * 0.76);
+      g.fillRect(left + caret, H / 2 - size * 0.36, size * 0.08, size * 0.72);
     }
   }
   function paint(id, t) {
@@ -111,6 +110,7 @@ export function createMonitor(detail = 1.5) {
       now = id;
       next = null;
       flip = 1;
+      glass.material.map = texture;
       paint(id, t);
       texture.needsUpdate = true;
     },
@@ -123,7 +123,17 @@ export function createMonitor(detail = 1.5) {
         caretState = -1;
       }
     },
-    update(t, dt) {
+    /** `watched` is false when the glass faces away from us. */
+    update(t, dt, watched) {
+      const settled = !next || next === now;
+      const film = settled && watched && now !== TITLE ? filmOf(now) : null;
+      if (film !== rolling) {
+        rolling?.pause();
+        rolling = film;
+        film?.play();
+      }
+      film?.update(t, detail < 1.5 ? 12 : 30);
+      glass.material.map = film?.ready ? film.texture : texture;
       if (next && next !== now) {
         if (!loaded(next)) return;
         flip += dt * (next === TITLE ? 3 : 1.5);

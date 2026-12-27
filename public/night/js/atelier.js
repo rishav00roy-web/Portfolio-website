@@ -19,7 +19,7 @@ else
     requestAnimationFrame(idle);
   });
 
-function direct({ scene, cam }) {
+function direct({ scene, cam, weak }) {
   scene.background = new T.Color('#0b0d1f');
   scene.fog = new T.Fog('#0b0d1f', 190, 420);
 
@@ -27,6 +27,7 @@ function direct({ scene, cam }) {
   const gallery = createGallery(
     scene,
     stops.map((s) => s.dataset),
+    weak,
   );
   const me = createRishav();
   me.root.scale.setScalar(SIZE);
@@ -40,6 +41,7 @@ function direct({ scene, cam }) {
   stage.ready([me.root]);
 
   const shade = $('#shade');
+  const perch = $('#ask');
   const studio = $('#studio');
   const contact = $('#contact');
 
@@ -68,6 +70,8 @@ function direct({ scene, cam }) {
   const him = { x: 0, speed: 0, yaw: 0, z: WALK_Z };
   let place = null; // the camera's spot along the wall
   let boot = still ? 9 : 0;
+  let hopAt = -9; // he jumps for joy when you send a message
+  addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   let dim = 0;
 
   function walkTo(x, dt, busy, facingRoom) {
@@ -113,7 +117,9 @@ function direct({ scene, cam }) {
     const homeX = place + (tall ? 0 : 4) + (outside > 0.5 && !tall ? 6 : 0);
     const facing = at < 0.4 || outside > 0.9;
     walkTo(homeX, dt, facing ? 'wave' : 'stand', facing);
-    me.root.position.set(him.x, 0, WALK_Z);
+    const hop = span(t, hopAt, hopAt + 0.62);
+    if (hop > 0 && hop < 1) me.pose = 'jump';
+    me.root.position.set(him.x, Math.sin(hop * Math.PI) * 9, WALK_Z);
     me.root.rotation.y = him.yaw;
     me.update(t, still ? 1 : dt);
     me.look(facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
@@ -122,7 +128,7 @@ function direct({ scene, cam }) {
     /* light */
     const flicker = boot < 0.35 ? 0 : boot < 0.45 ? 0.7 : boot < 0.62 ? 0.1 : boot < 0.7 ? 0.9 : boot < 0.78 ? 0.3 : 1;
     gallery.sign.level(flicker * (0.95 + Math.sin(t * 21) * 0.02 + Math.sin(t * 1.3) * 0.03));
-    gallery.light(place, dt);
+    gallery.light(place, t, dt);
     gallery.town.visible = place > gallery.wallEnd - 200;
     const nearest = Math.round(at);
     if (outside > 0.5) lightNext.set('#ffb09c');
@@ -141,11 +147,11 @@ function direct({ scene, cam }) {
     const sway = Math.sin(t * 0.7);
     const bob = Math.sin(t * 1.3);
     const spot = { far: tall ? 150 : 100, size: tall ? 0.8 : 0.62 };
-    const mail = $('#mail').getBoundingClientRect();
-    if (atEnd > 0.9 && mail.top < H) {
+    const box = perch.getBoundingClientRect();
+    if (atEnd > 0.9 && box.top < H) {
       Object.assign(spot, {
-        x: (mail.right - 14) / W,
-        y: (mail.top - 13) / H,
+        x: (box.right - 14) / W,
+        y: (box.top - 13) / H,
         far: 100,
         size: tall ? 0.6 : 0.5,
         resting: true,
@@ -166,5 +172,5 @@ function direct({ scene, cam }) {
   }
 
   window.__desk = { me, gallery, cam };
-  fontsReady().then(() => loop(draw));
+  fontsReady('Ambon').then(() => loop(draw));
 }

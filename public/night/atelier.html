@@ -21,10 +21,11 @@
     <script>
       document.documentElement.classList.add('js');
     </script>
-    <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/ambon.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/social.css" />
     <link rel="stylesheet" href="css/atelier.css" />
   </head>
   <body class="atelier">
@@ -123,21 +124,6 @@
           </div>
           <img class="flat" src="img/spects.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="ggf" data-light="#ffb052">
-          <div class="copy">
-            <h3>GGF Studios</h3>
-            <p class="kind">Rural cinema network</p>
-            <p>
-              Cinema for every village: pages for partners, producers and screenings, told through drawings that move as
-              you scroll.
-            </p>
-            <a class="visit" href="https://ggfsite.vercel.app"
-              >Visit the live site<span class="sr">, GGF Studios</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-          </div>
-          <img class="flat" src="img/ggf.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
         <article class="stop" data-show="rkpm" data-light="#ffc06a">
           <div class="copy">
             <h3>Shri Shri Radha Krishna</h3>
@@ -200,6 +186,21 @@
             ></a>
           </div>
           <img class="flat" src="img/jdu.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="ggf" data-light="#ffb052">
+          <div class="copy">
+            <h3>GGF Studios</h3>
+            <p class="kind">Rural cinema network</p>
+            <p>
+              Cinema for every village: pages for partners, producers and screenings, told through drawings that move as
+              you scroll.
+            </p>
+            <a class="visit" href="https://ggfsite.vercel.app"
+              >Visit the live site<span class="sr">, GGF Studios</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/ggf.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
         <article class="stop" data-show="pheonix" data-light="#ff5fae">
           <div class="copy">
@@ -446,25 +447,103 @@
       <section class="contact" id="contact">
         <div class="copy">
           <h2>Start a project</h2>
-          <p>Say what your business needs. You’ll get a written, fixed-scope quote before any work starts.</p>
-          <p class="acts">
-            <a class="key" id="mail" href="mailto:rishav2000roy@gmail.com?subject=A%20project%20for%20Atelier%20Systems"
-              >Email us</a
-            ><button class="key dark" id="copy" type="button">Copy address</button>
-          </p>
-          <p class="address">rishav2000roy@gmail.com</p>
+          <div class="ask" id="ask" data-voice="us">
+            <noscript><p>Write to rishav2000roy@gmail.com and I’ll reply within a day.</p></noscript>
+          </div>
+          <a class="address" href="mailto:rishav2000roy@gmail.com">rishav2000roy@gmail.com</a>
+          <ul class="social">
+            <li style="--accent: #f5b301">
+              <a href="/Rishav-Roy-CV.pdf" download="Rishav-Roy-CV.pdf" aria-label="CV"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                    <path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">CV</b><b>CV</b><span>Download PDF</span>
+                <p>Updated July 2026.</p>
+              </div>
+            </li>
+            <li style="--accent: #2ea44f">
+              <a href="https://github.com/rishav00roy-web" aria-label="GitHub"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+                    />
+                    <path d="M9 18c-4.51 2-5-2-7-2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">GH</b><b>GitHub</b><span>@rishav00roy-web</span>
+                <p>The code behind these sites, and technical experiments.</p>
+              </div>
+            </li>
+            <li style="--accent: #3b8fe0">
+              <a href="https://www.linkedin.com/in/rishav-the-roy/" aria-label="LinkedIn"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <path d="M2 9h4v12H2z" />
+                    <circle cx="4" cy="4" r="2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">in</b><b>LinkedIn</b><span>Rishav Roy</span>
+                <p>Operations and automation specialist, open to new roles.</p>
+              </div>
+            </li>
+            <li style="--accent: #f0568c">
+              <a href="https://instagram.com/justbeingpsunk_" aria-label="Instagram"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">IG</b><b>Instagram</b><span>@justbeingpsunk_</span>
+                <p>Glimpses of life beyond the screen.</p>
+              </div>
+            </li>
+            <li style="--accent: #f26b5e">
+              <a href="mailto:rishav2000roy@gmail.com" aria-label="Email"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">GM</b><b>Email</b><span>rishav2000roy@gmail.com</span>
+                <p>For projects, roles and anything that needs detail.</p>
+              </div>
+            </li>
+            <li style="--accent: #34a853">
+              <a href="tel:+916001914771" aria-label="Phone"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                    /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">PH</b><b>Phone</b><span>+91 60019 14771</span>
+                <p>Voice calls or WhatsApp messages about new work.</p>
+              </div>
+            </li>
+          </ul>
         </div>
         <footer>
           <ul>
             <li><a href="index.html">Rishav Roy</a></li>
-            <li><a href="https://www.linkedin.com/in/rishav-the-roy/">LinkedIn</a></li>
-            <li><a href="https://github.com/rishav00roy-web">GitHub</a></li>
           </ul>
           <a href="#top">Back to the sign</a>
         </footer>
       </section>
     </main>
-    <p class="sr" id="live" role="status"></p>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
     <script type="module" src="js/atelier.js"></script>

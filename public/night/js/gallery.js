@@ -2,6 +2,7 @@
 import { box, flat, rnd, sculpt, slab } from './voxel.js';
 import { clamp, follow, mix } from './util.js';
 import { createTown, fade } from './town.js';
+import { filmOf } from './film.js';
 
 const T = window.THREE;
 
@@ -80,6 +81,8 @@ function createScreen(x, site, halo) {
 
   let level = 0;
   let asked = false;
+  let stillPicture = null;
+  let film = null;
   return {
     group,
     x,
@@ -90,15 +93,27 @@ function createScreen(x, site, halo) {
       new T.TextureLoader().load(`img/${site.show}.webp`, (map) => {
         map.colorSpace = T.SRGBColorSpace;
         map.anisotropy = 8;
-        picture.map = map;
+        stillPicture = picture.map = map;
         picture.needsUpdate = true;
       });
     },
-    /** Screens sleep dimly and wake as he reaches them. */
+    /** Screens sleep in the dark and wake as he reaches them. */
     wake(amount, dt) {
-      level = mix(level, picture.map ? amount : 0, follow(5, dt));
+      level = mix(level, stillPicture ? amount : 0, follow(5, dt));
       picture.color.setScalar(level);
       spill.opacity = level * 0.42;
+    },
+    /** Only the screen he is standing at plays its film. */
+    roll(on, t, rate) {
+      if (on && stillPicture) {
+        film ||= filmOf(site.show);
+        film?.play();
+        film?.update(t, rate);
+        if (film?.ready) picture.map = film.texture;
+      } else if (film && !on) {
+        film.pause();
+        if (level < 0.05) picture.map = stillPicture;
+      }
     },
   };
 }
@@ -161,7 +176,7 @@ function createBalcony(x) {
   return balcony;
 }
 
-export function createGallery(scene, sites) {
+export function createGallery(scene, sites, weak) {
   const halo = haloTexture();
   const screens = sites.map((site, i) => createScreen((i + 1) * SPACING, site, halo));
   const wallEnd = sites.length * SPACING + EDGE;
@@ -214,11 +229,12 @@ export function createGallery(scene, sites) {
     pool,
     town,
     /** Wake the screens near x; load the pictures a little ahead. */
-    light(x, dt) {
+    light(x, t, dt) {
       for (const screen of screens) {
         const away = Math.abs(screen.x - x) / SPACING;
         if (away < 2.6) screen.load();
         screen.wake(clamp(1.4 - away * 1.7), dt);
+        screen.roll(away < 0.5, t, weak ? 12 : 30);
         screen.group.visible = away < 4;
       }
     },
