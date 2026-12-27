@@ -95,7 +95,7 @@
     }
     let W = 1, H = 1, tall = false, q = Math.min(devicePixelRatio || 1, 2), slow = 0;
     if (weak) {
-      q = .75; S.L.front.shadow.mapSize.set(512, 512); gl.shadowMap.type = T.BasicShadowMap; gl.shadowMap.autoUpdate = false; const seen = new Map();
+      q = .75; S.L.front.shadow.mapSize.set(512, 512); gl.shadowMap.type = T.BasicShadowMap; gl.shadowMap.autoUpdate = false; me.root.traverse(o => { o.receiveShadow = false; }); const seen = new Map();
       scene.traverse(o => { const m = o.material; if (!m?.isMeshStandardMaterial) return; if (!seen.has(m)) seen.set(m, new T.MeshLambertMaterial({ color: m.color.clone().multiplyScalar(1 - m.metalness * .7), map: m.map, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity < 1 ? .025 : 1, depthWrite: m.depthWrite, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity })); o.material = seen.get(m); });
     }
     const size = () => { const c = $('#view'), w = root.clientWidth, h = c.clientHeight; if (w === W && h === H && size.q === q) return; W = w; H = h; size.q = q; tall = W / H < .95; gl.setPixelRatio(q); gl.setSize(W, H, false); cam.aspect = W / H; };
