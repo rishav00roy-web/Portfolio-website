@@ -539,7 +539,6 @@ export const cases = [
     group: 'client',
     name: 'Clash Bazar',
     kind: 'Gaming store, work in progress',
-    status: 'Work in progress',
     light: '#ffc94a',
     live: 'https://clash-bazar.vercel.app',
     liveLabel: 'See it so far',
