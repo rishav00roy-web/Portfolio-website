@@ -109,6 +109,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     if (average > 0.035 && settling < 0 && ratio > 0.55) {
       ratio = Math.max(0.55, ratio * 0.88);
       settling = 40;
+      stage.resize();
     }
   };
 
