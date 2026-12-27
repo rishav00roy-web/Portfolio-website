@@ -95,6 +95,17 @@ const POSES = {
   walk: STAND,
   wave: { ...STAND, spine: [0, 0, 0.04], head: [-0.03, 0, -0.08], armR: [-0.35, 0, -2.2], armL: [0, 0, 0.16] },
   point: { ...STAND, spine: [0, 0, 0.03], head: [0, 0, -0.04], armR: [0.25, 0, -1.75] },
+  // flat on their front, one arm out, looking up
+  fall: {
+    ...STAND,
+    y0: FEET,
+    spine: [-0.12, 0, 0],
+    head: [-0.75, 0, 0],
+    armR: [-2.5, 0, -0.35],
+    armL: [-2.1, 0, 0.5],
+    legR: [0.35, 0, 0],
+    legL: [-0.12, 0, 0],
+  },
   jump: {
     ...STAND,
     y0: FEET + 1,
@@ -106,7 +117,7 @@ const POSES = {
     legL: [0.45, 0, 0],
   },
 };
-const HAPPY = new Set(['hello', 'wave', 'jump', 'point']);
+const HAPPY = new Set(['hello', 'wave', 'jump', 'point', 'fall']);
 const JOINTS = Object.keys(STAND).filter((name) => name !== 'y0');
 
 /**
@@ -115,6 +126,7 @@ const JOINTS = Object.keys(STAND).filter((name) => name !== 'y0');
  */
 export function createPerson(parts, beat = 0) {
   const root = new T.Group();
+  root.rotation.order = 'YXZ'; // turn first, then tip over
   const body = new T.Group(); // squashes from the feet up when he lands
   const hips = new T.Group();
   const spine = new T.Group();

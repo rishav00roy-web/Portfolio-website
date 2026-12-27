@@ -54,3 +54,6 @@ blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o .
 `js/crew.js` walks them in one after another. To add someone: copy `js/alim.js`, change the looks, add the
 new `create...` to `CREW`, and add their name and role to the `.crew` list in `atelier.html`, in the same order.
 All of them share the skeleton in `js/person.js`.
+
+`js/stumble.js` is the joke: scroll faster than `TOO_FAST` screens a second and someone random trips and is left
+behind until you stop. The two lines they say are in that file.

@@ -94,6 +94,57 @@
   }
 }
 
+/* ---------- what they say (js/stumble.js) ---------- */
+#bubble {
+  position: fixed;
+  z-index: 9;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+#bubble p {
+  position: absolute;
+  bottom: 14px;
+  margin: 0;
+  padding: 10px 16px 11px;
+  border-radius: 4px;
+  background: #f3f4fa;
+  color: #14131f;
+  font-size: clamp(17px, 1.35vw, 23px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.94);
+  transform-origin: var(--tail, 50%) calc(100% + 12px);
+  transition:
+    opacity 0.16s var(--out),
+    transform 0.16s var(--out);
+}
+/* a blocky tail, in two steps */
+#bubble p::before,
+#bubble p::after {
+  position: absolute;
+  left: var(--tail, 50%);
+  background: inherit;
+  content: '';
+}
+#bubble p::before {
+  top: 100%;
+  width: 14px;
+  height: 6px;
+  margin-left: -7px;
+}
+#bubble p::after {
+  top: calc(100% + 6px);
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+}
+#bubble.on p {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
 /* ---------- the wall ---------- */
 .stop {
   display: flex;

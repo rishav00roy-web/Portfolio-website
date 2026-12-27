@@ -5,6 +5,7 @@ import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SPACING } from './gallery.js';
 import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
+import { createStumble } from './stumble.js';
 import { createButterfly } from './butterfly.js';
 
 const T = window.THREE;
@@ -33,6 +34,7 @@ function direct({ scene, cam, weak }) {
   const me = createRishav();
   me.root.scale.setScalar(SIZE);
   const crew = createCrew(scene, SIZE, WALK_Z);
+  const stumble = createStumble(SIZE, WALK_Z);
   const butterfly = createButterfly();
   scene.add(me.root, butterfly.group);
 
@@ -69,7 +71,9 @@ function direct({ scene, cam, weak }) {
 
   const lightNow = new T.Color('#ff6a55');
   const lightNext = new T.Color();
-  const him = { x: 0, speed: 0, yaw: 0, z: WALK_Z };
+  const him = { me, x: 0, goal: 0, speed: 0, yaw: 0, z: WALK_Z, homeZ: WALK_Z, since: 0 };
+  let scrolled = scrollY;
+  let rate = 0; // scroll speed, in screens a second
   let place = null; // the camera's spot along the wall
   let boot = still ? 9 : 0;
   let hopAt = -9; // he jumps for joy when you send a message
@@ -90,6 +94,20 @@ function direct({ scene, cam, weak }) {
     const wish = going ? Math.sign(him.speed) * 1.35 : idle;
     him.yaw = mix(him.yaw, wish, follow(going ? 11 : 6, dt));
     me.pose = going ? 'walk' : busy;
+  }
+
+  function moveHim(t, dt, homeX, facing) {
+    const { searching } = stumble;
+    walkTo(homeX, dt, facing && !searching ? 'wave' : 'stand', facing || searching);
+    const hop = span(t, hopAt, hopAt + 0.62);
+    if (hop > 0 && hop < 1) me.pose = 'jump';
+    him.z = mix(him.z, him.homeZ, follow(5, dt));
+    me.root.position.set(him.x, Math.sin(hop * Math.PI) * 9, him.z);
+    me.root.rotation.y = him.yaw;
+    me.update(t, still ? 1 : dt);
+    const greet = facing && crew.arriving;
+    if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + 4)), 0.1);
+    else me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
   }
 
   function draw(now, dt, seconds) {
@@ -132,26 +150,34 @@ function direct({ scene, cam, weak }) {
     const lean = tall ? 0.85 : 1 - outside * 0.15;
     middle = mix(middle, crew.middle * lean, still ? 1 : follow(3, dt));
     const homeX = place - middle + (tall ? 0 : 2 + outside * 4);
-    walkTo(homeX, dt, facing ? 'wave' : 'stand', facing);
-    const hop = span(t, hopAt, hopAt + 0.62);
-    if (hop > 0 && hop < 1) me.pose = 'jump';
-    me.root.position.set(him.x, Math.sin(hop * Math.PI) * 9, WALK_Z);
-    me.root.rotation.y = him.yaw;
-    me.update(t, still ? 1 : dt);
-    const greet = facing && crew.arriving;
-    me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
+    him.goal = homeX;
+    if (!stumble.away(him)) moveHim(t, dt, homeX, facing);
     const halfView = (Math.tan((cam.fov * Math.PI) / 360) * far * W) / H;
+    const edge = { left: halfView * (tall ? 1 : 1.38) + 14, right: halfView * (tall ? 1 : 0.62) + 14 };
     crew.update({
       t,
       dt,
       homeX,
       lean,
-      edge: { left: halfView * (tall ? 1 : 1.38) + 14, right: halfView * (tall ? 1 : 0.62) + 14 },
+      edge,
       facing,
       hopAt,
       open: boot > 0.7,
+      stumble,
     });
-    gallery.pool.position.set(him.x, 0.15, WALK_Z);
+    rate = mix(rate, (scrollY - scrolled) / H / Math.max(seconds, 0.001), follow(9, dt));
+    scrolled = scrollY;
+    stumble.update({
+      t,
+      dt,
+      group: [him, ...crew.people.filter((one) => one.state === 'here')],
+      rate,
+      place,
+      edge,
+      keep: { left: tall ? halfView - 9 : 40, right: edge.right - 24 },
+      allowed: at > 0.2 && outside < 0.2,
+    });
+    gallery.pool.position.set(homeX, 0.15, WALK_Z);
 
     /* light */
     const flicker = boot < 0.35 ? 0 : boot < 0.45 ? 0.7 : boot < 0.62 ? 0.1 : boot < 0.7 ? 0.9 : boot < 0.78 ? 0.3 : 1;
@@ -197,10 +223,11 @@ function direct({ scene, cam, weak }) {
 
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
+    stumble.follow(cam, stage);
     crew.label(t, cam, stage, at < 0.35);
     stage.render(seconds);
   }
 
-  window.__desk = { me, gallery, cam, crew };
+  window.__desk = { me, gallery, cam, crew, stumble, him };
   fontsReady('Ambon').then(() => loop(draw));
 }

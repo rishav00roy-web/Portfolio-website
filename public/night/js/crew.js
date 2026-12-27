@@ -39,7 +39,9 @@ export function createCrew(scene, size, floorZ) {
       side: Math.sign(place.x),
       tag: tags[i],
       x: 0,
-      z: BEHIND,
+      z: floorZ + BEHIND,
+      homeZ: floorZ + place.z,
+      goal: 0,
       yaw: 0,
       speed: 0,
       state: 'waiting',
@@ -77,10 +79,6 @@ export function createCrew(scene, size, floorZ) {
 
   return {
     people,
-    /** How lopsided the group is: 1 with one person on his right, 0 once there is one on each side. */
-    get balance() {
-      return people.reduce((sum, one) => sum + (one.state === 'waiting' ? 0 : one.side), 0);
-    },
     /** Which way Rishav should look to see who is walking in or has just arrived: -1, 1, or 0 for nobody. */
     get arriving() {
       const one = people.find((p) => p.state === 'entering' || (p.state === 'here' && p.since < 1.6));
@@ -94,9 +92,10 @@ export function createCrew(scene, size, floorZ) {
     /**
      * `homeX` is Rishav's spot, `lean` squeezes the group for narrow screens, `edge` gives how far
      * out of view is, to the left and to the right.
-     * `facing` is true when they look at the visitor, false when they look at a screen.
+     * `facing` is true when they look at the visitor, false when they look at a screen. Whoever has
+     * tripped is left to `stumble`.
      */
-    update({ t, dt, homeX, lean, edge, facing, hopAt, open }) {
+    update({ t, dt, homeX, lean, edge, facing, hopAt, open, stumble }) {
       if (open) clock += dt;
       centre.x = homeX;
       people.forEach((one, i) => {
@@ -107,28 +106,31 @@ export function createCrew(scene, size, floorZ) {
           one.x = homeX + (edge.left < edge.right * 1.5 && side < 0 ? -edge.left : edge.right);
         }
         one.since += dt;
-        const goal = homeX + place.x * lean;
+        const goal = (one.goal = homeX + place.x * lean);
+        if (stumble.away(one)) return;
+        const { searching } = stumble;
         // scrolled away while they were still walking in: just catch up
         if (one.state === 'entering' && Math.abs(goal - one.x) > edge.right + 90) one.state = 'here';
         move(one, goal, dt);
 
         const passing = one.state === 'entering' && Math.abs(goal - one.x) > 15;
-        one.z = still ? place.z : mix(one.z, passing ? BEHIND : place.z, follow(5, dt));
+        one.z = still ? one.homeZ : mix(one.z, passing ? floorZ + BEHIND : one.homeZ, follow(5, dt));
 
         const going = Math.abs(one.speed) > 4;
-        const idle = facing ? 0 : -side * 2.72;
+        const idle = facing || searching ? 0 : -side * 2.72;
         const turn = going ? Math.sign(one.speed) * 1.35 : idle;
         one.yaw = still ? idle : mix(one.yaw, turn, follow(going ? 11 : 6, dt));
-        const greeting = facing && (one.since < GREETING || (t + i * 2.3) % 8 < 2.2);
+        const greeting = facing && !searching && (one.since < GREETING || (t + i * 2.3) % 8 < 2.2);
         me.pose = going ? 'walk' : greeting ? 'wave' : 'stand';
         const hop = clamp((t - hopAt - 0.14 * (i + 1)) / 0.62, 0, 1);
         if (hop > 0 && hop < 1) me.pose = 'jump';
-        me.root.position.set(one.x, Math.sin(hop * Math.PI) * 9, floorZ + one.z);
+        me.root.position.set(one.x, Math.sin(hop * Math.PI) * 9, one.z);
         me.root.rotation.y = one.yaw;
         me.update(t, still ? 1 : dt);
         // a glance at Rishav on arrival, then at the visitor or up at the screen
         const glance = facing && one.since > GREETING && (t + i * 3.1) % 9 > 7.4;
-        me.look(glance ? -side * 0.8 : 0, facing ? 0 : 0.9);
+        if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + i * 1.9)), 0.1);
+        else me.look(glance ? -side * 0.8 : 0, facing ? 0 : 0.9);
       });
     },
     /**
