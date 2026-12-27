@@ -49,6 +49,7 @@ export function setupPage() {
   return function tick(now) {
     smooth?.raf(now);
     const y = scrollY;
+    bar.classList.toggle('over', y > 40);
     if (Math.abs(y - lastY) < 8) return;
     bar.classList.toggle('away', y > lastY && y > innerHeight * 0.5);
     lastY = y;

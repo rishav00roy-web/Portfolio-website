@@ -89,7 +89,7 @@ function direct({ scene, cam }) {
     const t = still ? 3 : now / 1000;
     tickPage(now);
     easePointer(dt);
-    boot += Math.min(0.1, seconds);
+    boot += Math.min(0.5, seconds);
     if (boot > 0.7) document.documentElement.classList.add('lit');
 
     const { W, H, tall } = stage;

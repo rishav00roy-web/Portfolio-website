@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "dist/**",
     ".agents/**",
+    // Third-party files, already minified.
+    "public/night/vendor/**",
   ]),
 ]);
 

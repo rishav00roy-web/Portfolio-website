@@ -441,7 +441,7 @@ function direct({ scene, cam, weak }) {
     const t = still ? 3 : now / 1000;
     tickPage(now);
     easePointer(dt);
-    boot += Math.min(0.1, seconds);
+    boot += Math.min(0.5, seconds);
     if (boot > 1.1) document.documentElement.classList.add('lit');
 
     story.dive = turn(part.dive, part.work);

@@ -154,6 +154,18 @@ section {
   pointer-events: none;
   transition: transform 0.32s var(--out);
 }
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(var(--night) 30%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.bar.over::before {
+  opacity: 0.92;
+}
 .bar.away:not(:focus-within) {
   transform: translateY(-101%);
 }
