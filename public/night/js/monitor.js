@@ -1,0 +1,175 @@
+/* His monitor. The picture turns over tile by tile when it changes, then its film plays if it has one. */
+import { flat, rnd, slab } from './voxel.js';
+import { clamp } from './util.js';
+import { filmOf } from './film.js';
+import { createMonitorBack } from './props.js';
+
+const T = window.THREE;
+const W = 1024;
+const H = 576;
+const COLS = 16;
+const ROWS = 9;
+const CORAL = '#ff4a3d';
+/** Moonscape's capitals: how tall they are, and how far their middle sits above the line (per 1px of size). */
+const CAPITALS = { height: 0.815, middle: 0.286 };
+/** The title card is a word typed on coral; every other id is a picture in img/. */
+export const TITLE = 'title';
+
+/** `detail` 1.5 is sharp; 1 is lighter for machines without a graphics chip. */
+export function createMonitor(detail = 1.5) {
+  const group = new T.Group();
+  const black = flat('#15161f');
+  group.add(slab(46, 27, 1.6, black, 0, 19.5, 0), createMonitorBack());
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * detail;
+  canvas.height = H * detail;
+  const g = canvas.getContext('2d');
+  g.scale(detail, detail);
+  g.imageSmoothingQuality = 'high';
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.anisotropy = 8;
+  const glass = new T.Mesh(
+    new T.PlaneGeometry(44, 24.75),
+    new T.MeshBasicMaterial({ map: texture, toneMapped: false }),
+  );
+  glass.rotation.y = Math.PI;
+  glass.position.set(0, 19.5, -0.86);
+  group.add(glass);
+
+  const pictures = {};
+  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), { src: `img/${id}.webp` }));
+  const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
+
+  let now = TITLE;
+  let next = null;
+  let flip = 1;
+  let letters = 0;
+  let fit = 0.8; // how much of the screen's width the word fills
+  let caretState = -1;
+  let film = null; // the film on the glass
+
+  function paintTitle(t) {
+    g.fillStyle = CORAL;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = '#180403';
+    g.font = "100px 'Moonscape'";
+    const wide = g.measureText('Work').width / 100;
+    // as big as the glass allows: limited by height here, by width on a phone
+    const size = Math.min((fit * W) / wide, (0.78 * H) / CAPITALS.height);
+    const left = (W - wide * size) / 2;
+    g.font = `${size}px 'Moonscape'`;
+    const word = 'Work'.slice(0, letters);
+    g.fillText(word, left, H / 2 + size * CAPITALS.middle);
+    if (t % 1.1 < 0.6 || letters % 4) {
+      const caret = word ? g.measureText(word).width + size * 0.03 : 0;
+      const tall = size * CAPITALS.height;
+      g.fillRect(left + caret, (H - tall) / 2, size * 0.05, tall);
+    }
+  }
+  function paint(id, t) {
+    if (id === TITLE) paintTitle(t);
+    else if (loaded(id)) g.drawImage(pictures[id], 0, 0, W, H);
+  }
+
+  /** Freeze whatever is on the glass, so the next flip starts from what you were looking at. */
+  const before = document.createElement('canvas');
+  before.width = canvas.width;
+  before.height = canvas.height;
+  const beforeInk = before.getContext('2d');
+  function freeze() {
+    const source = film?.shown ? film.video : canvas;
+    beforeInk.drawImage(source, 0, 0, before.width, before.height);
+    film?.rewind();
+    film = null;
+    glass.material.map = texture;
+  }
+
+  function paintFlip() {
+    g.drawImage(before, 0, 0, W, H);
+    const w = W / COLS;
+    const h = H / ROWS;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const turn = clamp(flip * 1.7 - ((x + y) / (COLS + ROWS)) * 0.7 - rnd(x, y, 3) * 0.15);
+        if (!turn) continue;
+        const open = Math.abs(turn * 2 - 1);
+        const left = x * w + (w - w * open) / 2;
+        g.fillStyle = '#0d1022';
+        g.fillRect(x * w, y * h, w + 1, h + 1);
+        if (turn < 0.5) continue;
+        if (next === TITLE) {
+          g.fillStyle = CORAL;
+          g.fillRect(left, y * h, w * open + 0.6, h + 0.6);
+        } else {
+          g.drawImage(pictures[next], x * w, y * h, w, h, left, y * h, w * open + 0.6, h + 0.6);
+        }
+      }
+    }
+  }
+
+  return {
+    group,
+    glass,
+    preload,
+    get showing() {
+      return next || now;
+    },
+    show(id) {
+      if (id === (next || now)) return;
+      freeze();
+      now = null;
+      next = id;
+      flip = 0;
+      if (id !== TITLE) preload(id);
+    },
+    /** Change without the flip, for hidden cuts. */
+    cutTo(id, t = 0) {
+      film?.rewind();
+      film = null;
+      now = id;
+      next = null;
+      flip = 1;
+      paint(id, t);
+      glass.material.map = texture;
+      texture.needsUpdate = true;
+    },
+    /** How many letters of the word are typed, and the window's shape so it always fits. */
+    type(count, aspect) {
+      letters = count;
+      const wanted = Math.min(0.8, (0.8 * aspect) / 1.78);
+      if (wanted !== fit) {
+        fit = wanted;
+        caretState = -1;
+      }
+    },
+    /** `watched` is false when the glass faces away from us. */
+    update(t, dt, watched) {
+      if (next) {
+        if (!loaded(next)) return;
+        flip += dt * (next === TITLE ? 3 : 2);
+        if (flip < 1) paintFlip();
+        else {
+          now = next;
+          next = null;
+          paint(now, t);
+        }
+        texture.needsUpdate = true;
+      } else if (now === TITLE) {
+        const state = (t % 1.1 < 0.6) + letters * 2;
+        if (state === caretState) return;
+        caretState = state;
+        paint(TITLE, t);
+        texture.needsUpdate = true;
+      } else {
+        film ||= filmOf(now, detail < 1.5);
+        if (!film) return;
+        if (watched) film.play();
+        else film.pause();
+        film.update();
+        if (film.shown) glass.material.map = film.texture;
+      }
+    },
+  };
+}

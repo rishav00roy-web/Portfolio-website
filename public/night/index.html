@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rishav Roy, up late building</title>
+    <meta
+      name="claude:search"
+      content="Interactive 3D portfolio of Rishav Roy, who designs and builds websites and tools. A small blocky character of him walks around his room and follows the cursor; scrolling flies the camera into his monitor, relights the room for each project, spins his chair to face you, then breaks the walls apart as he jumps over the desk. Dark blue, coral and magenta."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Rishav Roy designs and builds websites, dashboards and automations. Six years in operations, now building the tools that end manual work."
+    />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="Rishav Roy, up late building" />
+    <meta
+      property="og:description"
+      content="A design portfolio inside one night desk. Scroll to look over his shoulder."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://byrishav.online/night/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23151318' d='M0 0h8v4H0z'/%3E%3Cpath fill='%23b87f56' d='M1 3h6v5H1z'/%3E%3Cpath fill='%230c0d11' d='M1 4h6v1H1z'/%3E%3C/svg%3E"
+    />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/social.css" />
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to the work</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+
+    <header class="bar">
+      <a class="mark" href="#top">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#about">About</a><a href="atelier.html">Atelier</a
+        ><a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <h1>Rishav <br />Roy</h1>
+        <div class="hero-foot">
+          <p class="tag">I get shit done.</p>
+          <p class="intro">
+            Ex-ops guy who got tired of manual work. Now I design and build tools so nobody else has to.
+          </p>
+          <p class="acts">
+            <a class="key" href="#work" data-mood="point"
+              >See the work<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a
+            ><a class="key dark" href="#contact" data-mood="wave">Say hi</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="turn" id="dive" aria-hidden="true"></div>
+
+      <section class="work" id="work">
+        <h2 class="sr">Work</h2>
+        <article class="piece" data-show="abondhu" data-light="#ffdf9e">
+          <div class="copy">
+            <h3>Abondhu</h3>
+            <p class="kind">Scrap pickup platform</p>
+            <p>
+              A verified dealer comes to your door, weighs your scrap and pays on the spot. I built the site, the dealer
+              sign-up and the admin dashboard behind it.
+            </p>
+            <a class="visit" href="https://abondhu.com"
+              >Visit abondhu.com<span class="sr">, Abondhu</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/abondhu.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="sj24" data-light="#ff5a48">
+          <div class="copy">
+            <h3>Satyamev Jayate 24</h3>
+            <p class="kind">News site and newsroom</p>
+            <p>
+              News in two languages. Behind it sits a signed-in newsroom where reporters file their stories and editors
+              publish them.
+            </p>
+            <a class="visit" href="https://sj24.in"
+              >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/sj24.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="spects" data-light="#5c86ff">
+          <div class="copy">
+            <h3>SPECTS</h3>
+            <p class="kind">Events and talent platform</p>
+            <p>A talent search in Hindi and English, with registrations, payments and live scores.</p>
+            <a class="visit" href="https://spects.in"
+              >Visit spects.in<span class="sr">, SPECTS</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/spects.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="rkpm" data-light="#ffc06a">
+          <div class="copy">
+            <h3>Shri Shri Radha Krishna</h3>
+            <p class="kind">Temple project site</p>
+            <p>The home of a proposed temple, in three languages. Light moves through the page as you scroll.</p>
+            <a class="visit" href="https://rkpm.org"
+              >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/rkpm.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="iskul" data-light="#7fa6ff">
+          <div class="copy">
+            <h3>Iskul India</h3>
+            <p class="kind">Education showcase</p>
+            <p>Schools, skills labs and smart farming in one place, with sign-up for students and institutions.</p>
+            <a class="visit" href="https://iskulindia.org"
+              >Visit iskulindia.org<span class="sr">, Iskul India</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/iskul.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="piece" data-show="arcaven" data-light="#86c5ff">
+          <div class="copy">
+            <h3>Arcaven Solutions</h3>
+            <p class="kind">Customer support company</p>
+            <p>
+              Koi drift behind a site that sells support that never clocks out. A live demo answers the same message as
+              people, as AI, or as both.
+            </p>
+            <a class="visit" href="https://arcaven.solutions"
+              >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
+              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+            ></a>
+          </div>
+          <img class="flat" src="img/arcaven.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <div class="more">
+          <div class="copy">
+            <h2>Also on the drive</h2>
+            <ul id="more">
+              <li>
+                <a href="https://lioslab.org" data-show="lios" data-light="#e4e6ee"
+                  ><b>Lios lab</b><span>Design and engineering studio</span></a
+                >
+              </li>
+              <li>
+                <a href="https://vamshaa.org" data-show="vamshaa" data-light="#6fdc7c"
+                  ><b>Vamshaa</b><span>Bamboo and waste foundation</span></a
+                >
+              </li>
+              <li>
+                <a href="https://gramyasarvodaya.org" data-show="gramya" data-light="#7bd48e"
+                  ><b>Gramya Sarvodaya</b><span>Rural development foundation</span></a
+                >
+              </li>
+              <li>
+                <a href="https://jduassam.org" data-show="jdu" data-light="#59c98c"
+                  ><b>JD(U) Assam</b><span>Party site with a district map</span></a
+                >
+              </li>
+              <li>
+                <a href="https://ggfsite.vercel.app" data-show="ggf" data-light="#ffb052"
+                  ><b>GGF Studios</b><span>Cinema for every village</span></a
+                >
+              </li>
+              <li>
+                <a href="https://tea-country-holidays.vercel.app" data-show="tea" data-light="#35c9cf"
+                  ><b>Tea Country Holidays</b><span>Travel site the owner runs herself</span></a
+                >
+              </li>
+              <li>
+                <a href="https://iq-iron-fitness-online-crm.vercel.app" data-show="iq" data-light="#c9a45c"
+                  ><b>IQ Iron Fitness</b><span>Gym memberships, billing and pay</span></a
+                >
+              </li>
+              <li>
+                <a href="https://clash-bazar.vercel.app" data-show="clash" data-light="#ffc94a"
+                  ><b>Clash Bazar</b><span>Store that holds payments for 7 days</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://job-tracker-and-email-tracker-web-five.vercel.app"
+                  data-show="jobs"
+                  data-light="#4fe0a8"
+                  ><b>Agentic Job Tracker</b><span>Scores openings from 54 platforms</span></a
+                >
+              </li>
+              <li>
+                <a href="https://microgreens-site.vercel.app" data-show="greens" data-light="#5fd46a"
+                  ><b>Infinity Greens</b><span>Microgreens farm</span></a
+                >
+              </li>
+              <li>
+                <a href="https://truwest-company-page.vercel.app" data-show="truwest" data-light="#ffe3b8"
+                  ><b>TruWest Mortgage</b><span>Broker site with 30+ city pages</span></a
+                >
+              </li>
+              <li>
+                <a href="https://roy-and-co-website.vercel.app" data-show="roy" data-light="#ff3048"
+                  ><b>Roy Group &amp; Co</b><span>Showcase build, weddings and events</span></a
+                >
+              </li>
+              <li>
+                <a href="https://chriskennel-ruddy.vercel.app" data-show="willchris" data-light="#ffd58c"
+                  ><b>Willchris Kennels</b><span>Showcase build, dog boarding</span></a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="turn" id="blackout" aria-hidden="true"></div>
+
+      <section class="about" id="about">
+        <div class="copy">
+          <h2>Oh, hi.</h2>
+          <p class="first">
+            I spent six years in operations, HR and procurement: quotations, budgets, hiring, and rooms full of paper
+            files. Most of it was the same work every week. So I learned to build the software that does it.
+          </p>
+          <p>
+            Today I make websites, dashboards and automations for owners who aren’t technical. They change their own
+            prices, run their own bookings and read their own numbers. I build with AI every day, and I check what it
+            writes before it ships.
+          </p>
+          <h3>The studio</h3>
+          <p>
+            Client work goes through Atelier Systems, the small studio I run. Every site we’ve made is up on its walls.
+          </p>
+          <p class="acts"><a class="key" href="atelier.html">Walk through Atelier</a></p>
+          <h3>How I got to this chair</h3>
+          <ol class="jobs">
+            <li>
+              <h4>Chief Technical Officer</h4>
+              <p class="when">Lios lab, Now</p>
+              <p>The person every technical question in the company ends up with.</p>
+            </li>
+            <li>
+              <h4>FOIA Specialist</h4>
+              <p class="when">SSB Media, 2025 to 2026, remote</p>
+              <p>Sent 1,500+ records requests to US agencies and brought back about 55 files a month.</p>
+            </li>
+            <li>
+              <h4>HR, Administration and Purchase</h4>
+              <p class="when">3RM Management, 2023 to 2024</p>
+              <p>Looked after 30 to 40 field staff, their budgets and the quotations.</p>
+            </li>
+            <li>
+              <h4>Assistant Manager</h4>
+              <p class="when">Yogesh Commercial, 2021 to 2023</p>
+              <p>Turned decades of paper account files into digital ones. The first manual job I made disappear.</p>
+            </li>
+            <li>
+              <h4>Chief Coordinating Officer</h4>
+              <p class="when">Shangrila Enterprise, 2020 to 2021</p>
+              <p>Ran purchasing, compliance and transport across 95+ locations.</p>
+            </li>
+          </ol>
+          <h3>What’s on the desk</h3>
+          <p>
+            Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Python, Stripe, PayPal, Claude Code and
+            Codex. The room you’re in runs on WebGL. Rust takes its walls apart, and Blood flies the butterfly.
+          </p>
+          <p class="acts">
+            <a class="key" href="https://byrishav.online/Rishav-Roy-CV.pdf">Read my CV</a
+            ><a class="key dark" href="https://github.com/rishav00roy-web">See my GitHub</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="turn" id="walls" aria-hidden="true"></div>
+
+      <section class="contact" id="contact">
+        <div class="copy">
+          <h2>Got a job you’re sick of doing by hand?</h2>
+          <div class="ask" id="ask" data-voice="me">
+            <noscript><p>Write to rishav2000roy@gmail.com and I’ll reply within a day.</p></noscript>
+          </div>
+          <a class="address" href="mailto:rishav2000roy@gmail.com">rishav2000roy@gmail.com</a>
+          <ul class="social">
+            <li style="--accent: #f5b301">
+              <a href="/Rishav-Roy-CV.pdf" download="Rishav-Roy-CV.pdf" aria-label="CV"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                    <path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">CV</b><b>CV</b><span>Download PDF</span>
+                <p>Updated July 2026.</p>
+              </div>
+            </li>
+            <li style="--accent: #2ea44f">
+              <a href="https://github.com/rishav00roy-web" aria-label="GitHub"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+                    />
+                    <path d="M9 18c-4.51 2-5-2-7-2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">GH</b><b>GitHub</b><span>@rishav00roy-web</span>
+                <p>The code behind these sites, and technical experiments.</p>
+              </div>
+            </li>
+            <li style="--accent: #3b8fe0">
+              <a href="https://www.linkedin.com/in/rishav-the-roy/" aria-label="LinkedIn"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <path d="M2 9h4v12H2z" />
+                    <circle cx="4" cy="4" r="2" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">in</b><b>LinkedIn</b><span>Rishav Roy</span>
+                <p>Operations and automation specialist, open to new roles.</p>
+              </div>
+            </li>
+            <li style="--accent: #f0568c">
+              <a href="https://instagram.com/justbeingpsunk_" aria-label="Instagram"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">IG</b><b>Instagram</b><span>@justbeingpsunk_</span>
+                <p>Glimpses of life beyond the screen.</p>
+              </div>
+            </li>
+            <li style="--accent: #f26b5e">
+              <a href="mailto:rishav2000roy@gmail.com" aria-label="Email"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">GM</b><b>Email</b><span>rishav2000roy@gmail.com</span>
+                <p>For projects, roles and anything that needs detail.</p>
+              </div>
+            </li>
+            <li style="--accent: #34a853">
+              <a href="tel:+916001914771" aria-label="Phone"
+                ><span class="layers"
+                  ><i></i><i></i><i></i><i></i
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                    /></svg></span
+              ></a>
+              <div class="card" aria-hidden="true">
+                <b class="badge">PH</b><b>Phone</b><span>+91 60019 14771</span>
+                <p>Voice calls or WhatsApp messages about new work.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <footer>
+          <ul>
+            <li><a href="atelier.html">Atelier Systems</a></li>
+          </ul>
+          <a href="#top">Back to the desk</a>
+        </footer>
+      </section>
+    </main>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/home.js"></script>
+  </body>
+</html>

@@ -1,0 +1,174 @@
+/* Contact icons: four outlined layers that tilt and fan out, with a profile card above. */
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  text-shadow: none;
+}
+.social li {
+  position: relative;
+  z-index: 0;
+}
+.social li:is(:hover, :focus-within) {
+  z-index: 5;
+}
+.social a {
+  display: block;
+  width: 55px;
+  height: 55px;
+  color: rgb(243 244 250 / 0.82);
+}
+.social a:focus-visible {
+  outline-offset: 6px;
+}
+.layers {
+  display: block;
+  position: relative;
+  height: 100%;
+  transition: transform 0.3s var(--out);
+}
+.layers > * {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.3s var(--out),
+    opacity 0.3s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+.layers i {
+  border: 1px solid rgb(243 244 250 / 0.5);
+  border-radius: 8px;
+  background: rgb(13 16 34 / 0.55);
+}
+.layers svg {
+  width: 100%;
+  height: 100%;
+  padding: 16.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- the profile card ---------- */
+.card {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 0 10px;
+  width: min(288px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-top: 2px solid var(--accent);
+  border-radius: 6px;
+  background: #0f1122;
+  box-shadow: 0 12px 26px rgb(0 0 0 / 0.5);
+  font-size: 16px;
+  line-height: 1.35;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(-50% + var(--shift, 0px)), 6px) scale(0.97);
+  transform-origin: bottom;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s var(--out),
+    visibility 0.2s;
+  pointer-events: none;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - var(--shift, 0px));
+  width: 9px;
+  height: 9px;
+  border: solid rgb(255 255 255 / 0.14);
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0a0a12;
+  font-size: 13px;
+}
+.card span {
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+}
+.card p {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+.social a:focus-visible + .card {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(calc(-50% + var(--shift, 0px)), 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .social li:hover .card {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--shift, 0px)), 0);
+  }
+  .social a:hover .layers {
+    transform: rotate(-35deg) skew(20deg);
+  }
+  .social a:hover i {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .social a:hover i:nth-child(1) {
+    opacity: 0.2;
+  }
+  .social a:hover i:nth-child(2) {
+    opacity: 0.4;
+    transform: translate(5px, -5px);
+  }
+  .social a:hover i:nth-child(3) {
+    opacity: 0.6;
+    transform: translate(10px, -10px);
+  }
+  .social a:hover i:nth-child(4) {
+    opacity: 0.85;
+    transform: translate(15px, -15px);
+  }
+  .social a:hover svg {
+    color: #fff;
+    filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 8px var(--accent));
+    transform: translate(15px, -15px);
+  }
+}
+/* touch has no hover, so a press lights the icon instead */
+.social a:active i {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+@media (hover: none), (max-width: 620px) {
+  .card {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .social {
+    gap: 12px;
+  }
+  .social a {
+    width: 47px;
+    height: 47px;
+  }
+  .layers svg {
+    padding: 13px;
+  }
+}

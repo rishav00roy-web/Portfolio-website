@@ -1,0 +1,256 @@
+/* The skeleton everyone here shares: a big head, a small body, and the poses it can take.
+   rishav.js and geizel.js each dress it differently. */
+import { flat, fuse, slab } from './voxel.js';
+import { clamp, mix } from './util.js';
+
+const T = window.THREE;
+/* One cube = U units. Few cubes, so every one has to matter. */
+export const U = 1.8;
+const matte = (roughness) => new T.MeshStandardMaterial({ vertexColors: true, roughness });
+export const cloth = matte(0.85);
+export const skin = matte(0.7);
+export const hair = matte(0.8);
+
+/** Two mouths, one shown at a time: a closed smile and an open one. */
+export function mouths(lipColour = '#84473a') {
+  const z = 5.5 * U;
+  const lip = flat(lipColour);
+  const inside = flat('#5b2620');
+  const mouth = new T.Group();
+  mouth.add(slab(U * 2.4, 0.7, 0.3, lip, 0, 1.85 * U, z));
+  const smile = new T.Group();
+  smile.add(
+    slab(U * 2.6, U * 1.15, 0.3, inside, 0, 1.75 * U, z),
+    slab(U * 2.6, U * 0.42, 0.3, flat('#f6f1ea'), 0, 2.12 * U, z + 0.12),
+  );
+  for (const s of [-1, 1]) {
+    mouth.add(slab(0.7, 0.7, 0.3, lip, s * U * 1.35, 2.15 * U, z));
+    smile.add(slab(0.7, U * 0.75, 0.3, inside, s * U * 1.45, 2.05 * U, z));
+  }
+  [...mouth.children, ...smile.children].forEach((part) => (part.castShadow = false));
+  smile.visible = false;
+  return { mouth, smile };
+}
+
+/** Round glasses: twelve short bars to a circle. Sizes are in cubes, except `thin`. */
+export function roundFrames({ colour, thin, radius, bridges, arms = false }) {
+  const g = new T.Group();
+  const wire = flat(colour, { roughness: 0.35 });
+  const front = 6.62 * U;
+  const r = radius * U;
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const x = s * 3 * U + Math.cos(angle) * r;
+      const bar = slab(r * 0.56, thin, thin, wire, x, 5.35 * U + Math.sin(angle) * r, front);
+      bar.rotation.z = angle + Math.PI / 2;
+      g.add(bar);
+    }
+    if (arms) {
+      g.add(slab(U * 2, thin, thin, wire, s * 6.1 * U, 6.4 * U, front));
+      g.add(slab(thin, thin, U * 6.4, wire, s * 7.1 * U, 6.4 * U, 3.4 * U));
+    }
+  }
+  for (const y of bridges) g.add(slab(U * 1.7, thin, thin, wire, 0, y * U, front));
+  return fuse(g, wire);
+}
+
+/** Dark eyes with a glint. They are returned so they can blink and look about. */
+export function addEyes(g) {
+  const eyes = [],
+    ink = flat('#17100f', { roughness: 0.25 }),
+    dot = new T.MeshBasicMaterial({ color: '#ffffff' });
+  for (const s of [-1, 1]) {
+    const e = new T.Group();
+    e.position.set(s * 3 * U, 5.5 * U, 5.5 * U + 0.12);
+    e.add(slab(U * 1.05, U * 2, 0.4, ink, 0, 0, 0));
+    e.children[0].castShadow = false;
+    const d = slab(0.62, 0.62, 0.1, dot, 0.42, 0.95, 0.24);
+    d.castShadow = false;
+    e.add(d);
+    g.add(e);
+    eyes.push(e);
+  }
+  return eyes;
+}
+
+/* ---------- poses: [x, y, z] turns for each joint, y0 is hip height ---------- */
+const SEAT = 23;
+const FEET = 6.1 * U;
+const STAND = {
+  y0: FEET,
+  spine: [0, 0, 0],
+  head: [0, 0, 0],
+  armR: [0.03, 0, -0.12],
+  armL: [-0.03, 0, 0.12],
+  legR: [0, 0, 0],
+  legL: [0, 0, 0],
+};
+const SIT = { ...STAND, y0: SEAT, legR: [-1.5, 0.1, 0], legL: [-1.5, -0.1, 0] };
+const POSES = {
+  type: { ...SIT, spine: [0.06, 0, 0], head: [0.04, 0, 0], armR: [-1.22, 0, 0.16], armL: [-1.22, 0, -0.16] },
+  hello: { ...SIT, spine: [-0.03, 0, 0.03], head: [-0.04, 0, -0.07], armR: [-0.35, 0, -2.2], armL: [-1.1, 0, -0.16] },
+  listen: { ...SIT, head: [0, 0, 0.03], armR: [-1.12, 0, 0.2], armL: [-1.12, 0, -0.2] },
+  stand: STAND,
+  walk: STAND,
+  wave: { ...STAND, spine: [0, 0, 0.04], head: [-0.03, 0, -0.08], armR: [-0.35, 0, -2.2], armL: [0, 0, 0.16] },
+  point: { ...STAND, spine: [0, 0, 0.03], head: [0, 0, -0.04], armR: [0.25, 0, -1.75] },
+  // flat on their front, one arm out, looking up
+  fall: {
+    ...STAND,
+    y0: FEET,
+    spine: [-0.12, 0, 0],
+    head: [-0.75, 0, 0],
+    armR: [-2.5, 0, -0.35],
+    armL: [-2.1, 0, 0.5],
+    legR: [0.35, 0, 0],
+    legL: [-0.12, 0, 0],
+  },
+  jump: {
+    ...STAND,
+    y0: FEET + 1,
+    spine: [0.08, 0, 0],
+    head: [-0.08, 0, 0],
+    armR: [-0.4, 0, -1.9],
+    armL: [-0.4, 0, 1.9],
+    legR: [-0.75, 0, 0],
+    legL: [0.45, 0, 0],
+  },
+};
+const HAPPY = new Set(['hello', 'wave', 'jump', 'point', 'fall']);
+const JOINTS = Object.keys(STAND).filter((name) => name !== 'y0');
+
+/**
+ * Puts a person together. `parts` holds { head, torso, arm(side), leg() } and, if there is one, a skirt.
+ * `beat` shifts their timing, so two people never move in step.
+ */
+export function createPerson(parts, beat = 0) {
+  const root = new T.Group();
+  root.rotation.order = 'YXZ'; // turn first, then tip over
+  const body = new T.Group(); // squashes from the feet up when he lands
+  const hips = new T.Group();
+  const spine = new T.Group();
+  const neck = new T.Group();
+  const face = parts.head;
+  root.add(body);
+  body.add(hips);
+  hips.add(spine);
+  spine.add(parts.torso, neck);
+  if (parts.skirt) hips.add(parts.skirt);
+  neck.position.y = 6.5 * U;
+  neck.add(face.g);
+  face.g.position.y = U * 0.5;
+
+  const joints = { spine, head: neck };
+  for (const [side, s] of [
+    ['R', -1],
+    ['L', 1],
+  ]) {
+    const shoulder = new T.Group();
+    shoulder.position.set(s * 5.05 * U, 5 * U, 0);
+    shoulder.add(parts.arm(s));
+    spine.add(shoulder);
+    const hip = new T.Group();
+    hip.position.set(s * 1.75 * U, -0.6 * U, 0);
+    hip.add(parts.leg());
+    hips.add(hip);
+    joints[`arm${side}`] = shoulder;
+    joints[`leg${side}`] = hip;
+  }
+
+  let pose = 'type';
+  let hipHeight = SEAT;
+  let stride = 0; // how far through a step he is
+  let gait = 0; // 0 standing, 1 walking
+  let squash = 0;
+  let blinkAt = 2 + beat;
+  const now = Object.fromEntries(JOINTS.map((j) => [j, [...POSES.type[j]]]));
+  const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  /** The small movements on top of a pose. */
+  function life(t) {
+    const extra = Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]]));
+    if (pose === 'type') {
+      // bursts of typing with short pauses, like a person
+      const busy = Math.sin(t * 0.9) + Math.sin(t * 0.37) > -0.7 ? 1 : 0;
+      extra.armR = [Math.max(0, Math.sin(t * 17)) * -0.09 * busy, Math.sin(t * 2.3) * 0.07, 0];
+      extra.armL = [Math.max(0, Math.sin(t * 14 + 1.7)) * -0.09 * busy, Math.sin(t * 1.9 + 1) * 0.07, 0];
+      extra.head = [Math.sin(t * 1.1) * 0.02, Math.sin(t * 0.6) * 0.05, 0];
+      return extra;
+    }
+    if (pose === 'hello' || pose === 'wave') {
+      extra.armR[2] = Math.sin(t * 8) * 0.24;
+      extra.head[2] = Math.sin(t * 2) * 0.03;
+    } else if (pose === 'listen') {
+      extra.head = [Math.sin(t * 0.8) * 0.02, Math.sin(t * 0.5) * 0.06, 0];
+    }
+    const swing = Math.sin(stride) * gait;
+    extra.legR[0] += swing * 0.72;
+    extra.legL[0] -= swing * 0.72;
+    extra.armR[0] -= swing * 0.62;
+    extra.armL[0] += swing * 0.62;
+    extra.spine[0] += 0.05 * gait;
+    extra.spine[2] += swing * 0.035;
+    return extra;
+  }
+
+  return {
+    root,
+    joints,
+    get pose() {
+      return pose;
+    },
+    set pose(name) {
+      pose = name;
+    },
+    /** Jump straight to the current pose, for hidden cuts. */
+    snap() {
+      for (const j of JOINTS) now[j] = [...POSES[pose][j]];
+      hipHeight = POSES[pose].y0;
+      gait = pose === 'walk' ? 1 : 0;
+    },
+    /** Move his feet to match the ground he covered. */
+    walked(distance) {
+      stride += distance * 0.36;
+    },
+    land() {
+      squash = 1;
+    },
+    /** -1 to 1 each way. */
+    look(x, y) {
+      gaze.tx = clamp(x, -1, 1);
+      gaze.ty = clamp(y, -1, 1);
+    },
+    update(seconds, dt) {
+      const t = seconds + beat;
+      const target = POSES[pose];
+      const k = 1 - Math.exp(-dt * 9);
+      for (const j of JOINTS) now[j] = now[j].map((v, i) => mix(v, target[j][i], k));
+      hipHeight = mix(hipHeight, target.y0, k);
+      gait = mix(gait, pose === 'walk' ? 1 : 0, k);
+      squash *= 1 - k;
+
+      const extra = life(t);
+      for (const j of JOINTS) joints[j].rotation.set(...now[j].map((v, i) => v + extra[j][i]));
+      hips.position.y = hipHeight + Math.abs(Math.cos(stride)) * gait * 1.1;
+      const breath = 1 + Math.sin(t * 2.1) * 0.008 - squash * 0.22;
+      body.scale.set(2 - breath, breath, 2 - breath);
+
+      const g = 1 - Math.exp(-dt * 7);
+      gaze.x = mix(gaze.x, gaze.tx, g);
+      gaze.y = mix(gaze.y, gaze.ty, g);
+      neck.rotation.y += gaze.x * 0.75;
+      neck.rotation.x -= gaze.y * 0.22;
+
+      if (t > blinkAt + 0.13) blinkAt = t + 1.6 + Math.random() * 3.2;
+      const blinking = t > blinkAt;
+      face.eyes.forEach((eye, i) => {
+        eye.scale.y = blinking ? 0.16 : 1;
+        eye.position.x = (i ? 3 : -3) * U + gaze.x * 0.5;
+        eye.position.y = 5.5 * U + gaze.y * 0.3;
+      });
+      face.smile.visible = HAPPY.has(pose);
+      face.mouth.visible = !face.smile.visible;
+    },
+  };
+}
