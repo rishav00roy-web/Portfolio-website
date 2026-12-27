@@ -5,65 +5,82 @@
     <meta charset="utf-8" />
     <title>Clash Bazar: case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="A store for the V7 CLASH gaming channel that holds each payment until the order is checked and seven days have passed." />
+    <meta name="description" content="A store I’m still building for the V7 CLASH gaming channel, where a buyer’s money will wait until the order has been checked." />
     <meta name="theme-color" content="#0d1022" />
-    <link rel="canonical" href="https://byrishav.online/night/work/clash-bazar.html" />
+    <link rel="canonical" href="https://byrishav.online/work/clash-bazar.html" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Clash Bazar: case study by Rishav Roy" />
-    <meta property="og:description" content="A store for the V7 CLASH gaming channel that holds each payment until the order is checked and seven days have passed." />
-    <meta property="og:url" content="https://byrishav.online/night/work/clash-bazar.html" />
-    <meta property="og:image" content="https://byrishav.online/night/work/img/clash.webp" />
+    <meta property="og:description" content="A store I’m still building for the V7 CLASH gaming channel, where a buyer’s money will wait until the order has been checked." />
+    <meta property="og:url" content="https://byrishav.online/work/clash-bazar.html" />
+    <meta property="og:image" content="https://byrishav.online/work/img/clash.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <link rel="icon" href="../img/desk-icon.svg" />
     <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../css/fonts.css" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/work.css" />
+    <link rel="stylesheet" href="../css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="paper">
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
-      <a class="mark" href="../index.html">Rishav Roy</a>
+      <a class="mark" href="../">Rishav Roy</a>
       <nav aria-label="Main">
         <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../index.html#contact">Contact</a>
+        ><a href="../#contact">Contact</a>
       </nav>
     </header>
     <main id="main">
       <article class="case" style="--light: #ffc94a">
         <header class="case-top">
           <h1>Clash Bazar</h1>
-          <p class="first">A store for the V7 CLASH gaming channel that holds each payment until the order is checked and seven days have passed.</p>
+          <p class="first">A store I’m still building for the V7 CLASH gaming channel, where a buyer’s money will wait until the order has been checked.</p>
         </header>
         <figure class="screen"><img src="img/clash.webp" srcset="img/clash-sm.webp 720w, img/clash.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Clash Bazar home page" width="1600" height="900" fetchpriority="high" /></figure>
         <div class="case-body has-phone">
           <aside>
             <dl>
-              <div><dt>What it is</dt><dd>Store with held payments</dd></div>
-              <div><dt>Built with</dt><dd>Next.js, Supabase, Stripe, PayPal, Discord</dd></div>
+              <div><dt>What it is</dt><dd>Gaming store, work in progress. Work in progress.</dd></div>
+              <div><dt>Built with</dt><dd>Next.js, React, Tailwind CSS, Motion</dd></div>
             </dl>
-            <p class="links"><a class="visit" href="https://clash-bazar.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <p class="links"><a class="visit" href="https://clash-bazar.vercel.app">See it so far<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
             <figure class="phone"><img src="img/clash-phone.webp" alt="Clash Bazar on a phone" width="640" height="1385" loading="lazy" /></figure>
           </aside>
           <div class="prose">
             <h2>The problem</h2>
-            <p>Trading game accounts is full of scams. Buyers reverse payments. Sellers take an account back after being paid. The channel wanted a safe way for its community to trade.</p>
-            <h2>What I built</h2>
-            <p>A store with a dashboard each for buyers and sellers, and an admin where the owner runs orders, settles disputes and keeps the books. Money goes through Stripe or PayPal and is only released when the order has been checked and the safety window is over.</p>
-            <h2>Choices that mattered</h2>
+            <p>Trading game accounts is full of scams. Buyers reverse payments. Sellers take an account back after being paid. The channel wants a safe way for its community to trade.</p>
+            <h2>What’s there so far</h2>
+            <p>The shop front, the service pages, and the first version of the dashboards for buyers and for the owner. You can walk through all of it. Nothing on it takes real money yet.</p>
+            <h2>How it will work</h2>
             <dl class="choices">
-              <div><dt>Seven days before anyone is paid</dt><dd>That is long enough for the account to be handed over and locked, which stops a seller from recovering it after the sale.</dd></div>
-              <div><dt>Never trust one message</dt><dd>Payment companies sometimes fail to send their “paid” notice. Every five minutes the store asks them directly, so an order cannot get stuck.</dd></div>
+              <div><dt>Seven days before anyone is paid</dt><dd>Long enough for an account to be handed over and locked, which stops a seller from recovering it after the sale.</dd></div>
+              <div><dt>Never trust one message</dt><dd>Payment companies sometimes fail to send their “paid” notice. The store will ask them directly as well, so an order can’t get stuck.</dd></div>
+              <div><dt>Design first, money last</dt><dd>The part that holds other people’s money comes after everything around it has settled.</dd></div>
             </dl>
-            <h2>What I took from it</h2>
-            <p>Every step that touches money needs a second check.</p>
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="infinity-greens.html"><span>Next</span>Infinity Greens</a>
+        <a class="after-next" href="../case-jobs.html" data-light="#4fe0a8" data-name="Agentic Job Tracker"><span>Next</span>Agentic Job Tracker</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>
+    <script type="module" src="../js/paper.js"></script>
   </body>
 </html>

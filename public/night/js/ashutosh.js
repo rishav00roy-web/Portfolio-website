@@ -68,7 +68,13 @@ function head() {
       U,
     ),
     shortHair(),
-    roundFrames({ colour: '#d8c7a0', thin: 0.42, radius: 2.3, bridges: [6, 7.1], arms: true }),
+    roundFrames({
+      colour: '#d8c7a0',
+      thin: 0.42,
+      radius: 2.3,
+      bridges: [6, 7.1],
+      arms: true,
+    }),
   );
   const eyes = addEyes(g);
   for (const s of [-1, 1]) {

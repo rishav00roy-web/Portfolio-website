@@ -7,22 +7,38 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="How I built IQ Iron Fitness: a gym system that began as one HTML file, moved online, and taught me how iPhones print."
+      content="How I built IQ Iron Fitness: a gym’s member register that is one HTML file, runs offline on an old laptop and has no monthly fee."
     />
     <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/case-iq.html" />
+    <link rel="icon" href="img/desk-icon.svg" />
     <meta property="og:title" content="IQ Iron Fitness, a case study" />
-    <meta property="og:description" content="A gym’s whole register, first in one file, then on every phone." />
+    <meta property="og:description" content="A gym’s whole register in one file. No internet needed." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/night/img/iq.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/iq.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      document.documentElement.classList.add('js');
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
     </script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/case.css" />
+    <link rel="stylesheet" href="css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="case" data-model="iq" data-light="#ffc152" style="--light: #ffc152">
     <a class="skip" href="#story">Skip to the story</a>
@@ -30,16 +46,16 @@
     <div id="shade" aria-hidden="true"></div>
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="index.html">Rishav Roy</a>
+      <a class="mark" href="./">Rishav Roy</a>
       <nav aria-label="Main">
-        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+        <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
     <main>
       <section class="hero" id="top">
         <h1>IQ Iron</h1>
         <div class="hero-foot">
-          <p class="intro">A gym’s whole register, first in one file, then on every phone.</p>
+          <p class="intro">A gym’s whole register in one file. No internet needed.</p>
           <dl class="facts">
             <div>
               <dt>For</dt>
@@ -51,17 +67,18 @@
             </div>
             <div>
               <dt>When</dt>
-              <dd>Jun to Jul 2026</dd>
+              <dd>Jun 2026</dd>
             </div>
             <div>
               <dt>Built with</dt>
-              <dd>First plain JavaScript, then Next.js and Supabase</dd>
+              <dd>HTML, CSS and JavaScript, nothing else</dd>
             </div>
           </dl>
           <p class="acts">
             <a class="key" href="#try"
-              >Work out a salary<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
+              >Run the morning list<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
             ></a>
+            <a class="key dark" href="https://github.com/rishav00roy-web/gym-crm">Read the code</a>
           </p>
         </div>
       </section>
@@ -69,63 +86,61 @@
         <div class="copy">
           <h2>About ninety members and a paper register</h2>
           <p class="lead">
-            Who has paid, who is about to expire, whose birthday it is, what each trainer has earned. All of it lived on
-            paper.
+            Who has paid, whose membership is about to run out, whose birthday it is. All of it lived on paper.
           </p>
           <p>It had to run on his old laptop, and there was no budget for a monthly fee.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
-          <h2>Version one was a single file</h2>
+          <h2>Double-click it and it runs</h2>
           <figure class="screen">
             <img src="img/iq.webp" alt="The IQ Iron Fitness site" width="1024" height="576" loading="lazy" />
+            <figcaption>The real file, running on made-up members.</figcaption>
           </figure>
           <ul class="plain">
-            <li>
-              One HTML file. Double-click it and it runs, with no internet and nothing to install. I sold it to him and
-              he used it.
-            </li>
-            <li>
-              Then he asked for the same thing on his phone, so version two went online, with every device in step.
-            </li>
-            <li>
-              The first screen answers the morning’s questions: expiring this week, still owing, birthdays, money in.
-            </li>
-            <li>
-              It makes the invoices and the trainers’ salary slips, and opens WhatsApp with the reminder already
-              written.
-            </li>
+            <li>One HTML file, 440 KB. Nothing to install, no account, no server.</li>
+            <li>Members, plans, trainers and part-payments, all kept on the laptop itself.</li>
+            <li>A row of numbers on top: active, about to expire, expired, money owed, birthdays today.</li>
+            <li>The old list came in from a spreadsheet, and goes back out to one as a backup.</li>
+            <li>WhatsApp reminders already written, with the name, the date and the amount filled in.</li>
           </ul>
         </div>
       </section>
       <section class="chapter" id="try">
         <div class="copy">
-          <h2>A trainer’s pay is a sum nobody enjoys</h2>
-          <p class="lead">
-            Each trainer earns a base wage plus the fee from every client they train. Clients come and go mid-year, and
-            doing it by hand each month is how arguments start.
-          </p>
+          <h2>Who do I call first?</h2>
+          <p class="lead">A list of ninety names in alphabetical order is just the paper register again.</p>
           <p>
-            Now it adds itself up from the members’ list. The owner can still overrule it, because there is always a
-            reason.
+            So it puts them in the order that matters. First anyone about to run out, then anyone who already has, then
+            birthdays, then people who owe. The top of the list is always the next call to make.
           </p>
           <div class="demo" id="demo" data-demo="iq"></div>
-          <p class="note">The same sum, with made-up names and fees.</p>
+          <p class="note">The file’s own rule, with made-up members. Move the days along and watch the order change.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
-          <h2>Five days to print one invoice</h2>
-          <p class="lead">The invoice printed fine from a computer. From an iPhone it came out blank.</p>
-          <p>
-            The tool that takes the picture of the page didn’t understand the way my colours were written, so it
-            crashed. I swapped it. Then Safari blocked the download. Then the pop-up. Each fix broke something on
-            Android.
+          <h2>No server means nobody to blame but the laptop</h2>
+          <p class="lead">
+            If the data lives on one machine, losing the machine loses the gym. I couldn’t fix that without the
+            internet, so I made it hard to forget.
           </p>
           <p>
-            In the end I stopped fighting. On an iPhone it makes the PDF first, then opens the normal Share sheet, so he
-            can send it straight to WhatsApp. Everywhere else it just prints.
+            It counts every change since the last backup and starts asking once there are enough of them. One click
+            saves the whole register to a file.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>February is short</h2>
+          <p class="lead">
+            A one-month plan that starts on 31 January ends when? Add a month in the obvious way and the computer says 3
+            March, and somebody trains three days for free.
+          </p>
+          <p>
+            It ends on the last day of February. Small, but it’s the kind of thing owners notice before programmers do.
           </p>
         </div>
       </section>
@@ -133,52 +148,49 @@
         <div class="copy">
           <h2>Where it stands</h2>
           <p class="lead">
-            It’s his gym’s own system with his members in it, so I don’t link to it. Ask me and I’ll walk you through a
-            copy.
+            Sold to the gym as a finished product, and used there. The code is open, so another small gym can take it.
           </p>
           <dl class="numbers">
             <div>
-              <dt>file, for the whole of version one</dt>
+              <dt>file</dt>
               <dd>1</dd>
             </div>
             <div>
-              <dt>changes to version two in seventeen days</dt>
-              <dd>69</dd>
+              <dt>KB, smaller than one phone photo</dt>
+              <dd>440</dd>
             </div>
             <div>
-              <dt>phones it was tuned on, his iPhone and my OnePlus</dt>
-              <dd>2</dd>
+              <dt>internet needed to run it</dt>
+              <dd>0</dd>
             </div>
             <div>
-              <dt>monthly fees in version one</dt>
+              <dt>monthly fees</dt>
               <dd>0</dd>
             </div>
           </dl>
-          <p class="note">Counted from the project’s own code in December 2026.</p>
+          <p class="note">Counted from the file itself.</p>
         </div>
       </section>
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-jobs.html">Job Tracker<span class="sr">, the Agentic Job Tracker case study</span></a>
+          <a class="on" href="case-jobs.html" data-light="#4fe0a8" data-name="Job Tracker"
+            >Job Tracker<span class="sr">, the Agentic Job Tracker case study</span></a
+          >
           <p>It reads the job adverts so I only read the good ones.</p>
-          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+          <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
     </main>
     <footer>
       <ul>
-        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="./">Back to the desk</a></li>
         <li><a href="work/index.html">All case studies</a></li>
       </ul>
       <a href="#top">Back to the top</a>
     </footer>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
-    <script
-      type="module"
-      src="js/case.js"
-      onerror="document.documentElement.classList.add('flat3', 'lit')"
-    ></script>
+    <script type="module" src="js/case.js" onerror="document.documentElement.classList.add('flat3', 'lit')"></script>
   </body>
 </html>

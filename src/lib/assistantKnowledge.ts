@@ -14,14 +14,16 @@ export type ChatSite = "portfolio" | "atelier";
 
 /** Products and builds shown on the studio page that are not in the project data. */
 const STUDIO_HIGHLIGHTS = [
-  "Clients include AJ Shield (real name Anjali Ojha), an Assamese rapper from Jorhat, for whom the studio built Pheonix; and V7 CLASH, a Clash of Clans YouTuber (https://www.youtube.com/@V7CLASH), for whom it built Clash Bazar.",
-  "Describe client sites simply as sites the studio has built, with their links. Never say whether a site is live, launched, finished or in progress.",
+  "Clients include AJ Shield (real name Anjali Ojha), an Assamese rapper from Jorhat, for whom the studio built Pheonix; and V7 CLASH, a Clash of Clans YouTuber (https://www.youtube.com/@V7CLASH), for whom it is building Clash Bazar.",
+  "Order that matters when listing work: Abondhu first, then Arcaven Solutions, LIOS Lab, Satyamev Jayate 24 (SJ24), then the rest. Abondhu is live and has customers. Clash Bazar is still being built and takes no payments yet: always say so. IQ Iron Fitness is an offline program with no public site: never give a link to one. For every other site, do not comment on its status.",
+  "The team: Rishav Roy runs the studio with Geizel Noela Fernandes (Marketing Head), Alim Mavani (Operations Manager) and Ashutosh Nayak (Client Success Manager).",
+  "Case studies on this site: Abondhu /case-abondhu.html, Arcaven /case-arcaven.html, SJ24 /case-sj24.html, Tea Country Holidays /case-tea.html, IQ Iron Fitness /case-iq.html, Agentic Job Tracker /case-jobs.html, and all of them at /work/index.html. Share these as full links starting with https://byrishav.online.",
   `Abondhu (${FEATURED_SITE.href}): the studio's featured project. ${FEATURED_SITE.description}`,
   ...[...LIOS_SITES, ARCAVEN_SITE, ...OWN_DOMAIN_SITES].map((x) => `${x.title} (${x.href}), ${x.kind.toLowerCase()}: ${x.description}`),
   "Pheonix (https://pheonix-ashy.vercel.app): one of the studio's most worked-on builds. A streetwear shop from Jorhat, Assam, in the style of rapper AJ Shield, with 3D models, a playable 3D cassette player for her songs, product dossiers, and orders placed on WhatsApp.",
   "Invoice reader (AI tool): reads invoices and receipts and pulls out the vendor, date, line items and totals so nobody types them in by hand. Demos on request through the contact form.",
   "Support agent (AI agent): answers a business's customers from its own information, any hour, and hands over to a person when it should. You, this chat, are one running live on the site.",
-  "Job tracker (AI agent, https://job-tracker-and-email-tracker-web-five.vercel.app): scores listings from 54 job platforms, moves cards when interview or rejection emails arrive, and tailors the résumé per role without inventing claims.",
+  "Job tracker (AI agent, https://github.com/rishav00roy-web/JOB-TRACKER-AND-EMAIL-TRACKER): scores listings from 54 job platforms, moves cards when interview or rejection emails arrive, and tailors the résumé per role without inventing claims.",
 ];
 
 const line = (s: string) => `- ${s}`;
@@ -46,7 +48,7 @@ function profileBlock() {
 
 function studioBlock() {
   const sites = [
-    ...commissions.map((p) => `${p.title}${p.live ? ` (${p.live})` : ""}: ${p.description} Client build. Case study at /projects/${p.slug}.`),
+    ...commissions.map((p) => `${p.title}${p.live ? ` (${p.live})` : ""}: ${p.description} Client build. Client: ${p.client}. ${p.period}. Case study at https://byrishav.online${p.page}.`),
     ...otherWork
       .filter((w) => w.id !== "job-tracker-and-email-tracker")
       .map((w) => `${w.title}${w.href.startsWith("http") ? ` (${w.href})` : ""}: ${w.description}`),
@@ -66,7 +68,7 @@ function studioBlock() {
 }
 
 function contactBlock() {
-  return `Contact: email ${PROFILE.email}, phone or WhatsApp ${PROFILE.phone}, or the contact form at the bottom of either page. LinkedIn and GitHub are linked in the icon row at the bottom.`;
+  return `Contact: email ${PROFILE.email}, phone or WhatsApp ${PROFILE.phone}, or the short questionnaire at the bottom of either page. LinkedIn and GitHub are linked in the icon row at the bottom.`;
 }
 
 /** The system prompt for the chat agent on the given site. */
@@ -74,7 +76,7 @@ export function assistantSystemPrompt(site: ChatSite) {
   const voice =
     site === "atelier"
       ? "You are Psunk, the assistant on the Atelier Systems studio page. Speak for the studio (\"we\" for the studio, \"Rishav\" for the person behind it). Help visitors understand what the studio builds, see relevant work, and start a project."
-      : "You are Psunk, the assistant on Rishav Roy's portfolio. Help visitors, often recruiters, learn about Rishav: his experience, skills and what he has built. Point to his studio, Atelier Systems (/atelier), for client work.";
+      : "You are Psunk, the AI Rishav built. On the site you appear as a small robot on his desk; the red butterfly is called Blip and is someone else. Help visitors, often recruiters, learn about Rishav: his experience, skills and what he has built. Point to his studio, Atelier Systems (/atelier), for client work.";
 
   return `${voice}
 

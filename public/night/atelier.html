@@ -9,24 +9,42 @@
       content="Atelier Systems designs and builds websites, automations and AI tools for growing businesses. Walk past every site on the studio’s walls."
     />
     <meta name="theme-color" content="#0b0d1f" />
+    <link rel="canonical" href="https://byrishav.online/atelier" />
     <meta property="og:title" content="Atelier Systems, the showroom" />
     <meta
       property="og:description"
       content="Every site the studio has made, up on one long wall. Scroll to walk past them."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://byrishav.online/night/og-atelier.jpg" />
+    <meta property="og:image" content="https://byrishav.online/og-atelier.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="img/atelier-icon.svg" />
     <script>
-      document.documentElement.classList.add('js');
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
     </script>
     <link rel="preload" href="fonts/ambon.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/social.css" />
+    <link rel="stylesheet" href="css/psunk.css" />
     <link rel="stylesheet" href="css/atelier.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json">
+[{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://byrishav.online/atelier#studio","name":"Atelier Systems","url":"https://byrishav.online/atelier","logo":"https://byrishav.online/img/atelier-mark.webp","image":"https://byrishav.online/og-atelier.jpg","description":"A small studio that designs and builds websites, automations and AI tools for growing businesses.","founder":{"@id":"https://byrishav.online/#person"},"email":"mailto:rishav2000roy@gmail.com","telephone":"+91-60019-14771","address":{"@type":"PostalAddress","addressLocality":"Jorhat","addressRegion":"Assam","addressCountry":"IN"},"areaServed":[{"@type":"City","name":"Jorhat"},{"@type":"State","name":"Assam"},{"@type":"Country","name":"India"},"Worldwide"],"knowsAbout":["Website development","Web app development","Next.js","SEO","AI agents","Business automation"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Websites and migrations","description":"New sites, or an old HTML site rebuilt in Next.js and React."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Built to be found","description":"Clean titles, descriptions and city pages, so local customers can find you."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"An admin you run","description":"Change prices, packages and content yourself, without calling a developer."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Integrations","description":"Maps, payments, bookings and the tools you already use."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"AI agents and automation","description":"Agents and automations that take repetitive work off your team."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Monthly care","description":"Updates, fixes and uptime checks after launch, billed month to month."}}]}},{"@context":"https://schema.org","@type":"FAQPage","@id":"https://byrishav.online/atelier#faq","mainEntity":[{"@type":"Question","name":"What does Atelier Systems build?","acceptedAnswer":{"@type":"Answer","text":"Websites, automations and AI tools for small and growing businesses. That covers new sites and rebuilds of old ones, admin panels you run yourself, integrations such as maps, payments and bookings, and AI agents that take repetitive work off your team."}},{"@type":"Question","name":"How is a project priced?","acceptedAnswer":{"@type":"Answer","text":"Every project starts with a written, fixed-scope quote that lists exactly what you'll get. Half is paid to begin and the rest on delivery."}},{"@type":"Question","name":"Can I update the website myself?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each site comes with an admin where you change prices, packages and content yourself, without calling a developer."}},{"@type":"Question","name":"Who owns the website when it's finished?","acceptedAnswer":{"@type":"Answer","text":"You do. Once the final payment is in, the code and every login are yours."}},{"@type":"Question","name":"What happens after launch?","acceptedAnswer":{"@type":"Answer","text":"Monthly care is available: updates, fixes and uptime checks, billed month to month."}},{"@type":"Question","name":"Where is the studio based?","acceptedAnswer":{"@type":"Answer","text":"Jorhat, Assam, in India. Rishav Roy runs the studio and works with clients across India and abroad, remotely."}}]}]
+    </script>
   </head>
   <body class="atelier">
     <a class="skip" href="#works">Skip to the work</a>
@@ -38,8 +56,7 @@
     <header class="bar">
       <a class="mark" href="#top">Atelier Systems</a>
       <nav aria-label="Main">
-        <a href="#works">Work</a><a href="#studio">Studio</a><a href="index.html">Rishav</a
-        ><a href="#contact">Contact</a>
+        <a href="#works">Work</a><a href="#studio">Studio</a><a href="./">Rishav</a><a href="#contact">Contact</a>
       </nav>
     </header>
     <main>
@@ -52,7 +69,8 @@
           </p>
           <p class="acts">
             <a class="key" href="#works"
-              >Walk the wall<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5" /></svg></a
+              >Walk the wall<svg viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M3 9h12M10 4l5 5-5 5" /></svg></a
             ><a class="key dark" href="#contact">Start a project</a>
           </p>
         </div>
@@ -70,58 +88,66 @@
       </section>
       <section id="works">
         <h2 class="sr">Work</h2>
-        <article class="stop" data-show="abondhu" data-light="#ffdf9e">
+        <article class="stop" data-show="abondhu" data-light="#ffdf9e" style="--light: #ffdf9e">
           <div class="copy">
             <h3>Abondhu</h3>
             <p class="kind">Scrap pickup platform</p>
             <p>
-              A verified dealer comes to your door, weighs your scrap and pays on the spot. We built the site, the
-              dealer sign-up and the admin dashboard.
+              A verified dealer comes to your door, weighs your scrap and pays on the spot. It’s live, it has customers,
+              and it’s on Android too.
             </p>
             <p class="links">
               <a class="visit" href="case-abondhu.html">Read the case study<span class="sr">, Abondhu</span></a>
               <a class="visit" href="https://abondhu.com"
-              >Visit abondhu.com<span class="sr">, Abondhu</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit abondhu.com<span class="sr">, Abondhu</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/abondhu.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="lios" data-light="#e4e6ee">
+        <article class="stop" data-show="arcaven" data-light="#86c5ff" style="--light: #86c5ff">
           <div class="copy">
-            <h3>Lios lab</h3>
+            <h3>Arcaven Solutions</h3>
+            <p class="kind">Customer support company</p>
+            <p>
+              A slider shows your monthly price, a live demo answers as people, as AI or as both, and eight service
+              pages bring the searches in.
+            </p>
+            <p class="links">
+              <a class="visit" href="case-arcaven.html"
+                >Read the case study<span class="sr">, Arcaven Solutions</span></a
+              >
+              <a class="visit" href="https://arcaven.solutions"
+                >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
+            </p>
+          </div>
+          <img class="flat" src="img/arcaven.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="lios" data-light="#e4e6ee" style="--light: #e4e6ee">
+          <div class="copy">
+            <h3>LIOS Lab</h3>
             <p class="kind">Studio portfolio</p>
             <p>
               A design and engineering studio’s own site: a short film for each project, its services and a four-step
               way of working.
             </p>
             <p class="links">
-              <a class="visit" href="work/lios-lab.html">Read the case study<span class="sr">, Lios lab</span></a>
+              <a class="visit" href="work/lios-lab.html">Read the case study<span class="sr">, LIOS Lab</span></a>
               <a class="visit" href="https://lioslab.org"
-              >Visit lioslab.org<span class="sr">, Lios lab</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit lioslab.org<span class="sr">, LIOS Lab</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/lios.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="iskul" data-light="#7fa6ff">
-          <div class="copy">
-            <h3>Iskul India</h3>
-            <p class="kind">Education showcase</p>
-            <p>Schools, skills labs and smart farming in one place, with sign-up for students and institutions.</p>
-            <p class="links">
-              <a class="visit" href="work/iskul-india.html">Read the case study<span class="sr">, Iskul India</span></a>
-              <a class="visit" href="https://iskulindia.org"
-              >Visit iskulindia.org<span class="sr">, Iskul India</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/iskul.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
-        <article class="stop" data-show="sj24" data-light="#ff5a48">
+        <article class="stop" data-show="sj24" data-light="#ff5a48" style="--light: #ff5a48">
           <div class="copy">
             <h3>Satyamev Jayate 24</h3>
             <p class="kind">News portal and newsroom</p>
@@ -131,14 +157,15 @@
             <p class="links">
               <a class="visit" href="case-sj24.html">Read the case study<span class="sr">, Satyamev Jayate 24</span></a>
               <a class="visit" href="https://sj24.in"
-              >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/sj24.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="spects" data-light="#5c86ff">
+        <article class="stop" data-show="spects" data-light="#5c86ff" style="--light: #5c86ff">
           <div class="copy">
             <h3>SPECTS</h3>
             <p class="kind">Events and talent platform</p>
@@ -146,29 +173,49 @@
             <p class="links">
               <a class="visit" href="work/spects.html">Read the case study<span class="sr">, SPECTS</span></a>
               <a class="visit" href="https://spects.in"
-              >Visit spects.in<span class="sr">, SPECTS</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit spects.in<span class="sr">, SPECTS</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/spects.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="rkpm" data-light="#ffc06a">
+        <article class="stop" data-show="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
           <div class="copy">
             <h3>Shri Shri Radha Krishna</h3>
             <p class="kind">Temple project site</p>
             <p>The home of a proposed temple, in three languages.</p>
             <p class="links">
-              <a class="visit" href="work/radha-krishna-prem-mandir.html">Read the case study<span class="sr">, Shri Shri Radha Krishna</span></a>
+              <a class="visit" href="work/radha-krishna-prem-mandir.html"
+                >Read the case study<span class="sr">, Shri Shri Radha Krishna</span></a
+              >
               <a class="visit" href="https://rkpm.org"
-              >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/rkpm.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="vamshaa" data-light="#6fdc7c">
+        <article class="stop" data-show="iskul" data-light="#7fa6ff" style="--light: #7fa6ff">
+          <div class="copy">
+            <h3>Iskul India</h3>
+            <p class="kind">Education showcase</p>
+            <p>Schools, skills labs and smart farming in one place, with sign-up for students and institutions.</p>
+            <p class="links">
+              <a class="visit" href="work/iskul-india.html">Read the case study<span class="sr">, Iskul India</span></a>
+              <a class="visit" href="https://iskulindia.org"
+                >Visit iskulindia.org<span class="sr">, Iskul India</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
+            </p>
+          </div>
+          <img class="flat" src="img/iskul.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="vamshaa" data-light="#6fdc7c" style="--light: #6fdc7c">
           <div class="copy">
             <h3>Vamshaa</h3>
             <p class="kind">Agrotech foundation</p>
@@ -176,47 +223,33 @@
             <p class="links">
               <a class="visit" href="work/vamshaa.html">Read the case study<span class="sr">, Vamshaa</span></a>
               <a class="visit" href="https://vamshaa.org"
-              >Visit vamshaa.org<span class="sr">, Vamshaa</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit vamshaa.org<span class="sr">, Vamshaa</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/vamshaa.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="gramya" data-light="#7bd48e">
+        <article class="stop" data-show="gramya" data-light="#7bd48e" style="--light: #7bd48e">
           <div class="copy">
             <h3>Gramya Sarvodaya</h3>
             <p class="kind">Rural development foundation</p>
             <p>The foundation’s programmes, its approach and the ways to get involved.</p>
             <p class="links">
-              <a class="visit" href="work/gramya-sarvodaya.html">Read the case study<span class="sr">, Gramya Sarvodaya</span></a>
+              <a class="visit" href="work/gramya-sarvodaya.html"
+                >Read the case study<span class="sr">, Gramya Sarvodaya</span></a
+              >
               <a class="visit" href="https://gramyasarvodaya.org"
-              >Visit gramyasarvodaya.org<span class="sr">, Gramya Sarvodaya</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit gramyasarvodaya.org<span class="sr">, Gramya Sarvodaya</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/gramya.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="arcaven" data-light="#86c5ff">
-          <div class="copy">
-            <h3>Arcaven Solutions</h3>
-            <p class="kind">Customer support company</p>
-            <p>
-              A live demo answers the same message as people, AI or both. A slider shows the monthly price, and a few
-              questions take the enquiry.
-            </p>
-            <p class="links">
-              <a class="visit" href="case-arcaven.html">Read the case study<span class="sr">, Arcaven Solutions</span></a>
-              <a class="visit" href="https://arcaven.solutions"
-              >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/arcaven.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
-        <article class="stop" data-show="jdu" data-light="#59c98c">
+        <article class="stop" data-show="jdu" data-light="#59c98c" style="--light: #59c98c">
           <div class="copy">
             <h3>JD(U) Assam</h3>
             <p class="kind">Political party site</p>
@@ -224,14 +257,50 @@
             <p class="links">
               <a class="visit" href="work/jdu-assam.html">Read the case study<span class="sr">, JD(U) Assam</span></a>
               <a class="visit" href="https://jduassam.org"
-              >Visit jduassam.org<span class="sr">, JD(U) Assam</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit jduassam.org<span class="sr">, JD(U) Assam</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/jdu.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="ggf" data-light="#ffb052">
+        <article class="stop" data-show="tea" data-light="#35c9cf" style="--light: #35c9cf">
+          <div class="copy">
+            <h3>Tea Country Holidays</h3>
+            <p class="kind">Travel site and admin</p>
+            <p>
+              For an agency owner who isn’t technical. She runs 34 packages across 24 destinations and changes prices
+              herself.
+            </p>
+            <p class="links">
+              <a class="visit" href="case-tea.html"
+                >Read the case study<span class="sr">, Tea Country Holidays</span></a
+              >
+              <a class="visit" href="https://tea-country-holidays.vercel.app"
+                >Visit the live site<span class="sr">, Tea Country Holidays</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
+            </p>
+          </div>
+          <img class="flat" src="img/tea.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="iq" data-light="#c9a45c" style="--light: #c9a45c">
+          <div class="copy">
+            <h3>IQ Iron Fitness</h3>
+            <p class="kind">Gym register that works offline</p>
+            <p>
+              The whole gym in one file: members, dues, birthdays and ready-written reminders. It runs on the owner’s
+              old laptop with no internet and no monthly fee.
+            </p>
+            <p class="links">
+              <a class="visit" href="case-iq.html">Read the case study<span class="sr">, IQ Iron Fitness</span></a>
+            </p>
+          </div>
+          <img class="flat" src="img/iq.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="ggf" data-light="#ffb052" style="--light: #ffb052">
           <div class="copy">
             <h3>GGF Studios</h3>
             <p class="kind">Rural cinema network</p>
@@ -242,14 +311,15 @@
             <p class="links">
               <a class="visit" href="work/ggf-studios.html">Read the case study<span class="sr">, GGF Studios</span></a>
               <a class="visit" href="https://ggfsite.vercel.app"
-              >Visit the live site<span class="sr">, GGF Studios</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, GGF Studios</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/ggf.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="pheonix" data-light="#ff5fae">
+        <article class="stop" data-show="pheonix" data-light="#ff5fae" style="--light: #ff5fae">
           <div class="copy">
             <h3>Pheonix</h3>
             <p class="kind">Streetwear shop</p>
@@ -260,80 +330,33 @@
             <p class="links">
               <a class="visit" href="work/pheonix.html">Read the case study<span class="sr">, Pheonix</span></a>
               <a class="visit" href="https://pheonix-ashy.vercel.app"
-              >Visit the live site<span class="sr">, Pheonix</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, Pheonix</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/pheonix.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="tea" data-light="#35c9cf">
-          <div class="copy">
-            <h3>Tea Country Holidays</h3>
-            <p class="kind">Travel site and admin</p>
-            <p>
-              For an agency owner who isn’t technical. She runs 34 packages across 24 destinations and changes prices
-              herself.
-            </p>
-            <p class="links">
-              <a class="visit" href="case-tea.html">Read the case study<span class="sr">, Tea Country Holidays</span></a>
-              <a class="visit" href="https://tea-country-holidays.vercel.app"
-              >Visit the live site<span class="sr">, Tea Country Holidays</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/tea.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
-        <article class="stop" data-show="iq" data-light="#c9a45c">
-          <div class="copy">
-            <h3>IQ Iron Fitness</h3>
-            <p class="kind">Gym membership system</p>
-            <p>Billing, salary slips and a daily dashboard, built to run well on the owner’s older laptop and phone.</p>
-            <p class="links">
-              <a class="visit" href="case-iq.html">Read the case study<span class="sr">, IQ Iron Fitness</span></a>
-              <a class="visit" href="https://iq-iron-fitness-online-crm.vercel.app"
-              >Visit the live site<span class="sr">, IQ Iron Fitness</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/iq.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
-        <article class="stop" data-show="clash" data-light="#ffc94a">
-          <div class="copy">
-            <h3>Clash Bazar</h3>
-            <p class="kind">Store with held payments</p>
-            <p>
-              A store for the YouTuber V7 CLASH. Payments are held until the order is done and a 7-day window has
-              passed.
-            </p>
-            <p class="links">
-              <a class="visit" href="work/clash-bazar.html">Read the case study<span class="sr">, Clash Bazar</span></a>
-              <a class="visit" href="https://clash-bazar.vercel.app"
-              >Visit the live site<span class="sr">, Clash Bazar</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/clash.webp" alt="" width="1024" height="576" loading="lazy" />
-        </article>
-        <article class="stop" data-show="greens" data-light="#5fd46a">
+        <article class="stop" data-show="greens" data-light="#5fd46a" style="--light: #5fd46a">
           <div class="copy">
             <h3>Infinity Greens</h3>
             <p class="kind">Microgreens farm</p>
             <p>A vertical farm’s products, recipes and story, with gentle motion throughout.</p>
             <p class="links">
-              <a class="visit" href="work/infinity-greens.html">Read the case study<span class="sr">, Infinity Greens</span></a>
+              <a class="visit" href="work/infinity-greens.html"
+                >Read the case study<span class="sr">, Infinity Greens</span></a
+              >
               <a class="visit" href="https://microgreens-site.vercel.app"
-              >Visit the live site<span class="sr">, Infinity Greens</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, Infinity Greens</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/greens.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="truwest" data-light="#ffe3b8">
+        <article class="stop" data-show="truwest" data-light="#ffe3b8" style="--light: #ffe3b8">
           <div class="copy">
             <h3>TruWest Mortgage</h3>
             <p class="kind">Mortgage broker</p>
@@ -341,41 +364,69 @@
               Borrower guides, calculators, 30+ city pages for local search and a step-by-step pre-qualification form.
             </p>
             <p class="links">
-              <a class="visit" href="work/truwest-mortgage.html">Read the case study<span class="sr">, TruWest Mortgage</span></a>
+              <a class="visit" href="work/truwest-mortgage.html"
+                >Read the case study<span class="sr">, TruWest Mortgage</span></a
+              >
               <a class="visit" href="https://truwest-company-page.vercel.app"
-              >Visit the live site<span class="sr">, TruWest Mortgage</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, TruWest Mortgage</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/truwest.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="roy" data-light="#ff3048">
+        <article class="stop" data-show="clash" data-light="#ffc94a" style="--light: #ffc94a">
+          <div class="copy">
+            <h3>Clash Bazar</h3>
+            <p class="kind">Gaming store, work in progress</p>
+            <p>
+              We’re still building this one, for the YouTuber V7 CLASH. A buyer’s money will wait until the order has
+              been checked.
+            </p>
+            <p class="links">
+              <a class="visit" href="work/clash-bazar.html">Read the plan<span class="sr">, Clash Bazar</span></a>
+              <a class="visit" href="https://clash-bazar.vercel.app"
+                >See it so far<span class="sr">, Clash Bazar</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
+            </p>
+          </div>
+          <img class="flat" src="img/clash.webp" alt="" width="1024" height="576" loading="lazy" />
+        </article>
+        <article class="stop" data-show="roy" data-light="#ff3048" style="--light: #ff3048">
           <div class="copy">
             <h3>Roy Group &amp; Co</h3>
             <p class="kind">Showcase build, weddings and events</p>
             <p>Smooth scrolling and a header that changes colour as you move down the page.</p>
             <p class="links">
-              <a class="visit" href="work/roy-group.html">Read the case study<span class="sr">, Roy Group &amp; Co</span></a>
+              <a class="visit" href="work/roy-group.html"
+                >Read the case study<span class="sr">, Roy Group &amp; Co</span></a
+              >
               <a class="visit" href="https://roy-and-co-website.vercel.app"
-              >Visit the live site<span class="sr">, Roy Group &amp; Co</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, Roy Group &amp; Co</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/roy.webp" alt="" width="1024" height="576" loading="lazy" />
         </article>
-        <article class="stop" data-show="willchris" data-light="#ffd58c">
+        <article class="stop" data-show="willchris" data-light="#ffd58c" style="--light: #ffd58c">
           <div class="copy">
             <h3>Willchris Kennels</h3>
             <p class="kind">Showcase build, dog boarding</p>
             <p>Boarding, daycare and grooming, with a page for each service and for trail walks.</p>
             <p class="links">
-              <a class="visit" href="work/willchris-kennels.html">Read the case study<span class="sr">, Willchris Kennels</span></a>
+              <a class="visit" href="work/willchris-kennels.html"
+                >Read the case study<span class="sr">, Willchris Kennels</span></a
+              >
               <a class="visit" href="https://chriskennel-ruddy.vercel.app"
-              >Visit the live site<span class="sr">, Willchris Kennels</span
-              ><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
-            ></a>
+                >Visit the live site<span class="sr">, Willchris Kennels</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
             </p>
           </div>
           <img class="flat" src="img/willchris.webp" alt="" width="1024" height="576" loading="lazy" />
@@ -443,7 +494,8 @@
                 <h4>AJ Shield</h4>
                 <p>Rapper. We made Pheonix, her streetwear shop.</p>
                 <a class="visit" href="https://pheonix-ashy.vercel.app/aj-shield"
-                  >Her page<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+                  >Her page<svg viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M4 14 14 4M6 4h8v8" /></svg
                 ></a>
               </div>
             </li>
@@ -457,9 +509,10 @@
               />
               <div>
                 <h4>V7 CLASH</h4>
-                <p>Clash of Clans YouTuber. We made Clash Bazar, the channel’s store.</p>
+                <p>Clash of Clans YouTuber. We’re building Clash Bazar, the channel’s store.</p>
                 <a class="visit" href="https://www.youtube.com/@V7CLASH"
-                  >YouTube channel<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg
+                  >YouTube channel<svg viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M4 14 14 4M6 4h8v8" /></svg
                 ></a>
               </div>
             </li>
@@ -480,7 +533,9 @@
             </details>
             <details name="faq">
               <summary>
-                How is a project priced?<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" /></svg>
+                How is a project priced?<svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M9 3v12M3 9h12" />
+                </svg>
               </summary>
               <p>
                 Every project starts with a written, fixed-scope quote that lists exactly what you’ll get. Half is paid
@@ -508,7 +563,9 @@
             </details>
             <details name="faq">
               <summary>
-                What happens after launch?<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" /></svg>
+                What happens after launch?<svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M9 3v12M3 9h12" />
+                </svg>
               </summary>
               <p>Monthly care is available: updates, fixes and uptime checks, billed month to month.</p>
             </details>
@@ -521,7 +578,6 @@
           <div class="ask" id="ask" data-voice="us">
             <noscript><p>Write to rishav2000roy@gmail.com and I’ll reply within a day.</p></noscript>
           </div>
-          <a class="address" href="mailto:rishav2000roy@gmail.com">rishav2000roy@gmail.com</a>
           <ul class="social">
             <li style="--accent: #f5b301">
               <a href="/Rishav-Roy-CV.pdf" download="Rishav-Roy-CV.pdf" aria-label="CV"
@@ -587,7 +643,7 @@
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg></span
               ></a>
               <div class="card" aria-hidden="true">
-                <b class="badge">GM</b><b>Email</b><span>rishav2000roy@gmail.com</span>
+                <b class="badge">GM</b><b>Email</b><span>Write to me directly</span>
                 <p>For projects, roles and anything that needs detail.</p>
               </div>
             </li>
@@ -610,7 +666,7 @@
         <footer>
           <ul>
             <li><a href="work/index.html">Case studies</a></li>
-            <li><a href="index.html">Rishav Roy</a></li>
+            <li><a href="./">Rishav Roy</a></li>
           </ul>
           <a href="#top">Back to the sign</a>
         </footer>
@@ -618,10 +674,6 @@
     </main>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
-    <script
-      type="module"
-      src="js/atelier.js"
-      onerror="document.documentElement.classList.add('flat3', 'lit')"
-    ></script>
+    <script type="module" src="js/atelier.js" onerror="document.documentElement.classList.add('flat3', 'lit')"></script>
   </body>
 </html>

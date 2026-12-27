@@ -128,7 +128,11 @@ function torso() {
   const prism = ['#8f86c4', '#6fa9b4', '#b78cb8', '#6c7a9e', '#a9b6d8', '#7d6a9f'];
   const bag = sculpt(
     (set) => box(set, -2, 1, -2, 0, 0, 0, (x, y) => pick(prism, x, y, 8)),
-    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.15 }),
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.35,
+      metalness: 0.15,
+    }),
     U * 1.1,
   );
   bag.position.set(-2.6 * U, -0.9 * U, 3.75 * U);

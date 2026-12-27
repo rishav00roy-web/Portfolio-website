@@ -5,7 +5,7 @@ import { createStage, fontsReady, loop } from './stage.js';
 import { MODELS } from './models.js';
 import { createRishav } from './rishav.js';
 import { createButterfly } from './butterfly.js';
-import { thrown } from './props.js';
+import { sculpt } from './voxel.js';
 import { setupDemo } from './demos.js';
 import { openCover } from './cover.js';
 
@@ -37,19 +37,27 @@ function createStand(colour) {
   const tint = new T.Color(colour);
   const hsl = tint.getHSL({});
   const shade = (l) => `#${new T.Color().setHSL(hsl.h, Math.min(0.55, hsl.s), l).getHexString()}`;
-  const matte = (l) => new T.MeshStandardMaterial({ color: shade(l), roughness: 0.8 });
-  const stand = new T.Group();
-  stand.add(
-    thrown([[41.4, -3], [42.2, -2.4], [42.6, 0]], matte(0.16)),
-    thrown([[42.6, 0], [42.3, 0.7], [41.6, 1], [37.8, 1], [37.4, 0.6]], matte(0.5)), // a raised rim
-    thrown([[37.4, 0.6], [0, 0.6]], matte(0.26)), // the top
+  return sculpt(
+    (set) => {
+      for (let x = -21; x <= 21; x++)
+        for (let z = -21; z <= 21; z++) {
+          const d = Math.hypot(x, z);
+          if (d > 21.2) continue;
+          set(x, 0, z, d > 19.6 ? shade(0.5) : d > 18.4 ? shade(0.2) : shade(0.26));
+          if (d > 18) set(x, -1, z, shade(0.16));
+        }
+    },
+    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }),
+    2,
   );
-  return stand;
 }
 
 /** A soft pool of the project's colour behind the model. The side with the words stays dark. */
 function createGlow(colour) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  const canvas = Object.assign(document.createElement('canvas'), {
+    width: 256,
+    height: 256,
+  });
   const g = canvas.getContext('2d');
   const gradient = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   gradient.addColorStop(0, `${colour}5c`);
@@ -61,7 +69,12 @@ function createGlow(colour) {
   map.colorSpace = T.SRGBColorSpace;
   const glow = new T.Mesh(
     new T.PlaneGeometry(270, 210),
-    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false }),
+    new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    }),
   );
   glow.position.set(12, 26, -90);
   return glow;
@@ -91,7 +104,14 @@ function direct({ scene, cam, weak }) {
   const front = new T.DirectionalLight('#ffe3c9', 2.5);
   front.castShadow = true;
   front.shadow.mapSize.set(weak ? 512 : 1536, weak ? 512 : 1536);
-  Object.assign(front.shadow.camera, { left: -62, right: 62, top: 62, bottom: -30, near: 10, far: 260 });
+  Object.assign(front.shadow.camera, {
+    left: -62,
+    right: 62,
+    top: 62,
+    bottom: -30,
+    near: 10,
+    far: 260,
+  });
   front.shadow.bias = -0.0008;
   front.shadow.normalBias = 0.6;
   front.position.set(44, 92, 74);

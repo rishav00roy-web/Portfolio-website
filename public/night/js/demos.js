@@ -17,7 +17,13 @@ function choice(label, options, chosen, onpick) {
   const name = `c${Math.random().toString(36).slice(2)}`;
   const set = el('fieldset', { className: 'choice' }, el('legend', { textContent: label }));
   options.forEach(([value, text]) => {
-    const input = el('input', { type: 'radio', name, value, checked: value === chosen, onchange: () => onpick(value) });
+    const input = el('input', {
+      type: 'radio',
+      name,
+      value,
+      checked: value === chosen,
+      onchange: () => onpick(value),
+    });
     set.append(el('label', {}, input, el('span', { textContent: text })));
   });
   return set;
@@ -242,16 +248,32 @@ function pricePicker(root) {
 
 /** Tea Country: her admin on one side, the public site on the other. */
 function ownersAdmin(root) {
-  const title = el('input', { type: 'text', value: 'Kaziranga weekend', maxLength: 32 });
-  const price = el('input', { type: 'text', inputMode: 'numeric', value: '14500', maxLength: 7 });
+  const title = el('input', {
+    type: 'text',
+    value: 'Kaziranga weekend',
+    maxLength: 32,
+  });
+  const price = el('input', {
+    type: 'text',
+    inputMode: 'numeric',
+    value: '14500',
+    maxLength: 7,
+  });
   const offer = el('input', { type: 'checkbox' });
   const card = el('div', { className: 'card-live' });
-  const news = el('p', { className: 'news', textContent: 'Change something, then save.' });
+  const news = el('p', {
+    className: 'news',
+    textContent: 'Change something, then save.',
+  });
   news.setAttribute('role', 'status');
   let published = { title: title.value, price: 14500, offer: false };
   function draw() {
     card.replaceChildren(
-      el('span', { className: 'ribbon', textContent: 'Early bird offer', hidden: !published.offer }),
+      el('span', {
+        className: 'ribbon',
+        textContent: 'Early bird offer',
+        hidden: !published.offer,
+      }),
       el('b', { textContent: published.title }),
       el('span', { textContent: `from ${money(published.price)}` }),
     );
@@ -274,7 +296,11 @@ function ownersAdmin(root) {
       (title.value.trim() ? price : title).focus();
       return;
     }
-    published = { title: title.value.trim(), price: amount, offer: offer.checked };
+    published = {
+      title: title.value.trim(),
+      price: amount,
+      offer: offer.checked,
+    };
     draw();
     news.textContent = 'Saved. The site has already changed.';
     cheer();
@@ -291,45 +317,71 @@ function ownersAdmin(root) {
   draw();
 }
 
-/** IQ Iron: a trainer's pay, worked out from base pay and each client's training fee. */
-function salarySlip(root) {
-  let base = 12000;
-  const clients = [
-    ['Client 1', 2500, true],
-    ['Client 2', 3000, true],
-    ['Client 3', 2000, false],
+/** IQ Iron: who to call first, by the file's own rule. */
+function morningList(root) {
+  // days until the plan runs out, days until their birthday, money owed
+  const people = [
+    ['Member 1', 24, 90, 0],
+    ['Member 2', 9, 200, 0],
+    ['Member 3', 3, 140, 1500],
+    ['Member 4', 40, 6, 0],
+    ['Member 5', 31, 160, 800],
+    ['Member 6', -2, 60, 0],
   ];
-  const slip = el('dl', { className: 'slip' });
-  const line = (a, b, c = '') =>
-    el('div', { className: c }, el('dt', { textContent: a }), el('dd', { textContent: b }));
+  let day = 0;
+  const list = el('ol', { className: 'calls' });
+  const note = el('p', { className: 'said' });
+  const about = ([, plan, birthday, owes]) => {
+    const left = plan - day;
+    const party = birthday - day;
+    const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
+    if (left >= 0 && left <= 7)
+      return [
+        0,
+        left ? `Runs out in ${days(left)}` : 'Runs out today',
+        `your membership ends ${left ? `in ${days(left)}` : 'today'}. Shall I renew it?`,
+      ];
+    if (left < 0) return [1, `Ran out ${days(-left)} ago`, 'your membership has ended. We’d love to have you back.'];
+    if (party >= 0 && party <= 7)
+      return [2, party ? `Birthday in ${days(party)}` : 'Birthday today', 'happy birthday from all of us at the gym!'];
+    if (owes)
+      return [3, `Owes ${money(owes)}`, `there’s ${money(owes)} left on your membership. Pay whenever suits you.`];
+    return [4, 'All good', 'just checking in. How is the training going?'];
+  };
   function draw() {
-    const active = clients.filter((c) => c[2]);
-    const commission = active.reduce((sum, c) => sum + c[1], 0);
-    slip.replaceChildren(
-      line('Base pay', money(base)),
-      ...active.map(([name, fee]) => line(`${name}, training fee`, money(fee), 'sub')),
-      line('Commission', money(commission)),
-      line('To pay', money(base + commission), 'total'),
+    const rows = people.map((p) => ({
+      name: p[0],
+      left: p[1] - day,
+      what: about(p),
+    }));
+    rows.sort((a, b) => a.what[0] - b.what[0] || (a.what[0] < 2 ? a.left - b.left : 0));
+    list.replaceChildren(
+      ...rows.map(({ name, what }) => {
+        const write = button('Write', () => {
+          note.textContent = `“Hi ${name}, ${what[2]}”`;
+          cheer();
+        });
+        write.setAttribute('aria-label', `Write to ${name}`);
+        return el(
+          'li',
+          { className: what[0] === 4 ? 'quiet' : '' },
+          el('b', { textContent: name }),
+          el('span', { textContent: what[1] }),
+          write,
+        );
+      }),
     );
   }
-  const ticks = el('fieldset', { className: 'ticks' }, el('legend', { textContent: 'Trains this month' }));
-  clients.forEach((client) => {
-    const input = el('input', { type: 'checkbox', checked: client[2] });
-    input.onchange = () => {
-      client[2] = input.checked;
-      draw();
-    };
-    ticks.append(
-      el('label', { className: 'tick' }, input, el('span', { textContent: `${client[0]}, ${money(client[1])}` })),
-    );
-  });
+  note.setAttribute('role', 'status');
+  note.textContent = 'Press Write to see the message it prepares for WhatsApp.';
+  const show = (n) => (n ? `${n} ${n === 1 ? 'day' : 'days'} from now` : 'This morning');
   root.append(
-    slider('Base pay', { min: 6000, max: 30000, step: 500, value: base, show: money }, (v) => {
-      base = v;
+    slider('The day', { min: 0, max: 30, step: 1, value: 0, show }, (v) => {
+      day = v;
       draw();
     }),
-    ticks,
-    slip,
+    list,
+    note,
   );
   draw();
 }
@@ -338,7 +390,14 @@ function salarySlip(root) {
 function advertScore(root) {
   const SKILLS = {
     ai: { 'model evaluation': 3, 'prompt writing': 3, 'AI training': 3, Claude: 3, 'fact-checking': 2, annotation: 2, 'AI tools': 1, 'generative AI': 1 }, // prettier-ignore
-    office: { 'customer support': 3, documentation: 3, scheduling: 2, onboarding: 2, spreadsheets: 2, research: 2 },
+    office: {
+      'customer support': 3,
+      documentation: 3,
+      scheduling: 2,
+      onboarding: 2,
+      spreadsheets: 2,
+      research: 2,
+    },
   };
   const ENOUGH = 6; // matching the six heaviest skills in a group is full marks
   const ADS = {
@@ -396,7 +455,11 @@ function advertScore(root) {
       if (k < 1) timer = requestAnimationFrame(roll);
     })(start);
   }
-  const ticks = el('fieldset', { className: 'ticks' }, el('legend', { textContent: 'Hide something in the small print' }));
+  const ticks = el(
+    'fieldset',
+    { className: 'ticks' },
+    el('legend', { textContent: 'Hide something in the small print' }),
+  );
   CATCHES.forEach((c) => {
     const input = el('input', { type: 'checkbox' });
     input.onchange = () => {
@@ -429,7 +492,7 @@ const DEMOS = {
   sj24: storyDesk,
   arcaven: pricePicker,
   tea: ownersAdmin,
-  iq: salarySlip,
+  iq: morningList,
   jobs: advertScore,
 };
 export function setupDemo(root) {

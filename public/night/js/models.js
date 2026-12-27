@@ -1,12 +1,18 @@
 /* One small model for each case study. Each returns { group, update(t, progress) }, where progress runs
    from 0 at the top of the page to 1 at the bottom. */
-import { box, flat, rnd, sculpt, softBox } from './voxel.js';
-import { gloss, ring, thrown } from './props.js';
+import { box, flat, rnd, sculpt, slab } from './voxel.js';
 import { clamp, ease, span } from './util.js';
 
 const T = window.THREE;
-const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
-const satin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 });
+const matte = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.75,
+});
+const satin = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.4,
+  metalness: 0.08,
+});
 
 const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
 const disc = (set, r, y0, y1, colour, cx = 0, cz = 0) => {
@@ -15,23 +21,14 @@ const disc = (set, r, y0, y1, colour, cx = 0, cz = 0) => {
     for (let z = -reach; z <= reach; z++)
       if (Math.hypot(x, z) <= r + 0.2) for (let y = y0; y <= y1; y++) set(x + cx, y, z + cz, colour);
 };
-/** Turn something thrown upright so its axis runs along x. */
-const lying = (...parts) => {
-  const g = new T.Group();
-  g.add(...parts);
-  g.rotation.z = -Math.PI / 2;
-  return g;
+/** A wheel or plate: a disc standing up, facing along x. */
+const wheel = (set, x0, x1, cy, cz, r, colour, hub) => {
+  for (let y = -r; y <= r; y++)
+    for (let z = -r; z <= r; z++) {
+      const d = Math.hypot(y, z);
+      if (d <= r + 0.25) for (let x = x0; x <= x1; x++) set(x, cy + y, cz + z, d < r * 0.4 ? hub : colour);
+    }
 };
-/** A weight plate, `w` thick, with a rolled edge and a steel hub. */
-const plate = (r, w, colour) =>
-  lying(
-    thrown(
-      [[r * 0.34, -w * 0.3], [r * 0.7, -w * 0.3], [r * 0.78, -w / 2], [r * 0.95, -w / 2], [r, -w * 0.3], [r, w * 0.3],
-        [r * 0.95, w / 2], [r * 0.78, w / 2], [r * 0.7, w * 0.3], [r * 0.34, w * 0.3]], // prettier-ignore
-      gloss(colour, { side: T.DoubleSide }),
-    ),
-    thrown([[0.5, -w * 0.45], [r * 0.34, -w * 0.45], [r * 0.34, w * 0.45], [0.5, w * 0.45]], gloss('#2a2c3a')),
-  );
 
 /** Abondhu: a dealer's handcart, and a scale that fills up as you read. */
 function scrapCart() {
@@ -47,20 +44,16 @@ function scrapCart() {
     box(set, -24, -24, 10, 10, -5, 5, '#ff5a45');
     box(set, -10, -10, 1, 7, 0, 0, '#5d6480');
   }, matte);
-  const wheels = new T.Group();
-  for (const side of [-1, 1]) {
-    const wheel = new T.Group();
-    const hub = thrown([[0, -0.9], [1.5, -0.9], [1.5, 0.9], [0, 0.9]], gloss('#ffc152'));
-    hub.rotation.x = Math.PI / 2;
-    wheel.add(ring(5.6, 0.75, gloss('#1d1f2b')), ring(4.8, 0.28, gloss('#8f97b8')), hub);
-    for (let i = 0; i < 6; i++) {
-      const spoke = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 9.6, 8), gloss('#8f97b8'));
-      spoke.rotation.z = (i / 6) * Math.PI;
-      wheel.add(spoke);
-    }
-    wheel.position.z = side * 10;
-    wheels.add(wheel);
-  }
+  const wheels = sculpt((set) => {
+    for (const s of [-1, 1])
+      for (let x = -6; x <= 6; x++)
+        for (let y = -6; y <= 6; y++) {
+          const d = Math.hypot(x, y);
+          if (d > 6.3) continue;
+          const colour = d > 4.8 ? '#1d1f2b' : d < 1.6 ? '#ffc152' : x === 0 || y === 0 ? '#8f97b8' : null;
+          if (colour) set(x, y, s * 10, colour);
+        }
+  }, satin);
   wheels.position.set(5, 6.3, 0);
   const load = sculpt((set) => {
     // newspapers tied with string, a carton, a drum and some pipes
@@ -166,25 +159,14 @@ function newsStand() {
     group.add(p);
     return p;
   });
-  const dark = gloss('#2a2c3a');
-  const mic = new T.Group();
-  mic.add(
-    thrown([[0, -0.5], [5.4, -0.5], [5.4, 0.4], [4.6, 1.2], [1, 1.7], [0, 1.7]], dark),
-    thrown([[0.55, 1], [0.55, 22]], gloss('#8f97b8', { metalness: 0.4 })),
-    thrown([[0, 21.4], [1.5, 21.4], [2.2, 23], [2.7, 27], [2.7, 27.6], [0, 27.6]], gloss('#e8382c')),
-    thrown([[2.7, 27.4], [3.1, 27.6], [3.1, 28.4], [2.7, 28.6]], gloss('#d8dce8')),
-  );
-  const head = new T.Mesh(new T.SphereGeometry(3.5, 32, 24), flat('#565c78', { roughness: 0.7 }));
-  head.scale.y = 1.12;
-  head.position.y = 31.4;
-  head.castShadow = true;
-  mic.add(head);
-  for (let i = -3; i <= 3; i++) {
-    const wire = ring(Math.sqrt(1 - (i / 4) ** 2) * 3.52, 0.12, dark);
-    wire.rotation.x = Math.PI / 2;
-    wire.position.y = 31.4 + (i / 4) * 3.9;
-    mic.add(wire);
-  }
+  const mic = sculpt((set) => {
+    disc(set, 5, 0, 1, '#2a2c3a');
+    box(set, 0, 0, 2, 22, 0, 0, '#8f97b8');
+    disc(set, 2, 22, 27, '#e8382c');
+    box(set, -2, 2, 24, 25, 2, 2, '#fff');
+    for (let y = 28; y <= 34; y++)
+      disc(set, y > 32 ? 2.4 : y < 29 ? 2.4 : 3.2, y, y, (y + 1) % 2 ? '#3b3f55' : '#565c78');
+  }, satin);
   mic.position.set(20, 0, 9);
   mic.rotation.y = -0.4;
   group.add(mic);
@@ -204,33 +186,26 @@ function newsStand() {
 /** Arcaven: a support headset with two koi swimming round it. */
 function koiHeadset() {
   const group = new T.Group();
-  const white = gloss('#e8edf8');
-  const teal = gloss('#47cafe');
-  const headset = new T.Group();
-  const band = ring(13.6, 0.95, white, Math.PI);
-  const padding = ring(12.5, 0.6, gloss('#47a6e0'), Math.PI);
-  band.scale.z = padding.scale.z = 1.9;
-  band.position.y = padding.position.y = 14;
-  headset.add(band, padding);
-  for (const s of [-1, 1]) {
-    const cup = lying(
-      thrown([[0, -2], [5.4, -2], [6.2, -1.2], [6.2, 0.6], [5.2, 1.8], [3, 2.2], [0, 2.2]], white),
-      thrown([[0, 2.7], [2.4, 2.6], [2.7, 2.1]], gloss('#47cafe', { side: T.DoubleSide })),
-      thrown([[0, -3.4], [3.6, -3.4], [5, -2.9], [5.2, -2]], gloss('#2b3a63', { roughness: 0.8, side: T.DoubleSide })),
-    );
-    if (s < 0) cup.rotation.z = Math.PI / 2;
-    cup.position.set(s * 13, 12, 0);
-    headset.add(cup);
-  }
-  const reach = new T.CatmullRomCurve3(
-    [[-13.4, 8, 2], [-12, 4.6, 5], [-7, 3, 8], [-1, 3, 9.2]].map((p) => new T.Vector3(...p)), // prettier-ignore
-  );
-  const boom = new T.Mesh(new T.TubeGeometry(reach, 32, 0.42, 10), white);
-  const tip = new T.Mesh(new T.CapsuleGeometry(1.25, 1.6, 8, 20), teal);
-  tip.rotation.z = Math.PI / 2;
-  tip.position.set(0, 3, 9.3);
-  boom.castShadow = tip.castShadow = true;
-  headset.add(boom, tip);
+  const headset = sculpt((set) => {
+    for (let a = 0; a <= 60; a++) {
+      const angle = (a / 60) * Math.PI;
+      for (const r of [13, 14])
+        for (let z = -1; z <= 1; z++)
+          set(
+            Math.round(Math.cos(angle) * r),
+            14 + Math.round(Math.sin(angle) * r),
+            z,
+            r === 14 ? '#e8edf8' : '#47a6e0',
+          );
+    }
+    for (const s of [-1, 1]) {
+      wheel(set, Math.min(s * 11, s * 14), Math.max(s * 11, s * 14), 12, 0, 6, '#e8edf8', '#47cafe');
+      wheel(set, s * 10, s * 10, 12, 0, 5, '#2b3a63', '#2b3a63');
+    }
+    for (let i = 0; i <= 12; i++)
+      set(-13 + i, 7 - Math.round(Math.sin((i / 12) * 1.5) * 4), 3 + Math.round(i * 0.5), '#cfd8ea');
+    box(set, -1, 2, 2, 4, 8, 10, '#47cafe');
+  }, satin);
   headset.position.y = 4;
   const fish = (red) => {
     const g = new T.Group();
@@ -247,12 +222,12 @@ function koiHeadset() {
       for (const s of [-1, 1]) set(5, 1, s * 2, '#10131f');
       box(set, -1, 2, 4, 5, 0, 0, red ? '#ff8b6e' : '#9fb6e0');
       for (const s of [-1, 1]) box(set, 0, 2, -2, -2, s * 3, s * 5, '#dfe6f7');
-    }, satin, 1, 12);
+    }, satin);
     const tail = sculpt((set) => {
       for (let i = 0; i <= 5; i++)
         for (let y = -i; y <= i; y++)
           if (!(i > 3 && Math.abs(y) < 2)) set(-i, y, 0, i % 2 ? '#dfe6f7' : red ? '#ff8b6e' : '#9fb6e0');
-    }, satin, 1, 6);
+    }, satin);
     tail.position.x = -5;
     g.add(body, tail);
     g.scale.setScalar(1.15);
@@ -330,15 +305,11 @@ function teaHills() {
     0.8,
   );
   hut.position.set(-15, step(-15, 6) + 0.6, 6);
-  const puffy = flat('#eef2ff', { roughness: 0.95 });
   const clouds = [0, 1, 2].map((i) => {
-    const c = new T.Group();
-    for (const [x, y, z, r] of [[-3.6, 0, 0, 2], [0, 1.1, -0.4, 3], [3.4, 0.3, 0.3, 2.3], [1.4, -0.3, 1.4, 2]]) { // prettier-ignore
-      const puff = new T.Mesh(new T.SphereGeometry(r, 24, 18), puffy);
-      puff.position.set(x, y, z);
-      puff.scale.y = 0.72;
-      c.add(puff);
-    }
+    const c = sculpt((set) => {
+      box(set, -5, 5, 0, 1, -2, 2, '#eef2ff');
+      box(set, -2, 3, 2, 3, -1, 2, '#ffffff');
+    }, matte);
     group.add(c);
     return c;
   });
@@ -376,15 +347,10 @@ function barbell() {
     box(set, -2, 1, 1, 8, -2, -1, '#3a3e54');
   }, satin);
   const bar = new T.Group();
-  const steel = gloss('#c3c9da', { metalness: 0.35 });
   bar.add(
-    lying(
-      thrown([[0.45, -14.5], [0.45, 14.5]], steel),
-      ...[-1, 1].map((s) => {
-        const sleeve = thrown([[0, 14], [1.1, 14], [1.1, 15], [0.75, 15], [0.75, 27], [0, 27]], steel);
-        if (s < 0) sleeve.rotation.x = Math.PI;
-        return sleeve;
-      }),
+    sculpt(
+      (set) => box(set, -27, 26, 0, 0, 0, 0, (x) => (Math.abs(x) > 14 ? '#d8dce8' : x % 2 ? '#8f97b8' : '#a9b1cc')),
+      satin,
     ),
   );
   bar.position.set(0, 23, -2.5);
@@ -396,8 +362,7 @@ function barbell() {
   ];
   const plates = sizes.flatMap(([r, colour], i) =>
     [-1, 1].map((s) => {
-      const p = new T.Group();
-      p.add(plate(r + 0.3, 1.9, colour));
+      const p = sculpt((set) => wheel(set, 0, 1, 0, 0, r, colour, '#2a2c3a'), satin);
       bar.add(p);
       return { p, s, i };
     }),
@@ -410,44 +375,63 @@ function barbell() {
       plates.forEach(({ p, s, i }) => {
         const on = i === 0 ? 1 : ease(span(progress, 0.05 + i * 0.22 - 0.12, 0.05 + i * 0.22));
         p.visible = on > 0;
-        p.position.x = s * (16.2 + i * 2.3 + (1 - on) * 22);
+        p.position.x = s * (15.5 + i * 2.3 + (1 - on) * 22) - (s < 0 ? 1 : 0);
         p.rotation.x = (1 - on) * -9;
       });
     },
   };
 }
 
+/** A ring of small blocks, or part of one: `turn` is how much of the circle, starting at the top. */
+function ring(radius, thick, material, turn = Math.PI * 2) {
+  const g = new T.Group();
+  const all = 16;
+  for (let i = 0; i < Math.round((turn / (Math.PI * 2)) * all); i++) {
+    const a = Math.PI / 2 - (i / all) * Math.PI * 2;
+    const part = slab(thick * 2, thick * 2, 0.2, material, Math.cos(a) * radius, Math.sin(a) * radius, 0);
+    part.castShadow = false;
+    g.add(part);
+  }
+  return g;
+}
+
 /** Job Tracker: a board of openings and a letterbox. A letter lands, the flag goes up and the card moves. */
 function jobBoard() {
   const group = new T.Group();
-  const mesh = (w, h, d, colour, round = 0.3, steps = 2) => {
-    const m = new T.Mesh(softBox(w, h, d, round, steps), colour);
-    m.castShadow = m.receiveShadow = true;
+  const mesh = (w, h, d, colour) => {
+    const m = slab(w, h, d, colour, 0, 0, 0);
+    m.receiveShadow = true;
     return m;
   };
-  const wood = gloss('#b98552', { roughness: 0.6 });
-  const steel = gloss('#8f97b8', { metalness: 0.35 });
-  const green = gloss('#4fe0a8');
-  const amber = gloss('#ffc152');
-  const pale = gloss('#c9ccd6', { roughness: 0.8 });
-  const ink = gloss('#3a3f58', { roughness: 0.8 });
+  const wood = flat('#a8743f', { roughness: 0.75 });
+  const steel = flat('#8f97b8', { metalness: 0.35 });
+  const green = flat('#4fe0a8');
+  const amber = flat('#ffc152');
+  const pale = flat('#c9ccd6', { roughness: 0.8 });
+  const ink = flat('#3a3f58', { roughness: 0.8 });
 
   const board = new T.Group();
-  const back = mesh(48, 30, 1.2, gloss('#2f5d58', { roughness: 0.85 }), 0.5);
+  const back = mesh(48, 30, 1.2, flat('#2f5d58', { roughness: 0.85 }));
   back.position.z = -0.6;
   board.add(back);
-  for (const [w, h, x, y] of [[50, 1.8, 0, 15.2], [50, 1.8, 0, -15.2], [1.8, 32, -24.2, 0], [1.8, 32, 24.2, 0]]) { // prettier-ignore
-    const side = mesh(w, h, 2.4, wood, 0.7, 3);
+  for (const [w, h, x, y] of [
+    [50, 1.8, 0, 15.2],
+    [50, 1.8, 0, -15.2],
+    [1.8, 32, -24.2, 0],
+    [1.8, 32, 24.2, 0],
+  ]) {
+    // prettier-ignore
+    const side = mesh(w, h, 2.4, wood);
     side.position.set(x, y, 0);
     board.add(side);
   }
   const columns = [-17.4, -5.8, 5.8, 17.4];
   columns.forEach((x, i) => {
-    const title = mesh(9.6, 1.5, 0.5, [pale, gloss('#86c5ff'), amber, green][i], 0.24);
+    const title = mesh(9.6, 1.5, 0.5, [pale, flat('#86c5ff'), amber, green][i]);
     title.position.set(x, 12, 0.2);
     board.add(title);
     if (!i) return;
-    const line = mesh(0.22, 26, 0.2, gloss('#4c837b', { roughness: 0.9 }), 0.08, 1);
+    const line = mesh(0.22, 26, 0.2, flat('#4c837b', { roughness: 0.9 }));
     line.position.set(x - 5.8, -0.6, 0.1);
     board.add(line);
   });
@@ -455,9 +439,9 @@ function jobBoard() {
   board.rotation.x = -0.07;
   group.add(board);
   for (const x of [-18, 18]) {
-    const leg = thrown([[0, 0], [1, 0], [1, 0.8], [0.7, 1.2], [0.7, 9], [0, 9]], steel); // prettier-ignore
-    leg.position.set(x, 0, -9.4);
-    const foot = mesh(3, 1.1, 11, steel, 0.5, 3);
+    const leg = mesh(1.6, 9, 1.6, steel);
+    leg.position.set(x, 4.5, -9.4);
+    const foot = mesh(3, 1.1, 11, steel);
     foot.position.set(x, 0.55, -8.6);
     group.add(leg, foot);
   }
@@ -465,19 +449,23 @@ function jobBoard() {
   /** One opening. The ring shows how well it fits, `score` from 0 to 1. */
   const card = (score, strong) => {
     const g = new T.Group();
-    const paper = mesh(9.4, 6, 0.5, gloss(strong ? '#ffffff' : '#ebe8df', { roughness: 0.75 }), 0.22);
+    const paper = mesh(9.4, 6, 0.5, flat(strong ? '#ffffff' : '#ebe8df', { roughness: 0.75 }));
     g.add(paper);
-    for (const [w, y, m] of [[4.6, 1.5, ink], [3.4, 0.2, pale], [4.2, -1.5, strong ? green : pale]]) { // prettier-ignore
-      const words = mesh(w, 0.62, 0.16, m, 0.07, 1);
+    for (const [w, y, m] of [
+      [4.6, 1.5, ink],
+      [3.4, 0.2, pale],
+      [4.2, -1.5, strong ? green : pale],
+    ]) {
+      // prettier-ignore
+      const words = mesh(w, 0.62, 0.16, m);
       words.position.set(-4 + w / 2, y, 0.28);
       g.add(words);
     }
     const track = ring(1.25, 0.16, pale);
-    const mark = ring(1.25, 0.27, score > 0.55 ? green : score > 0.3 ? amber : gloss('#ff7a66'), score * Math.PI * 2);
-    mark.rotation.z = Math.PI / 2 - score * Math.PI * 2;
+    const mark = ring(1.25, 0.27, score > 0.55 ? green : score > 0.3 ? amber : flat('#ff7a66'), score * Math.PI * 2);
     track.position.set(2.7, 0.7, 0.34);
     mark.position.set(2.7, 0.7, 0.4);
-    const pin = new T.Mesh(new T.SphereGeometry(0.62, 24, 16), strong ? green : steel);
+    const pin = mesh(1, 1, 0.8, strong ? green : steel);
     pin.position.set(0, 2.6, 0.5);
     g.add(track, mark, pin);
     board.add(g);
@@ -495,34 +483,38 @@ function jobBoard() {
 
   // the letterbox: a rounded roof, a door, a slot and a flag
   const mailbox = new T.Group();
-  const post = thrown([[0, 0], [2.6, 0], [2.6, 0.5], [0.9, 1], [0.8, 11], [0, 11]], steel); // prettier-ignore
-  const outline = new T.Shape();
-  outline.moveTo(-3.8, 0);
-  outline.lineTo(3.8, 0);
-  outline.lineTo(3.8, 4);
-  outline.absarc(0, 4, 3.8, 0, Math.PI, false);
-  outline.lineTo(-3.8, 0);
-  const tin = (depth, colour) => {
-    const m = new T.Mesh(
-      new T.ExtrudeGeometry(outline, { depth, bevelEnabled: true, bevelSize: 0.35, bevelThickness: 0.35, bevelSegments: 4, curveSegments: 28 }), // prettier-ignore
-      colour,
+  const u = 0.8;
+  const shell = (z0, z1, colour, lit) =>
+    sculpt(
+      (set) =>
+        box(set, -5, 5, 0, 10, z0, z1, (x, y) => {
+          const round = y > 5 && Math.hypot(x, y - 5) > 5.3; // a stepped arch
+          if (round) return null;
+          return y === 0 || (y > 5 ? Math.hypot(x, y - 5) > 4.3 : Math.abs(x) === 5) ? lit : colour;
+        }),
+      satin,
+      u,
     );
-    m.castShadow = m.receiveShadow = true;
-    return m;
-  };
-  const body = tin(11, gloss('#2f9c78'));
-  body.position.set(0, 11, -6);
-  const door = tin(0.4, green);
-  door.scale.set(0.94, 0.94, 1);
-  door.position.set(0, 11.2, 5.5);
-  const mouth = mesh(5, 0.8, 0.4, gloss('#10131f'), 0.18);
-  mouth.position.set(0, 16, 6.25);
+  const post = sculpt(
+    (set) => {
+      box(set, -3, 3, 0, 0, -3, 3, '#5a6080');
+      box(set, -1, 1, 1, 13, -1, 1, (x, y) => (y % 4 ? '#8f97b8' : '#6d75a0'));
+    },
+    satin,
+    u,
+  );
+  const body = shell(-7, 7, '#2f9c78', '#47bd92');
+  body.position.set(0, 11.2, 0);
+  const door = shell(8, 8, '#4fe0a8', '#8af0cb');
+  door.position.set(0, 11.2, 0);
+  const mouth = mesh(5, 0.8, 0.4, flat('#10131f'));
+  mouth.position.set(0, 16, 7);
   const flag = new T.Group();
-  const stick = mesh(0.5, 6, 0.6, gloss('#ff5a45'), 0.2);
+  const stick = mesh(0.5, 6, 0.6, flat('#ff5a45'));
   stick.position.y = 3;
-  const cloth = mesh(0.5, 2.2, 3.4, gloss('#ff5a45'), 0.2);
+  const cloth = mesh(0.5, 2.2, 3.4, flat('#ff5a45'));
   cloth.position.set(0, 5.1, 1.5);
-  const hinge = new T.Mesh(new T.SphereGeometry(0.75, 24, 16), steel);
+  const hinge = mesh(1.4, 1.4, 1.4, steel);
   flag.add(stick, cloth, hinge);
   flag.position.set(4.5, 14, 1);
   mailbox.add(post, body, door, mouth, flag);
@@ -531,9 +523,8 @@ function jobBoard() {
   group.add(mailbox);
 
   const letter = new T.Group();
-  const envelope = mesh(4.6, 0.35, 3.2, gloss('#fff8e8', { roughness: 0.8 }), 0.14);
-  const seal = new T.Mesh(new T.SphereGeometry(0.5, 20, 14), gloss('#ff5a45'));
-  seal.scale.y = 0.5;
+  const envelope = mesh(4.6, 0.35, 3.2, flat('#fff8e8', { roughness: 0.8 }));
+  const seal = mesh(1, 0.6, 1, flat('#ff5a45'));
   seal.position.y = 0.2;
   letter.add(envelope, seal);
   mailbox.add(letter);
@@ -580,8 +571,8 @@ function jobBoard() {
 
 export const MODELS = {
   abondhu: scrapCart,
-  sj24: newsStand,
   arcaven: koiHeadset,
+  sj24: newsStand,
   tea: teaHills,
   iq: barbell,
   jobs: jobBoard,

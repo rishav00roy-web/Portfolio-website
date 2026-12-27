@@ -3,12 +3,14 @@ import { box, flat, rnd, sculpt, slab } from './voxel.js';
 import { clamp, follow, mix } from './util.js';
 import { createTown, fade } from './town.js';
 import { filmOf } from './film.js';
+import { createPlant } from './props.js';
 
 const T = window.THREE;
 
-export const SPACING = 150; // from one screen to the next
-export const SCREEN = { w: 66, h: 37, y: 55 };
+export const SPACING = 172; // from one screen to the next
+export const SCREEN = { w: 74, h: 41.6, y: 58.5 };
 const WALL_Z = -14;
+const PANELS = 62; // where the panelling starts, just out of sight of the sign
 const EDGE = 74; // how far the wall runs past the last screen
 
 /** Soft light spilling onto the wall around a screen. */
@@ -40,6 +42,7 @@ function createWall(from, to) {
   const wall = new T.Group();
   const width = to - from;
   const size = 16;
+  const oak = flat('#4a3140', { roughness: 0.7 });
   const cols = Math.ceil(width / size);
   const rows = 8;
   const blocks = new T.InstancedMesh(
@@ -57,18 +60,71 @@ function createWall(from, to) {
     blocks.setColorAt(i, tone.setHSL(0.64, 0.3, 0.42 + rnd(i, 3, 1) * 0.12));
   }
   blocks.frustumCulled = false;
-  const skirting = slab(width, 3, 1.4, flat('#1a1e3c'), (from + to) / 2, 1.5, WALL_Z + 0.6);
-  wall.add(blocks, skirting);
+  // panelling to waist height: a rail, a skirting board and slim battens
+  const battens = new T.InstancedMesh(
+    new T.BoxGeometry(1.1, 16, 1),
+    flat('#232949', { roughness: 0.8 }),
+    Math.floor((to - PANELS) / 10),
+  );
+  for (let i = 0; i < battens.count; i++)
+    battens.setMatrixAt(i, place.setPosition(PANELS + 5 + i * 10, 10.5, WALL_Z + 0.7));
+  battens.frustumCulled = false;
+  wall.add(
+    blocks,
+    battens,
+    slab(PANELS - from, 3, 1.4, flat('#1a1e3c'), (from + PANELS) / 2, 1.5, WALL_Z + 0.6),
+    slab(to - PANELS, 3, 1.8, oak, (to + PANELS) / 2, 1.5, WALL_Z + 0.9),
+    slab(to - PANELS, 1.5, 2, oak, (to + PANELS) / 2, 19, WALL_Z + 0.9),
+  );
   return wall;
 }
 
+/** Blocks round the picture: dark outside, a bright inner line, stepped corners, and an arm for the lamp. */
+let frames = null;
+function createFrame(w, h) {
+  const u = 0.8;
+  const X = Math.round((w / 2 + 2) / u);
+  const Y = Math.round((h / 2 + 2) / u);
+  frames ||= sculpt(
+    (set) => {
+      box(set, -X, X, -Y, Y, 0, 2, (x, y, z) => {
+        const in1 = X - Math.abs(x);
+        const in2 = Y - Math.abs(y);
+        const inner = Math.min(in1, in2);
+        if (inner > 2 || (in1 < 1 && in2 < 1)) return null;
+        if (inner === 2) return z < 2 ? '#c9a06a' : null;
+        return inner === 1 ? '#262b4e' : z === 2 ? null : '#1a1e3a';
+      });
+      for (const s of [-1, 1]) {
+        box(set, s * 13, s * 13, Y, Y + 3, 0, 1, '#262b4e');
+        box(set, s * 13, s * 13, Y + 3, Y + 3, 1, 6, '#262b4e');
+      }
+    },
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.15,
+    }),
+    u,
+  );
+  const frame = new T.Group();
+  frame.add(new T.Mesh(frames.geometry, frames.material), slab(w + 1, h + 1, 1, flat('#0b0d1c'), 0, 0, -0.4));
+  return frame;
+}
+
 /** One client site: a framed screen and its light on the wall. */
-function createScreen(x, site, halo) {
+function createScreen(x, site, halo, blank, loadPicture) {
   const group = new T.Group();
   group.position.x = x;
   const { w, h, y } = SCREEN;
-  const frame = slab(w + 2.4, h + 2.4, 2.4, flat('#0f1122'), 0, y, WALL_Z + 1);
-  const picture = new T.MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false });
+  const frame = createFrame(w, h);
+  frame.position.set(0, y, WALL_Z + 1);
+  const picture = new T.MeshBasicMaterial({
+    map: blank,
+    color: '#000000',
+    toneMapped: false,
+    fog: false,
+  });
   const light = new T.Color(site.light);
   const face = new T.Mesh(new T.PlaneGeometry(w, h), picture);
   face.position.set(0, y, WALL_Z + 2.3);
@@ -77,7 +133,13 @@ function createScreen(x, site, halo) {
   const glow = new T.Mesh(new T.PlaneGeometry(w * 2.3, h * 2.6), spill);
   glow.position.set(0, y, WALL_Z + 0.4);
 
-  group.add(glow, frame, face);
+  // the same colour pooled on the floor, and a lamp over the top
+  const pool = new T.Mesh(new T.PlaneGeometry(w * 1.9, 64), glowing(halo, { color: light, opacity: 0 }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.12, 14);
+  const lamp = slab(26, 0.7, 0.7, new T.MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false }), 0, y + h / 2 + 4.1, WALL_Z + 6.2); // prettier-ignore
+  const warm = new T.Color('#ffdcb4');
+  group.add(glow, frame, face, pool, lamp);
 
   let level = 0;
   let asked = false;
@@ -90,18 +152,17 @@ function createScreen(x, site, halo) {
     load() {
       if (asked) return;
       asked = true;
-      new T.TextureLoader().load(`img/${site.show}.webp`, (map) => {
-        map.colorSpace = T.SRGBColorSpace;
-        map.anisotropy = 8;
-        stillPicture = picture.map = map;
-        picture.needsUpdate = true;
-      });
+      loadPicture(`img/${site.show}.webp`)
+        .then((map) => (stillPicture = picture.map = map))
+        .catch(() => (asked = false)); // offline for a moment: ask again next time
     },
     /** Screens sleep in the dark and wake as he reaches them. */
     wake(amount, dt) {
       level = mix(level, stillPicture ? amount : 0, follow(5, dt));
       picture.color.setScalar(level);
       spill.opacity = level * 0.42;
+      pool.material.opacity = level * 0.3;
+      lamp.material.color.copy(warm).multiplyScalar(0.12 + level * 0.88);
     },
     /** Only the screen he is standing at plays its film; it rewinds once the screen is dark again. */
     roll(on, light) {
@@ -133,7 +194,13 @@ function createSign(halo) {
   mark.position.set(0, 52, WALL_Z + 2);
   const shadow = new T.Mesh(
     mark.geometry,
-    new T.MeshBasicMaterial({ map: tube.map, color: '#0a0b1a', transparent: true, opacity: 0.6, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      map: tube.map,
+      color: '#0a0b1a',
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    }),
   );
   shadow.position.set(1.2, 50.6, WALL_Z + 0.7);
   const light = glowing(halo, { color: '#ff4a3d' });
@@ -180,9 +247,11 @@ function createBalcony(x) {
   return balcony;
 }
 
-export function createGallery(scene, sites, weak) {
+export function createGallery(scene, sites, weak, loadPicture) {
   const halo = haloTexture();
-  const screens = sites.map((site, i) => createScreen((i + 1) * SPACING, site, halo));
+  const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); // so a screen never has to be rebuilt
+  blank.needsUpdate = true;
+  const screens = sites.map((site, i) => createScreen((i + 1) * SPACING, site, halo, blank, loadPicture));
   const wallEnd = sites.length * SPACING + EDGE;
   const endX = wallEnd + 118; // where the walk finishes, out on the balcony
   const sign = createSign(halo);
@@ -201,7 +270,13 @@ export function createGallery(scene, sites, weak) {
   // a soft pool under his feet stands in for a shadow
   const pool = new T.Mesh(
     new T.PlaneGeometry(26, 15),
-    new T.MeshBasicMaterial({ map: halo, color: '#000000', transparent: true, opacity: 0.75, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      map: halo,
+      color: '#000000',
+      transparent: true,
+      opacity: 0.75,
+      depthWrite: false,
+    }),
   );
   pool.rotation.x = -Math.PI / 2;
 
@@ -221,6 +296,12 @@ export function createGallery(scene, sites, weak) {
 
   const benches = [];
   for (let i = 3; i < sites.length; i += 4) benches.push(createBench((i + 0.5) * SPACING));
+  for (let i = 1; i < sites.length; i += 4) {
+    const plant = createPlant();
+    plant.position.set(i * SPACING + 43, 0, -2); // between one view and the next, so never behind the words
+    plant.scale.setScalar(0.92);
+    benches.push(plant);
+  }
 
   scene.add(createWall(-330, wallEnd), ceiling, sign.group, floor, pool, town, createBalcony(wallEnd));
   scene.add(...screens.map((s) => s.group), ...benches);

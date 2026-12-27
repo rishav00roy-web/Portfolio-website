@@ -35,7 +35,6 @@ export function createTown({ x = 20, width = 121 } = {}) {
     },
     lit,
     3.2,
-    0,
   );
   city.castShadow = city.receiveShadow = false;
   city.position.set(x, 14, -190);
@@ -48,7 +47,13 @@ export function createTown({ x = 20, width = 121 } = {}) {
   sky.setAttribute('position', new T.Float32BufferAttribute(points, 3));
   const stars = new T.Points(
     sky,
-    new T.PointsMaterial({ color: '#cfd8ff', size: 1.7, fog: false, transparent: true, opacity: 0.8 }),
+    new T.PointsMaterial({
+      color: '#cfd8ff',
+      size: 1.7,
+      fog: false,
+      transparent: true,
+      opacity: 0.8,
+    }),
   );
 
   const glow = fade([
@@ -58,7 +63,12 @@ export function createTown({ x = 20, width = 121 } = {}) {
   ]);
   const dusk = new T.Mesh(
     new T.PlaneGeometry(1400, 260),
-    new T.MeshBasicMaterial({ map: glow, transparent: true, fog: false, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      map: glow,
+      transparent: true,
+      fog: false,
+      depthWrite: false,
+    }),
   );
   dusk.position.set(x, 118, -230);
 

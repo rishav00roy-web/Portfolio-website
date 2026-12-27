@@ -1,5 +1,5 @@
 /* Atelier director: scrolling walks him along the showroom, one client site at a time. */
-import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
+import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch } from './util.js';
 import { scroll, setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SPACING } from './gallery.js';
@@ -7,6 +7,8 @@ import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
 import { createStumble } from './stumble.js';
 import { createButterfly } from './butterfly.js';
+import { createRuler } from './ruler.js';
+import { createCaptions } from './captions.js';
 
 const T = window.THREE;
 const SIZE = 0.62; // he is small in here, the screens are the show
@@ -26,10 +28,12 @@ function direct({ scene, cam, weak }) {
   scene.fog = new T.Fog('#0b0d1f', 190, 420);
 
   const stops = $$('.stop');
+  const captions = createCaptions(stops, (stop) => scroll.jump(scrollY + middleOf(stop)));
   const gallery = createGallery(
     scene,
     stops.map((s) => s.dataset),
     weak,
+    stage.picture,
   );
   const me = createRishav();
   me.root.scale.setScalar(SIZE);
@@ -48,8 +52,8 @@ function direct({ scene, cam, weak }) {
   });
   scene.add(me.root, butterfly.group);
 
-  const hemi = new T.HemisphereLight('#8f9be0', '#2a1c3c', 1.1);
-  const front = new T.DirectionalLight('#ffd9b8', 1.7);
+  const hemi = new T.HemisphereLight('#8f9be0', '#2a1c3c', 1.35);
+  const front = new T.DirectionalLight('#ffe2c8', 2.1);
   const screenLight = new T.PointLight('#ffffff', 5200, 190, 1.7);
   scene.add(hemi, front, front.target, screenLight);
   stage.ready([me.root, ...crew.people.map((one) => one.me.root)]);
@@ -58,10 +62,11 @@ function direct({ scene, cam, weak }) {
   const perch = $('#ask');
   const studio = $('#studio');
   const contact = $('#contact');
+  const where = createRuler([...stops, studio, contact, perch]);
 
   /* ---------- where the scroll has got to ---------- */
   const middleOf = (el) => {
-    const r = el.getBoundingClientRect();
+    const r = where(el);
     return r.top + r.height / 2 - stage.H / 2;
   };
   /** 0 at the sign, 1 at the first screen, and so on; it rests a while at each one. */
@@ -77,11 +82,20 @@ function direct({ scene, cam, weak }) {
     }
     return stops.length;
   }
-  const rest = (v) => Math.floor(v) + ease(span(v % 1, 0.22, 0.78));
+  const rest = (v) => Math.floor(v) + glide(span(v % 1, 0.16, 0.84));
 
   const lightNow = new T.Color('#ff6a55');
   const lightNext = new T.Color();
-  const him = { me, x: 0, goal: 0, speed: 0, yaw: 0, z: WALK_Z, homeZ: WALK_Z, since: 0 };
+  const him = {
+    me,
+    x: 0,
+    goal: 0,
+    speed: 0,
+    yaw: 0,
+    z: WALK_Z,
+    homeZ: WALK_Z,
+    since: 0,
+  };
   let scrolled = scrollY;
   let rate = 0; // scroll speed, in screens a second
   let place = null; // the camera's spot along the wall
@@ -89,11 +103,12 @@ function direct({ scene, cam, weak }) {
   let hopAt = -9; // he jumps for joy when you send a message
   addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   let dim = 0;
+  let heading = 0; // how far the camera turns the way it is going
   let middle = 0; // the middle of the group, counted from him
 
   function walkTo(x, dt, busy, facingRoom) {
     const before = him.x;
-    if (still || Math.abs(x - him.x) > SPACING * 3) him.x = x;
+    if (still || Math.abs(x - him.x) > SPACING * 2.6) him.x = x;
     else him.x = mix(him.x, x, follow(3.4, dt));
     const moved = him.x - before;
     him.speed = mix(him.speed, moved / Math.max(dt, 0.001), follow(12, dt));
@@ -130,23 +145,27 @@ function direct({ scene, cam, weak }) {
     const { W, H, tall } = stage;
     const at = stopAt();
     // past the last screen, out through the end of the wall
-    const outside = ease(1 - clamp((studio.getBoundingClientRect().top + H * 0.1) / (H * 1.1)));
-    const atEnd = clamp(1 - contact.getBoundingClientRect().top / (H * 0.8));
+    const outside = ease(1 - clamp((where(studio).top + H * 0.1) / (H * 1.1)));
+    const atEnd = clamp(1 - where(contact).top / (H * 0.8));
     const aim = mix(rest(at) * SPACING, gallery.endX, outside);
     if (place === null) him.x = place = aim;
+    const from = place;
     place = still ? aim : mix(place, aim, follow(7, dt));
+    const pace = (place - from) / Math.max(dt, 0.001);
+    heading = still ? 0 : mix(heading, clamp(pace / 260, -1, 1), follow(4, dt));
 
     /* camera: straight on to the wall, easing back between screens */
     const opening = 1 - ease(clamp(at)); // 1 at the sign
     const between = Math.sin((rest(at) % 1) * Math.PI) * (1 - outside);
     const far =
       (tall
-        ? (H < 700 ? 330 : 276) + opening * 16 + atEnd * 60
-        : (cam.aspect < 1.35 ? 210 : H < 480 ? 178 : 158) + atEnd * 20) +
-      between * 22;
+        ? (H < 700 ? 336 : 284) + opening * 12 + atEnd * 60
+        : (cam.aspect < 1.35 ? 214 : H < 480 ? 182 : 163) + atEnd * 20) +
+      between * 16;
     const drift = touch ? 0 : pointer.lx * 5;
-    cam.position.set(place + drift, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
-    cam.lookAt(place + drift * 0.3, 36 + outside * 4, 0);
+    cam.position.set(place + drift - heading * 9, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
+    cam.lookAt(place + drift * 0.3 + heading * 5, 37 + outside * 3, 0);
+    cam.rotateZ(heading * -0.006);
     // a wide screen sits a little higher at the start, to leave room for names; a phone rises again
     // at the end, to clear the questions
     const lift = tall
@@ -163,7 +182,10 @@ function direct({ scene, cam, weak }) {
     him.goal = homeX;
     if (!stumble.away(him)) moveHim(t, dt, homeX, facing);
     const halfView = (Math.tan((cam.fov * Math.PI) / 360) * far * W) / H;
-    const edge = { left: halfView * (tall ? 1 : 1.38) + 14, right: halfView * (tall ? 1 : 0.62) + 14 };
+    const edge = {
+      left: halfView * (tall ? 1 : 1.38) + 14,
+      right: halfView * (tall ? 1 : 0.62) + 14,
+    };
     crew.update({
       t,
       dt,
@@ -185,7 +207,10 @@ function direct({ scene, cam, weak }) {
       place,
       edge,
       // on a wide screen whoever falls lands clear of the words on the left
-      keep: { left: tall ? halfView - 9 : Math.min(40, halfView * 0.66 - 26), right: edge.right - 24 },
+      keep: {
+        left: tall ? halfView - 9 : Math.min(40, halfView * 0.66 - 26),
+        right: edge.right - 24,
+      },
       allowed: at > 0.2 && outside < 0.2 && scroll.byHand && now > scroll.jumpingUntil,
     });
     gallery.pool.position.set(homeX, 0.15, WALK_Z);
@@ -200,11 +225,13 @@ function direct({ scene, cam, weak }) {
     else lightNext.copy(nearest ? gallery.screens[nearest - 1].light : new T.Color('#ff6a55'));
     lightNow.lerp(lightNext, follow(4, dt));
     screenLight.color.copy(lightNow);
-    screenLight.position.set(place, 52, 34);
-    screenLight.intensity = 5200 * flicker;
+    // it hangs between the wall and the team: colour on the wall, their own colours on them
+    screenLight.position.set(place, 60, 13);
+    screenLight.intensity = 1900 * flicker;
+    captions.move(outside > 0.5 ? 99 : place / SPACING - 1, W);
     front.position.set(place + 40, 80, 110);
     front.target.position.set(place, 20, 0);
-    front.intensity = 1.7 * flicker;
+    front.intensity = 2.1 * flicker;
     scene.fog.near = far + mix(32, 140, outside);
     scene.fog.far = far + mix(262, 540, outside);
 
@@ -212,7 +239,7 @@ function direct({ scene, cam, weak }) {
     const sway = Math.sin(t * 0.7);
     const bob = Math.sin(t * 1.3);
     const spot = { far: tall ? 150 : 100, size: tall ? 0.8 : 0.62 };
-    const box = perch.getBoundingClientRect();
+    const box = where(perch);
     if (atEnd > 0.9 && box.top < H) {
       Object.assign(spot, {
         x: (box.right - 14) / W,
@@ -221,13 +248,17 @@ function direct({ scene, cam, weak }) {
         size: tall ? 0.6 : 0.5,
         resting: true,
       });
-    } else if (tall) Object.assign(spot, { x: 0.9 + sway * 0.02, y: 0.555 - opening * 0.35 + bob * 0.012 });
+    } else if (tall)
+      Object.assign(spot, {
+        x: 0.9 + sway * 0.02,
+        y: 0.555 - opening * 0.35 + bob * 0.012,
+      });
     else Object.assign(spot, { x: 0.94 + sway * 0.012, y: 0.44 + bob * 0.02 });
     if (stumble.blipTalking) Object.assign(spot, tall ? { x: 0.72, y: 0.27 } : { x: 0.83, y: 0.47, size: 0.9 });
     butterfly.update(t, dt, cam, spot);
 
     /* long text gets a calmer picture behind it */
-    const reading = studio.getBoundingClientRect();
+    const reading = where(studio);
     const closing = tall ? 0 : atEnd * 0.6;
     const overText = span(-reading.top, -H * 0.55, -H * 0.05) * (1 - span(H - reading.bottom, H * 0.1, H * 0.7));
     dim = mix(dim, Math.max(overText, closing), follow(8, dt));
@@ -241,5 +272,5 @@ function direct({ scene, cam, weak }) {
   }
 
   window.__desk = { me, gallery, cam, crew, stumble, him };
-  fontsReady('Ambon').then(() => loop(draw));
+  Promise.all([fontsReady('Ambon'), stage.warm()]).then(() => loop(draw));
 }

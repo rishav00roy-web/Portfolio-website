@@ -10,19 +10,35 @@
       content="How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself."
     />
     <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/case-tea.html" />
+    <link rel="icon" href="img/desk-icon.svg" />
     <meta property="og:title" content="Tea Country Holidays, a case study" />
     <meta property="og:description" content="A travel site its owner runs without calling me." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/night/img/tea.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/tea.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      document.documentElement.classList.add('js');
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
     </script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/case.css" />
+    <link rel="stylesheet" href="css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="case" data-model="tea" data-light="#6fe0d8" style="--light: #6fe0d8">
     <a class="skip" href="#story">Skip to the story</a>
@@ -30,9 +46,9 @@
     <div id="shade" aria-hidden="true"></div>
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="index.html">Rishav Roy</a>
+      <a class="mark" href="./">Rishav Roy</a>
       <nav aria-label="Main">
-        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+        <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
     <main>
@@ -156,25 +172,23 @@
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-iq.html">IQ Iron<span class="sr">, the IQ Iron Fitness case study</span></a>
-          <p>A gym’s whole register, first in one file, then on every phone.</p>
-          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+          <a class="on" href="case-iq.html" data-light="#ffc152" data-name="IQ Iron"
+            >IQ Iron<span class="sr">, the IQ Iron Fitness case study</span></a
+          >
+          <p>A gym’s whole register in one file. No internet needed.</p>
+          <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
     </main>
     <footer>
       <ul>
-        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="./">Back to the desk</a></li>
         <li><a href="work/index.html">All case studies</a></li>
       </ul>
       <a href="#top">Back to the top</a>
     </footer>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
-    <script
-      type="module"
-      src="js/case.js"
-      onerror="document.documentElement.classList.add('flat3', 'lit')"
-    ></script>
+    <script type="module" src="js/case.js" onerror="document.documentElement.classList.add('flat3', 'lit')"></script>
   </body>
 </html>

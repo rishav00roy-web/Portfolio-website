@@ -5,6 +5,8 @@ export const $$ = (selector, root = document) => [...root.querySelectorAll(selec
 export const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => t * t * (3 - 2 * t);
+/** Softer still at both ends: no jolt when a long move starts or stops. */
+export const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 /** Where v sits between a and b, from 0 to 1. */
 export const span = (v, a, b) => clamp((v - a) / (b - a));
 

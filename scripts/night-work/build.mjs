@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { cases, groups } from './cases.mjs';
 
 const night = join(dirname(fileURLToPath(import.meta.url)), '../../public/night');
-const site = 'https://byrishav.online/night/work/';
+const site = 'https://byrishav.online/work/';
 const pageOf = (one) => one.page ?? `${one.slug}.html`;
 mkdirSync(join(night, 'work'), { recursive: true });
 
@@ -30,26 +30,44 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:url" content="${site}${path}" />
-    <meta property="og:image" content="${image ? `${site}img/${image}.webp` : 'https://byrishav.online/night/og.jpg'}" />
+    <meta property="og:image" content="${image ? `${site}img/${image}.webp` : 'https://byrishav.online/og.jpg'}" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <link rel="icon" href="../img/desk-icon.svg" />
     <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../css/fonts.css" />
     <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/work.css" />${extra}
+    <link rel="stylesheet" href="../css/work.css" />
+    <link rel="stylesheet" href="../css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>${extra}
   </head>
   <body class="paper">
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
-      <a class="mark" href="../index.html">Rishav Roy</a>
+      <a class="mark" href="../">Rishav Roy</a>
       <nav aria-label="Main">
         <a href="index.html"${path ? '' : ' aria-current="page"'}>Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../index.html#contact">Contact</a>
+        ><a href="../#contact">Contact</a>
       </nav>
     </header>
     <main id="main">
 ${body}
     </main>
+    <script type="module" src="../js/paper.js"></script>
   </body>
 </html>
 `;
@@ -62,10 +80,15 @@ cases.forEach((one, i) => {
   if (one.page) return;
   const after = cases[(i + 1) % cases.length];
   for (const file of [one.image, one.phone && `${one.image}-phone`].filter(Boolean))
-    if (!existsSync(join(night, 'work/img', `${file}.webp`))) throw new Error(`${one.slug}: missing work/img/${file}.webp`);
+    if (!existsSync(join(night, 'work/img', `${file}.webp`)))
+      throw new Error(`${one.slug}: missing work/img/${file}.webp`);
 
   const links = [
-    one.live && out(one.live, `Visit ${host(one.live).endsWith('vercel.app') ? 'the live site' : host(one.live)}`),
+    one.live &&
+      out(
+        one.live,
+        one.liveLabel ?? `Visit ${host(one.live).endsWith('vercel.app') ? 'the live site' : host(one.live)}`,
+      ),
     one.code && out(one.code, one.codeLabel ?? 'Read the code'),
   ].filter(Boolean);
 
@@ -95,9 +118,9 @@ ${links.length ? `            <p class="links">${links.join('')}</p>\n` : ''}${
           <div class="prose">
             <h2>The problem</h2>
             ${paragraphs(one.problem)}
-            <h2>What I built</h2>
+            <h2>${escape(one.builtTitle ?? 'What I built')}</h2>
             ${paragraphs(one.built)}
-            <h2>Choices that mattered</h2>
+            <h2>${escape(one.choicesTitle ?? 'Choices that mattered')}</h2>
             <dl class="choices">
 ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt><dd>${escape(text)}</dd></div>`).join('\n')}
             </dl>${one.learned ? `\n            <h2>What I took from it</h2>\n            <p>${escape(one.learned)}</p>` : ''}
@@ -105,7 +128,7 @@ ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="${pageOf(after)}"><span>Next</span>${escape(after.name)}</a>
+        <a class="after-next" href="${pageOf(after)}" data-light="${after.light}" data-name="${escape(after.name)}"><span>Next</span>${escape(after.name)}</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>`,
     }),
@@ -114,7 +137,7 @@ ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt>
 
 /* ---------- the list ---------- */
 const row = (one) => `            <li>
-              <a href="${pageOf(one)}" style="--light: ${one.light}">
+              <a href="${pageOf(one)}" data-light="${one.light}" data-name="${escape(one.name)}" style="--light: ${one.light}">
                 <span class="thumb">${one.image ? picture(one, '(max-width: 860px) 38vw, 260px', false) : `<i aria-hidden="true">${escape(one.name)}</i>`}</span>
                 <span class="text"><b>${escape(one.name)}</b><span>${escape(one.kind)}</span></span>
               </a>
@@ -123,7 +146,8 @@ writeFileSync(
   join(night, 'work', 'index.html'),
   page({
     title: 'Case studies by Rishav Roy',
-    description: 'Every website and web app Rishav Roy has built: the problem, what was made and the choices behind it.',
+    description:
+      'Every website and web app Rishav Roy has built: the problem, what was made and the choices behind it.',
     path: '',
     body: `      <div class="case-top">
         <h1>Case studies</h1>
@@ -134,7 +158,10 @@ ${groups
     (group) => `      <section class="shelf">
         <div class="shelf-top"><h2>${escape(group.title)}</h2><p>${escape(group.note)}</p></div>
         <ul>
-${cases.filter((one) => one.group === group.id).map(row).join('\n')}
+${cases
+  .filter((one) => one.group === group.id)
+  .map(row)
+  .join('\n')}
         </ul>
       </section>`,
   )

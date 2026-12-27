@@ -15,11 +15,35 @@ const CAPITALS = { height: 0.815, middle: 0.286 };
 /** The title card is a word typed on coral; every other id is a picture in img/. */
 export const TITLE = 'title';
 
+/** A raised edge round the glass, a chin with a maker's mark and a light, and a lamp bar on top. */
+function createBezel(black) {
+  const front = new T.Group();
+  const edge = flat('#2c3052', { roughness: 0.35 });
+  const light = (w, h, colour, x, y, z) => {
+    const part = slab(w, h, 0.3, new T.MeshBasicMaterial({ color: colour, toneMapped: false }), x, y, z);
+    part.castShadow = false;
+    return part;
+  };
+  front.add(
+    slab(46.8, 0.8, 2.3, edge, 0, 33.2, -0.1),
+    slab(46.8, 1.7, 2.3, edge, 0, 5.75, -0.1),
+    slab(0.8, 26, 2.3, edge, -23, 19.5, -0.1),
+    slab(0.8, 26, 2.3, edge, 23, 19.5, -0.1),
+    light(0.6, 0.6, '#d8ea3e', -20.8, 5.7, -1.2),
+    slab(3.4, 0.5, 0.4, flat('#c9cde2', { roughness: 0.3 }), 0, 5.7, -1.15),
+    // the lamp bar and the clip that holds it
+    slab(27, 1.2, 1.5, black, 0, 34.4, -1.5),
+    slab(3.4, 2.4, 2.6, edge, 0, 34.1, 0.2),
+    light(25.4, 0.36, '#ffd9b0', 0, 33.86, -2.2),
+  );
+  return front;
+}
+
 /** `detail` 1.5 is sharp; 1 is lighter for machines without a graphics chip. */
 export function createMonitor(detail = 1.5) {
   const group = new T.Group();
   const black = flat('#15161f');
-  group.add(slab(46, 27, 1.6, black, 0, 19.5, 0), createMonitorBack());
+  group.add(slab(46, 27, 1.6, black, 0, 19.5, 0), createBezel(black), createMonitorBack());
 
   const canvas = document.createElement('canvas');
   canvas.width = W * detail;

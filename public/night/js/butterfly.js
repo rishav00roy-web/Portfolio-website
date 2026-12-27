@@ -1,26 +1,21 @@
 /* The butterfly. Its flight is worked out by a small Blood program (native/blood-butterfly). */
-import { flat, slab } from './voxel.js';
+import { flat, sculpt, slab } from './voxel.js';
 import { still } from './util.js';
 
 const T = window.THREE;
-const WING = 'M0 .3C1 3.4 3.2 5.2 4.9 4.5 5.8 4 4.7 1.3 3.3 .4 4.6 -.4 4.2 -2.9 3 -3.9 1.8 -4.6 .9 -1.6 0 -.3Z';
-
-/** Turn the outline above into a thin, soft-edged wing that lies flat. */
-function traceWing() {
-  const numbers = WING.match(/-?\d*\.?\d+/g).map(Number);
-  const shape = new T.Shape();
-  shape.moveTo(numbers[0], numbers[1]);
-  for (let i = 2; i < numbers.length; i += 6) shape.bezierCurveTo(...numbers.slice(i, i + 6));
-  const wing = new T.ExtrudeGeometry(shape, {
-    depth: 0.06,
-    curveSegments: 14,
-    bevelThickness: 0.05,
-    bevelSize: 0.06,
-    bevelSegments: 2,
-  });
-  wing.rotateX(-Math.PI / 2).scale(0.84, 0.84, 0.84);
-  return wing;
-}
+const WING = [
+  '...1.....11.',
+  '.1..1..11111',
+  '1....1111111',
+  '1..111112211',
+  '1.1111122211',
+  '111111112211',
+  '1111111111..',
+  '1..11111111.',
+  '1...1122111.',
+  '1....11111..',
+  '......111...',
+];
 
 /** Move `pos` towards a target like a weight on a spring. JavaScript first, Blood once it has loaded. */
 function createFlight(pos, speed) {
@@ -57,22 +52,25 @@ function createFlight(pos, speed) {
 }
 
 export function createButterfly() {
-  const paint = flat('#ff5a45', { emissive: '#ff4a3d', emissiveIntensity: 0.4, side: T.DoubleSide });
-  const cream = flat('#fff3e2', { emissive: '#ffb9a4', emissiveIntensity: 0.35 });
-  const outline = traceWing();
+  const paint = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.6,
+    emissive: '#ff4a3d',
+    emissiveIntensity: 0.4,
+  });
   const wing = (side) => {
-    const mesh = new T.Mesh(outline, paint);
-    mesh.scale.x = side;
-    // a pale spot on each half
-    for (const [x, z, w, d] of [
-      [3, -2.6, 0.52, 0.42],
-      [2.25, 2.1, 0.42, 0.52],
-    ]) {
-      const spot = new T.Mesh(new T.SphereGeometry(1, 20, 12), cream);
-      spot.scale.set(w, 0.14, d);
-      spot.position.set(x, 0, z);
-      mesh.add(spot);
-    }
+    const mesh = sculpt(
+      (set) => {
+        WING.forEach((row, y) =>
+          [...row].forEach((c, x) => {
+            if (c !== '.' && x) set(side * x, 0, y - 5, c === '2' ? '#fff3e2' : '#ff5a45');
+          }),
+        );
+      },
+      paint,
+      0.42,
+    );
+    mesh.castShadow = mesh.receiveShadow = false;
     return mesh;
   };
   const group = new T.Group();

@@ -1,30 +1,14 @@
 # byrishav.online — Personal Portfolio
 
-A high-performance portfolio website built with **Next.js 16**, **Tailwind CSS 4**, and **Framer Motion**. Deployed on **Vercel**.
+Rishav at his desk, in 3D blocks. Plain HTML, CSS and JavaScript modules with three.js; a wall that breaks apart in
+**Rust** and a butterfly that flies in **Blood**, both as WebAssembly. A small **Next.js** app serves the pages and runs
+Psunk, the AI. Deployed on **Vercel**.
+
+How it fits together and how to change things: [night-native/README.md](night-native/README.md).
 
 ## Live Site
 
 [byrishav.online](https://byrishav.online)
-
-## Tech Stack
-
-- **Framework**: Next.js 16 (App Router)
-- **Styling**: Tailwind CSS 4
-- **Animations**: Framer Motion + Lenis smooth scroll
-- **Icons**: Lucide React
-- **Deployment**: Vercel
-- **Domain**: Hostinger
-
-## Features
-
-- Scroll-linked parallax hero with mouse tilt
-- Interactive project case studies
-- Kinetic background grid
-- Command menu (⌘K)
-- Fully responsive design
-- SEO optimized with structured data (JSON-LD)
-- OG image and Twitter cards
-- Sitemap and robots.txt
 
 ## Getting Started
 

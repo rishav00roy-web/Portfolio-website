@@ -1,24 +1,24 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { MetadataRoute } from "next";
-import { allCaseStudies } from "@/lib/projectsData";
 import { SITE_URL } from "@/lib/schema";
 
-/**
- * Bump this when page content actually changes. A lastModified of
- * `new Date()` stamps every URL as freshly edited on every build, which
- * teaches crawlers to ignore the field altogether.
- */
-const CONTENT_UPDATED = new Date("2026-11-06");
+/** Bump this when the words on the pages change. A fresh date on every build teaches crawlers to ignore it. */
+const CONTENT_UPDATED = new Date("2026-12-28");
+const NIGHT = join(process.cwd(), "public/night");
+const pagesIn = (folder: string) => readdirSync(join(NIGHT, folder)).filter((f) => f.endsWith(".html") && f !== "index.html");
+
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const page = (path: string, priority: number) => ({ url: `${SITE_URL}${path}`, lastModified: CONTENT_UPDATED, priority });
   return [
-    { url: SITE_URL, lastModified: CONTENT_UPDATED, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE_URL}/atelier`, lastModified: CONTENT_UPDATED, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/projects`, lastModified: CONTENT_UPDATED, changeFrequency: "monthly", priority: 0.8 },
-    ...allCaseStudies.map((caseStudy) => ({
-      url: `${SITE_URL}/projects/${caseStudy.slug}`,
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: "yearly" as const,
-      priority: 0.7,
-    })),
+    page("/", 1),
+    page("/atelier", 0.9),
+    page("/work/index.html", 0.8),
+    ...pagesIn(".")
+      .filter((f) => f.startsWith("case-"))
+      .map((f) => page(`/${f}`, 0.8)),
+    ...pagesIn("work").map((f) => page(`/work/${f}`, 0.6)),
   ];
 }

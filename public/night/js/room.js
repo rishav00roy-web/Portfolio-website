@@ -1,82 +1,29 @@
 /* His room: desk, walls, window, props and every light.
    It has a front side (he faces us) and a back side (we look over his shoulder). */
-import { box, flat, rnd, sculpt, slab, softBox } from './voxel.js';
-import { clamp } from './util.js';
+import { box, flat, sculpt, slab } from './voxel.js';
 import { createMonitor } from './monitor.js';
+import { createBot } from './psunk-bot.js';
 import { createTown } from './town.js';
 import { createWall } from './wall.js';
 import { createChair, createHelmet, createMug, createPlant, createShelf } from './props.js';
+import {
+  createDesk,
+  createKeyboard,
+  createMat,
+  createMouse,
+  createNotebook,
+  createSteam,
+  createTower,
+  DESK_TOP,
+} from './setup.js';
 
 const T = window.THREE;
-const blocks = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+const blocks = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.75,
+});
 
-/* ---------- things on and around the desk ---------- */
-
-function createDesk() {
-  const desk = new T.Group();
-  const top = sculpt(
-    (set) => box(set, -21, 21, 0, 0, 0, 13, (x, y, z) => (rnd(x >> 2, 0, z) > 0.5 ? '#4a3140' : '#543847')),
-    blocks,
-    2,
-  );
-  top.position.set(0, 25.6, 13);
-  const legs = [-39, 39].map((x) => slab(3, 25, 24, flat('#241b2c'), x, 12.4, 26));
-  desk.add(top, ...legs, createMouse());
-  return desk;
-}
-
-/** A mouse: a low dome with a split down the front and a lit wheel. */
-function createMouse() {
-  const mouse = new T.Group();
-  const dome = new T.Mesh(
-    new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-    flat('#2a2d3f', { roughness: 0.35 }),
-  );
-  dome.scale.set(1.75, 1.7, 2.8);
-  dome.castShadow = true;
-  const wheel = new T.Mesh(
-    new T.CylinderGeometry(0.42, 0.42, 0.34, 20),
-    new T.MeshBasicMaterial({ color: '#ff5a45' }),
-  );
-  wheel.rotation.z = Math.PI / 2;
-  wheel.position.set(0, 1.42, -1.2);
-  mouse.add(dome, wheel);
-  mouse.position.set(18, 26.62, 18);
-  return mouse;
-}
-
-const KEYS = { rows: 5, cols: 14 };
-
-function createKeyboard() {
-  const group = new T.Group();
-  group.position.set(0, 27.1, 17.4);
-  group.add(slab(25, 0.9, 9.4, flat('#14151d'), 0, 0, 0));
-  const caps = new T.InstancedMesh(
-    softBox(1.35, 0.8, 1.35, 0.24),
-    new T.MeshBasicMaterial(),
-    KEYS.rows * KEYS.cols,
-  );
-  const place = new T.Matrix4();
-  const colour = new T.Color();
-  const each = (draw) => {
-    for (let i = 0; i < caps.count; i++) draw(i, i % KEYS.cols, Math.floor(i / KEYS.cols));
-  };
-  each((i, col, row) => caps.setMatrixAt(i, place.setPosition((col - 6.5) * 1.68, 0.75, (row - 2) * 1.72)));
-  group.add(caps);
-
-  return {
-    group,
-    /** A wave of colour over the keys. `on` (0 to 1) switches them on from left to right. */
-    glow(t, on, hue, spread, saturation) {
-      each((i, col, row) => {
-        const wave = Math.sin(col * 0.5 + row * 0.35 - t * 2.4) * 0.5 + 0.5;
-        const lit = clamp(on * 2.6 - (col / KEYS.cols) * 1.6);
-        caps.setColorAt(i, colour.setHSL(hue + wave * spread, saturation, (0.42 + 0.2 * wave) * lit));
-      });
-      caps.instanceColor.needsUpdate = true;
-    },
-  };
-}
+/* ---------- things around the desk ---------- */
 
 function createRug() {
   const rug = sculpt(
@@ -84,7 +31,7 @@ function createRug() {
       box(set, -15, 15, 0, 0, -6, 6, (x, y, z) => {
         if (Math.abs(x) === 15 && z % 2) return null; // the fringe
         const band = Math.abs(z);
-        return band === 4 ? '#ff5a45' : band === 2 ? '#8a3f7d' : '#3a2f63';
+        return band === 5 ? '#c9473f' : band === 6 ? '#2c2552' : '#352b5c';
       }),
     blocks,
     2.4,
@@ -111,7 +58,12 @@ function createShelfGlow() {
   map.colorSpace = T.SRGBColorSpace;
   const glow = new T.Mesh(
     new T.PlaneGeometry(120, 58),
-    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+    new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
   );
   glow.position.set(-108, 44, -60);
   return glow;
@@ -167,7 +119,14 @@ function createLights(scene) {
   const { front, key, rim, cool, glow, wash } = lights;
   front.castShadow = true;
   front.shadow.mapSize.set(1536, 1536);
-  Object.assign(front.shadow.camera, { left: -72, right: 72, top: 78, bottom: -52, near: 20, far: 280 });
+  Object.assign(front.shadow.camera, {
+    left: -72,
+    right: 72,
+    top: 78,
+    bottom: -52,
+    near: 20,
+    far: 280,
+  });
   front.shadow.bias = -0.0008;
   front.shadow.normalBias = 0.6;
   front.shadow.radius = 4;
@@ -194,7 +153,7 @@ export function createRoom(scene, weak) {
   scene.add(floor);
 
   const wall = createWall(flat('#30365f', { roughness: 0.95 }));
-  const town = createTown({ width: 261 });
+  const town = createTown();
   const hung = new T.Group(); // everything fixed to the wall leaves with it
   const shelf = createShelf();
   const shelfGlow = createShelfGlow();
@@ -208,9 +167,22 @@ export function createRoom(scene, weak) {
 
   const monitor = createMonitor(weak ? 1 : 1.5);
   const keyboard = createKeyboard();
+  const mat = createMat();
+  const mouse = createMouse();
+  const notebook = createNotebook();
   const mug = createMug();
+  const steam = createSteam();
   const helmet = createHelmet();
-  desk.add(monitor.group, keyboard.group, mug, helmet);
+  const tower = createTower();
+  const bot = createBot();
+  mug.add(steam);
+  keyboard.group.position.y = DESK_TOP + 0.62;
+  tower.group.position.set(-21, 1.2, 29);
+  desk.add(monitor.group, mat, keyboard.group, mouse, notebook, mug, helmet, tower.group, bot.root);
+  const onDesk = (thing, x, z, turn = 0, y = DESK_TOP) => {
+    thing.position.set(x, y, z);
+    thing.rotation.y = turn;
+  };
   const lights = createLights(scene);
 
   /** Swap the furniture round while the screen fills the window. */
@@ -219,30 +191,61 @@ export function createRoom(scene, weak) {
     const { key } = lights;
     front.visible = !back;
     rear.visible = back;
-    keyboard.group.position.x = back ? -14 : 0;
+    tower.group.visible = !back;
+    // in the first view the shelf hangs over the desk, clear of his name; later the words need that side
+    const over = side === 'intro';
+    shelf.position.set(over ? -42 : -108, over ? 84 : 75, -55);
+    shelfGlow.position.set(over ? -42 : -108, over ? 53 : 44, -60);
+    // he works a little to one side when we look over his shoulder, so his things move with him
+    const middle = back ? -14 : 0;
+    keyboard.group.position.set(side === 'front' ? 0 : middle + 2, DESK_TOP + 0.62, 20);
+    bot.root.scale.setScalar(side === 'front' ? 0.86 : 1);
+    onDesk(mat, middle, 22.4, 0, DESK_TOP + 0.16);
+    onDesk(mouse, middle - 16.5, 20, 0.1, DESK_TOP + 0.55);
     if (side === 'intro') {
-      monitor.group.position.set(-16, 26.6, 24);
-      monitor.group.rotation.y = -2.78;
+      monitor.group.position.set(-9, DESK_TOP, 25);
+      monitor.group.rotation.y = -2.9;
       key.position.set(-10, 50, 32);
       key.target.position.set(14, 22, 62);
-      helmet.position.x = 33;
-      mug.position.x = 14;
+      onDesk(helmet, 25.5, 25, 0.35, 27);
+      onDesk(mug, 13.5, 33, 0.6, 27);
+      onDesk(notebook, 1, 36, 0.12);
+      onDesk(bot.root, -37, 33, 0.28);
     } else if (back) {
-      monitor.group.position.set(0, 26.6, 37);
+      monitor.group.position.set(0, DESK_TOP, 37);
       monitor.group.rotation.y = 0;
       key.position.set(0, 47, 33);
       key.target.position.set(0, 44, 0);
-      helmet.position.x = -31;
-      mug.position.x = 21;
+      onDesk(helmet, -36, 30, 2.6, 27);
+      onDesk(mug, 15.5, 32.5, 2.4, 27);
+      onDesk(notebook, 14.5, 23.5, 0.22);
+      onDesk(bot.root, 25, 32, 2.75);
     } else {
-      monitor.group.position.set(-29, 26.6, 26);
+      monitor.group.position.set(-29, DESK_TOP, 26);
       monitor.group.rotation.y = -0.92;
       key.position.set(-24, 50, 21);
       key.target.position.set(2, 42, 0);
-      helmet.position.x = 31;
-      mug.position.x = -21;
+      onDesk(helmet, 36, 26, 0.5, 27);
+      onDesk(mug, -20, 32, 0.4, 27);
+      onDesk(notebook, 28, 19, -0.1);
+      onDesk(bot.root, 18, 22, 0.05);
     }
   }
 
-  return { arrange, chair: createChair(), hung, keyboard, lights, monitor, shelf, shelfGlow, strip, town, wall };
+  return {
+    arrange,
+    bot,
+    chair: createChair(),
+    hung,
+    keyboard,
+    lights,
+    monitor,
+    shelf,
+    shelfGlow,
+    steam,
+    strip,
+    tower,
+    town,
+    wall,
+  };
 }

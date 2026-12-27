@@ -150,9 +150,9 @@ export function createCrew(scene, size, floorZ) {
         const shown = visible && (!crowded || one === turn);
         one.tag.classList.toggle('on', shown);
         if (!shown) continue;
-        const reach = W - 18 - one.tag.firstElementChild.offsetWidth / 2;
+        const reach = W - (phone ? 18 : 122) - one.tag.firstElementChild.offsetWidth / 2;
         // alone under the group, a name also keeps clear of the buttons on the left
-        const least = crowded ? W - reach - 18 + W * 0.5 : 0;
+        const least = crowded ? one.tag.firstElementChild.offsetWidth / 2 + W * 0.5 : 0;
         const x = phone ? reach : Math.min(Math.max(across(one.x), least), reach);
         const y = phone ? title.getBoundingClientRect().top + 8 : Math.min(((1 - spot.y) / 2) * H, H - 46);
         one.tag.style.transform = `translate(${x}px, ${y}px)`;

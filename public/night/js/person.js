@@ -10,8 +10,6 @@ const matte = (roughness) => new T.MeshStandardMaterial({ vertexColors: true, ro
 export const cloth = matte(0.85);
 export const skin = matte(0.7);
 export const hair = matte(0.8);
-// people are rounder than furniture
-for (const material of [cloth, skin, hair]) material.userData.soft = 16;
 
 /** Two mouths, one shown at a time: a closed smile and an open one. */
 export function mouths(lipColour = '#84473a') {
@@ -65,9 +63,8 @@ export function addEyes(g) {
   for (const s of [-1, 1]) {
     const e = new T.Group();
     e.position.set(s * 3 * U, 5.5 * U, 5.5 * U + 0.12);
-    const iris = new T.Mesh(new T.SphereGeometry(1, 24, 16), ink);
-    iris.scale.set(U * 0.56, U * 1.02, 0.34);
-    e.add(iris);
+    e.add(slab(U * 1.05, U * 2, 0.4, ink, 0, 0, 0));
+    e.children[0].castShadow = false;
     const d = slab(0.62, 0.62, 0.1, dot, 0.42, 0.95, 0.24);
     d.castShadow = false;
     e.add(d);
@@ -91,13 +88,41 @@ const STAND = {
 };
 const SIT = { ...STAND, y0: SEAT, legR: [-1.5, 0.1, 0], legL: [-1.5, -0.1, 0] };
 const POSES = {
-  type: { ...SIT, spine: [0.06, 0, 0], head: [0.04, 0, 0], armR: [-1.22, 0, 0.16], armL: [-1.22, 0, -0.16] },
-  hello: { ...SIT, spine: [-0.03, 0, 0.03], head: [-0.04, 0, -0.07], armR: [-0.35, 0, -2.2], armL: [-1.1, 0, -0.16] },
-  listen: { ...SIT, head: [0, 0, 0.03], armR: [-1.12, 0, 0.2], armL: [-1.12, 0, -0.2] },
+  type: {
+    ...SIT,
+    spine: [0.06, 0, 0],
+    head: [0.04, 0, 0],
+    armR: [-1.22, 0, 0.16],
+    armL: [-1.22, 0, -0.16],
+  },
+  hello: {
+    ...SIT,
+    spine: [-0.03, 0, 0.03],
+    head: [-0.04, 0, -0.07],
+    armR: [-0.35, 0, -2.2],
+    armL: [-1.1, 0, -0.16],
+  },
+  listen: {
+    ...SIT,
+    head: [0, 0, 0.03],
+    armR: [-1.12, 0, 0.2],
+    armL: [-1.12, 0, -0.2],
+  },
   stand: STAND,
   walk: STAND,
-  wave: { ...STAND, spine: [0, 0, 0.04], head: [-0.03, 0, -0.08], armR: [-0.35, 0, -2.2], armL: [0, 0, 0.16] },
-  point: { ...STAND, spine: [0, 0, 0.03], head: [0, 0, -0.04], armR: [0.25, 0, -1.75] },
+  wave: {
+    ...STAND,
+    spine: [0, 0, 0.04],
+    head: [-0.03, 0, -0.08],
+    armR: [-0.35, 0, -2.2],
+    armL: [0, 0, 0.16],
+  },
+  point: {
+    ...STAND,
+    spine: [0, 0, 0.03],
+    head: [0, 0, -0.04],
+    armR: [0.25, 0, -1.75],
+  },
   // flat on their front, one arm out, looking up
   fall: {
     ...STAND,
@@ -170,31 +195,51 @@ export function createPerson(parts, beat = 0) {
   const now = Object.fromEntries(JOINTS.map((j) => [j, [...POSES.type[j]]]));
   const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
 
+  const extra = Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]])); // reused, so nothing is thrown away
+
   /** The small movements on top of a pose. */
   function life(t) {
-    const extra = Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]]));
+    for (const j of JOINTS) extra[j][0] = extra[j][1] = extra[j][2] = 0;
+    const { armR, armL, legR, legL, spine: back, head } = extra;
     if (pose === 'type') {
       // bursts of typing with short pauses, like a person
       const busy = Math.sin(t * 0.9) + Math.sin(t * 0.37) > -0.7 ? 1 : 0;
-      extra.armR = [Math.max(0, Math.sin(t * 17)) * -0.09 * busy, Math.sin(t * 2.3) * 0.07, 0];
-      extra.armL = [Math.max(0, Math.sin(t * 14 + 1.7)) * -0.09 * busy, Math.sin(t * 1.9 + 1) * 0.07, 0];
-      extra.head = [Math.sin(t * 1.1) * 0.02, Math.sin(t * 0.6) * 0.05, 0];
-      return extra;
+      armR[0] = Math.max(0, Math.sin(t * 17)) * -0.09 * busy;
+      armR[1] = Math.sin(t * 2.3) * 0.07;
+      armL[0] = Math.max(0, Math.sin(t * 14 + 1.7)) * -0.09 * busy;
+      armL[1] = Math.sin(t * 1.9 + 1) * 0.07;
+      head[0] = Math.sin(t * 1.1) * 0.02;
+      head[1] = Math.sin(t * 0.6) * 0.05;
+      return;
     }
     if (pose === 'hello' || pose === 'wave') {
-      extra.armR[2] = Math.sin(t * 8) * 0.24;
-      extra.head[2] = Math.sin(t * 2) * 0.03;
+      armR[2] = Math.sin(t * 8) * 0.24;
+      head[2] = Math.sin(t * 2) * 0.03;
     } else if (pose === 'listen') {
-      extra.head = [Math.sin(t * 0.8) * 0.02, Math.sin(t * 0.5) * 0.06, 0];
+      head[0] = Math.sin(t * 0.8) * 0.02;
+      head[1] = Math.sin(t * 0.5) * 0.06;
+    } else if (pose === 'stand') {
+      // the weight goes slowly from one leg to the other
+      const lean = Math.sin(t * 0.55);
+      back[2] = lean * 0.025;
+      head[2] = lean * -0.03;
+      armR[2] = Math.sin(t * 1.05) * -0.02;
+      armL[2] = Math.sin(t * 1.05) * 0.02;
     }
+    if (gait < 0.002) return;
+    // arms trail the legs a little, shoulders turn against the hips and the head stays level
     const swing = Math.sin(stride) * gait;
-    extra.legR[0] += swing * 0.72;
-    extra.legL[0] -= swing * 0.72;
-    extra.armR[0] -= swing * 0.62;
-    extra.armL[0] += swing * 0.62;
-    extra.spine[0] += 0.05 * gait;
-    extra.spine[2] += swing * 0.035;
-    return extra;
+    const trail = Math.sin(stride - 0.35) * gait;
+    legR[0] += swing * 0.72;
+    legL[0] -= swing * 0.72;
+    armR[0] -= trail * 0.62;
+    armL[0] += trail * 0.62;
+    back[0] += (0.06 + Math.cos(stride * 2) * 0.012) * gait;
+    back[1] += trail * 0.13;
+    back[2] += swing * 0.035;
+    head[0] -= 0.05 * gait;
+    head[1] -= trail * 0.11;
+    head[2] -= swing * 0.03;
   }
 
   return {
@@ -228,13 +273,17 @@ export function createPerson(parts, beat = 0) {
       const t = seconds + beat;
       const target = POSES[pose];
       const k = 1 - Math.exp(-dt * 9);
-      for (const j of JOINTS) now[j] = now[j].map((v, i) => mix(v, target[j][i], k));
+      for (const j of JOINTS) for (let i = 0; i < 3; i++) now[j][i] = mix(now[j][i], target[j][i], k);
       hipHeight = mix(hipHeight, target.y0, k);
       gait = mix(gait, pose === 'walk' ? 1 : 0, k);
       squash *= 1 - k;
 
-      const extra = life(t);
-      for (const j of JOINTS) joints[j].rotation.set(...now[j].map((v, i) => v + extra[j][i]));
+      life(t);
+      for (const j of JOINTS) {
+        const [a, b, c] = now[j];
+        const e = extra[j];
+        joints[j].rotation.set(a + e[0], b + e[1], c + e[2]);
+      }
       hips.position.y = hipHeight + Math.abs(Math.cos(stride)) * gait * 1.1;
       const breath = 1 + Math.sin(t * 2.1) * 0.008 - squash * 0.22;
       body.scale.set(2 - breath, breath, 2 - breath);

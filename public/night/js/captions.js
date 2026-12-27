@@ -1,0 +1,55 @@
+/* The words beside each screen. They stay put on the left and travel with the wall: in from the right as
+   a screen arrives, out to the left as it goes, so the page only ever moves one way. */
+import { $, clamp, ease } from './util.js';
+
+const CLEAR = 0.1; // how far from a screen its words stay fully there
+const GONE = 0.44;
+
+export function createCaptions(stops, goTo) {
+  const all = stops.map((stop) => {
+    const copy = $('.copy', stop);
+    copy.addEventListener('focusin', (e) => {
+      if (e.target.matches(':focus-visible') && copy.style.pointerEvents === 'none') goTo(stop);
+    });
+    return { copy, lines: [...copy.children], shown: null };
+  });
+  const map = document.createElement('nav');
+  map.className = 'map';
+  map.setAttribute('aria-label', 'Sites on the wall');
+  const marks = stops.map((stop) => {
+    const mark = document.createElement('button');
+    mark.type = 'button';
+    mark.style.setProperty('--light', stop.dataset.light);
+    mark.innerHTML = `<span>${$('h3', stop).innerHTML}</span>`;
+    mark.addEventListener('click', () => goTo(stop));
+    map.append(mark);
+    return mark;
+  });
+  document.body.append(map);
+  let current = -1;
+
+  return {
+    /** `spot` is where the camera is, counted in screens: 0 at the first one. */
+    move(spot, width) {
+      all.forEach((one, i) => {
+        const off = spot - i;
+        const k = ease(clamp((Math.abs(off) - CLEAR) / (GONE - CLEAR)));
+        if (k === 1 && one.shown === 0) return;
+        one.shown = 1 - k;
+        one.copy.style.opacity = one.shown.toFixed(3);
+        one.copy.style.pointerEvents = k > 0.4 ? 'none' : 'auto';
+        const reach = Math.sign(off) * -k * Math.min(width * 0.16, 200);
+        // each line trails the one above it a little
+        one.lines.forEach((line, n) => {
+          line.style.transform = `translate3d(${(reach * (1 + n * 0.22)).toFixed(1)}px, 0, 0)`;
+        });
+      });
+      const near = Math.round(spot);
+      map.classList.toggle('on', spot > -0.45 && spot < stops.length - 0.5);
+      if (near === current) return;
+      marks[current]?.removeAttribute('aria-current');
+      marks[near]?.setAttribute('aria-current', 'true');
+      current = near;
+    },
+  };
+}

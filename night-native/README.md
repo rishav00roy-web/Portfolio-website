@@ -1,7 +1,8 @@
 # The night site
 
-Two static pages in `public/night`: `index.html` (the portfolio) and `atelier.html` (the studio showroom).
-No build step. Edit a file and reload.
+The site: `index.html` (the portfolio), `atelier.html` (the studio), six `case-*.html` pages and `work/`, all plain
+files in `public/night`. `next.config.ts` serves them from the root of byrishav.online, and Next.js adds the AI
+(`/api/chat`), the sitemap and `llms.txt`. No build step for the pages: edit a file and reload.
 
 | File in `public/night/js` | What it does |
 | --- | --- |
@@ -11,6 +12,11 @@ No build step. Edit a file and reload.
 | `walker.js` | Lets him wander or follow the mouse |
 | `room.js` | His room: furniture, props, lights |
 | `gallery.js` | The Atelier wall, screens, sign and balcony |
+| `setup.js` | What he works on: desk, mat, keyboard, mouse and the PC |
+| `psunk-bot.js`, `psunk.js`, `face.js` | Psunk, the AI: the robot, the chat and the pixel face they share |
+| `passage.js` | The tiles that turn over between pages |
+| `captions.js` | The Atelier words that travel with the wall |
+| `ruler.js` | Where things are on the page, measured once |
 | `monitor.js` | The monitor and its tile flip |
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
 | `butterfly.js` | The butterfly (Blood, with a JavaScript fallback) |
@@ -30,6 +36,12 @@ No build step. Edit a file and reload.
   film should end where it begins, or you will see a jump.
 - Sites on their own domain go first, `vercel.app` ones last.
 - Change the character: colours are at the top of `rishav.js`.
+
+## Changing the words
+
+- `case-*.html`: edit `night-native/cases.py`, then `python3 night-native/cases.py public/night`
+- `work/`: edit `scripts/night-work/cases.mjs`, then `node scripts/night-work/build.mjs`
+- What Psunk and search engines know: `src/lib`, then `npx tsx scripts/schema.ts`
 
 ## Rebuilding the native parts
 

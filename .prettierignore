@@ -1,0 +1,5 @@
+node_modules
+.next
+public/night/vendor
+public/night/work
+src

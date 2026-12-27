@@ -432,6 +432,26 @@
   text-decoration: none;
 }
 
+.demo .calls {
+  display: grid;
+  margin-top: 16px;
+}
+.demo .calls li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  border-top: 1px solid rgb(201 205 226 / 0.2);
+}
+.demo .calls .quiet > :not(button) {
+  opacity: 0.72;
+}
+.case .demo .said {
+  margin-top: 14px;
+  color: var(--light);
+}
+
 /* ---------- on to the next one ---------- */
 .next {
   display: grid;

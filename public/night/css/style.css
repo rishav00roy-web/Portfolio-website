@@ -2,8 +2,9 @@
 :root {
   color-scheme: dark;
   --night: #0d1022;
-  --ink: #f3f4fa;
-  --soft: #c9cde2;
+  --ink: #fff4e4;
+  --soft: #cdc8df;
+  --peach: #ffb59f;
   --hot: #ff4a3d;
   --hot-edge: #a3241f;
   --on-hot: #180403;
@@ -53,7 +54,7 @@ h3 {
 }
 h1 {
   margin-left: -0.01em;
-  font-size: min(18.5vw, 28vh);
+  font-size: min(15.5vw, 25vh);
   line-height: 0.89;
   letter-spacing: 0;
 }
@@ -273,8 +274,8 @@ footer a:focus-visible {
 }
 .hero-foot {
   display: grid;
-  gap: clamp(14px, 2.6vh, 28px);
-  margin-top: clamp(18px, 3.4vh, 40px);
+  gap: clamp(18px, 3.4vh, 38px);
+  margin-top: clamp(22px, 4vh, 48px);
 }
 .tag {
   color: #ff6a5c;
@@ -283,7 +284,7 @@ footer a:focus-visible {
   letter-spacing: 0.02em;
 }
 .intro {
-  max-width: 27em;
+  max-width: 23em;
   font-size: clamp(18px, 1.4vw, 26px);
   font-weight: 560;
   line-height: 1.4;
@@ -334,8 +335,19 @@ footer a:focus-visible {
   text-shadow: 0 1px 14px var(--night);
 }
 .kind {
-  color: var(--soft);
-  font-weight: 560;
+  color: var(--light, var(--soft));
+  font-size: 1.06em;
+  font-weight: 650;
+}
+.piece h3 {
+  font-size: clamp(64px, 9.2vw, 190px);
+  line-height: 0.88;
+}
+.piece .copy > p:not([class]) {
+  max-width: 34ch;
+}
+:is(.about, .studio) h3 {
+  color: var(--peach);
 }
 .visit {
   display: inline-flex;
@@ -352,7 +364,44 @@ footer a:focus-visible {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 28px;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 6px;
+}
+/* the way into a case study wears the project's own colour */
+:is(.piece, .stop) .visit:first-child {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 5px;
+  background: var(--light);
+  color: #14121f;
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform 0.14s var(--out);
+}
+:is(.piece, .stop) .visit:first-child:active {
+  transform: scale(0.97);
+}
+/* numbers worth a look */
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 2px 0 4px;
+}
+.tally div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.tally dt {
+  color: var(--soft);
+  font-size: 0.86em;
+  line-height: 1.25;
+}
+.tally dd {
+  margin: 0;
+  color: var(--light);
+  font: 400 clamp(38px, 3.4vw, 66px) / 0.95 var(--display);
 }
 .flat {
   display: none;
@@ -437,11 +486,6 @@ footer a:focus-visible {
 }
 .contact h2 {
   font-size: clamp(54px, 6.2vw, 116px);
-}
-.address {
-  font: 700 clamp(19px, 1.7vw, 30px) / 1.2 var(--text);
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
 }
 
 /* ---------- questionnaire ---------- */
@@ -663,7 +707,20 @@ footer a {
     width: 100%;
   }
   .piece .copy {
+    position: relative;
+    isolation: isolate;
     gap: 10px;
+  }
+  /* the desk is busy down here, so the words bring their own dark */
+  .piece .copy::before {
+    content: '';
+    position: absolute;
+    inset: -56px calc(var(--gut) * -1) -14vh;
+    z-index: -1;
+    background: linear-gradient(transparent, rgb(9 11 26 / 0.86) 84px);
+  }
+  .piece h3 {
+    font-size: clamp(56px, 17vw, 110px);
   }
   .more {
     padding-top: 46vh;
@@ -733,37 +790,12 @@ footer a {
   max-width: 900px;
 }
 
-/* ---------- moving between the two pages ---------- */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root) {
-  animation: 0.28s ease both leave;
-}
-::view-transition-new(root) {
-  animation: 0.55s var(--out) both arrive;
-}
-@keyframes leave {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes arrive {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-name: none;
   }
   .js .hero h1,
   .js .hero-foot > * {
@@ -782,9 +814,4 @@ footer a {
 }
 .leaving #shade {
   opacity: 0 !important;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
 }

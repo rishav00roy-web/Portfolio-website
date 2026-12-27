@@ -7,26 +7,43 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="Press the button, speak Assamese, read it in English. Built for one person: my mother." />
     <meta name="theme-color" content="#0d1022" />
-    <link rel="canonical" href="https://byrishav.online/night/work/assamese-to-english.html" />
+    <link rel="canonical" href="https://byrishav.online/work/assamese-to-english.html" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Assamese to English: case study by Rishav Roy" />
     <meta property="og:description" content="Press the button, speak Assamese, read it in English. Built for one person: my mother." />
-    <meta property="og:url" content="https://byrishav.online/night/work/assamese-to-english.html" />
-    <meta property="og:image" content="https://byrishav.online/night/work/img/assamese.webp" />
+    <meta property="og:url" content="https://byrishav.online/work/assamese-to-english.html" />
+    <meta property="og:image" content="https://byrishav.online/work/img/assamese.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <link rel="icon" href="../img/desk-icon.svg" />
     <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../css/fonts.css" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/work.css" />
+    <link rel="stylesheet" href="../css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="paper">
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
-      <a class="mark" href="../index.html">Rishav Roy</a>
+      <a class="mark" href="../">Rishav Roy</a>
       <nav aria-label="Main">
         <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../index.html#contact">Contact</a>
+        ><a href="../#contact">Contact</a>
       </nav>
     </header>
     <main id="main">
@@ -61,9 +78,10 @@
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="daily-notes.html"><span>Next</span>Daily Notes</a>
+        <a class="after-next" href="daily-notes.html" data-light="#e39ad0" data-name="Daily Notes"><span>Next</span>Daily Notes</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>
+    <script type="module" src="../js/paper.js"></script>
   </body>
 </html>

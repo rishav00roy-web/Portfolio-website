@@ -6,16 +6,27 @@
  */
 
 export const groups = [
-  { id: 'client', title: 'Sites and systems for people', note: 'Businesses, foundations, a newsroom, a gym.' },
-  { id: 'tool', title: 'Apps and tools', note: 'Software that takes a job off somebody’s hands.' },
-  { id: 'show', title: 'Showcases and concepts', note: 'Built to try something out. Not client work.' },
+  {
+    id: 'client',
+    title: 'Sites and systems for people',
+    note: 'Businesses, foundations, a newsroom, a gym. Their own web addresses first.',
+  },
+  {
+    id: 'tool',
+    title: 'Apps and tools',
+    note: 'Software that takes a job off somebody’s hands.',
+  },
+  {
+    id: 'show',
+    title: 'Showcases and concepts',
+    note: 'Built to try something out. Not client work.',
+  },
 ];
 
 const next = 'Next.js';
 const ts = 'TypeScript';
 
 export const cases = [
-  /* ---------- client work ---------- */
   {
     page: '../case-abondhu.html', // has its own model and demo, written by hand
     group: 'client',
@@ -23,6 +34,42 @@ export const cases = [
     kind: 'Scrap pickup platform',
     light: '#ffdf9e',
     image: 'abondhu',
+  },
+  {
+    page: '../case-arcaven.html', // has its own model and demo, written by hand
+    group: 'client',
+    name: 'Arcaven Solutions',
+    kind: 'Customer support company',
+    light: '#86c5ff',
+    image: 'arcaven',
+  },
+  {
+    slug: 'lios-lab',
+    group: 'client',
+    name: 'LIOS Lab',
+    kind: 'Design and engineering studio',
+    light: '#e4e6ee',
+    live: 'https://lioslab.org',
+    image: 'lios',
+    phone: true,
+    stack: ['HTML', 'CSS', 'JavaScript', 'GSAP', 'Lenis'],
+    lead: 'The studio’s own portfolio: a short film for every project, its services and how it works.',
+    problem: [
+      'A row of screenshots makes every studio look the same. These sites move, so a still picture leaves out most of what was made.',
+    ],
+    built: [
+      'One long page that opens on the work. Each project plays as a short silent film of the real site being used. Services, process and contact follow.',
+    ],
+    choices: [
+      [
+        'One file, no build step',
+        'The whole page is a single HTML file with its films and images beside it. It can be moved to any host in a minute.',
+      ],
+      [
+        'Films instead of embeds',
+        'Showing eight live sites inside a page would crawl. Short compressed clips show the same movement and load like pictures.',
+      ],
+    ],
   },
   {
     page: '../case-sj24.html', // has its own model and demo, written by hand
@@ -50,10 +97,22 @@ export const cases = [
       'Public pages for the league, rules, gallery, sponsors, talent search and volunteers, with forms for each. Behind them is an admin made for a phone: entries, fees, live score, fixtures, teams, news, gallery, a fan vote and QR codes.',
     ],
     choices: [
-      ['Plain PHP, on purpose', 'It runs on ordinary shared hosting. A push to the main branch is live in about a minute, with nothing to build and no second server to look after.'],
-      ['Payments without a gateway', 'A team pays by UPI and enters the transaction number with its entry number. The organisers get a message, check their bank app and mark it as paid.'],
-      ['Counting visitors without following them', 'The visitor count uses no cookies. A visitor is a code that changes every day, so nobody can be traced from one day to the next.'],
-      ['Quietly turning bots away', 'A hidden field, a check on how fast a form was filled in, and limits on repeat tries keep junk out without a puzzle for real people.'],
+      [
+        'Plain PHP, on purpose',
+        'It runs on ordinary shared hosting. A push to the main branch is live in about a minute, with nothing to build and no second server to look after.',
+      ],
+      [
+        'Payments without a gateway',
+        'A team pays by UPI and enters the transaction number with its entry number. The organisers get a message, check their bank app and mark it as paid.',
+      ],
+      [
+        'Counting visitors without following them',
+        'The visitor count uses no cookies. A visitor is a code that changes every day, so nobody can be traced from one day to the next.',
+      ],
+      [
+        'Quietly turning bots away',
+        'A hidden field, a check on how fast a form was filled in, and limits on repeat tries keep junk out without a puzzle for real people.',
+      ],
     ],
   },
   {
@@ -74,9 +133,18 @@ export const cases = [
       'Pages for the temple, its architecture, the master plan, the journey so far, the environment around it, founding members and donations, each in three languages. Light moves through the opening painting as you scroll.',
     ],
     choices: [
-      ['Honesty as a feature', 'Every facility carries a “proposed” label until that changes. A milestone cannot be marked complete in the content without a verified flag and a date. Stock photos say that they are not of this temple.'],
-      ['Donations without taking money', 'The form collects the amount, purpose and contact details and hands them to the foundation by email or WhatsApp. They finish it in person. No card details ever pass through the site.'],
-      ['Three languages, one structure', 'All page text lives in three matching dictionaries, so a missing line shows up while building, not in front of a visitor.'],
+      [
+        'Honesty as a feature',
+        'Every facility carries a “proposed” label until that changes. A milestone cannot be marked complete in the content without a verified flag and a date. Stock photos say that they are not of this temple.',
+      ],
+      [
+        'Donations without taking money',
+        'The form collects the amount, purpose and contact details and hands them to the foundation by email or WhatsApp. They finish it in person. No card details ever pass through the site.',
+      ],
+      [
+        'Three languages, one structure',
+        'All page text lives in three matching dictionaries, so a missing line shows up while building, not in front of a visitor.',
+      ],
     ],
   },
   {
@@ -97,63 +165,18 @@ export const cases = [
       'Seventeen pages as plain, fast files: what Iskul does, its projects, news, a gallery and an enrol menu that splits into institution, teacher and student.',
     ],
     choices: [
-      ['Accessibility checked on every page', 'All 17 pages were run through an automated WCAG 2.2 AA audit at phone and desktop sizes until nothing was left to fix.'],
-      ['Forms that help you finish', 'If something is missing, a summary at the top links straight to each field. Touch targets are large, and the keyboard never gets lost inside the menu.'],
-      ['Almost no motion', 'Only the opening moves. Nothing else on these pages needed it, so no animation library is loaded.'],
-    ],
-  },
-  {
-    slug: 'agrikul',
-    group: 'client',
-    name: 'Agrikul',
-    kind: 'Farm training platform',
-    light: '#8fd06a',
-    live: 'https://iskul-agri-innovation.vercel.app',
-    image: 'agrikul',
-    phone: true,
-    stack: [next, ts, 'MySQL', 'GSAP', 'Groq'],
-    lead: 'The farming arm of Iskul India: students learn to grow, tend a kitchen garden at home and earn while they study.',
-    problem: [
-      'The idea has several parts and several kinds of partner: schools, students, trainers, farmers and investors. Each one needs a different explanation, and some of it involves money or children under 18, so the wording has to be careful.',
-    ],
-    built: [
-      'Pages for the three programmes, the ten-step kitchen garden, the buy-back scheme and each kind of partner, with a registration form for each. Behind them is an admin area for schools, teachers and students, and an assistant that answers questions about the programme.',
-    ],
-    choices: [
-      ['Personal details locked away', 'Answers and uploaded documents are encrypted before they are stored. The key exists only on the server.'],
-      ['Promises kept in check', 'The buy-back and investment pages say plainly that no purchase or return is guaranteed. That notice is one shared block, so no page can forget it.'],
-      ['Consent by age', 'The student form asks whether the student is under 18, and asks for a guardian’s consent when they are.'],
-      ['An assistant with limits', 'It answers from the site’s own facts, and has caps on length and on questions per visitor, so nobody can run up a bill.'],
-    ],
-  },
-  {
-    page: '../case-arcaven.html', // has its own model and demo, written by hand
-    group: 'client',
-    name: 'Arcaven Solutions',
-    kind: 'Customer support company',
-    light: '#86c5ff',
-    image: 'arcaven',
-  },
-  {
-    slug: 'lios-lab',
-    group: 'client',
-    name: 'Lios lab',
-    kind: 'Design and engineering studio',
-    light: '#e4e6ee',
-    live: 'https://lioslab.org',
-    image: 'lios',
-    phone: true,
-    stack: ['HTML', 'CSS', 'JavaScript', 'GSAP', 'Lenis'],
-    lead: 'The studio’s own portfolio: a short film for every project, its services and how it works.',
-    problem: [
-      'A row of screenshots makes every studio look the same. These sites move, so a still picture leaves out most of what was made.',
-    ],
-    built: [
-      'One long page that opens on the work. Each project plays as a short silent film of the real site being used. Services, process and contact follow.',
-    ],
-    choices: [
-      ['One file, no build step', 'The whole page is a single HTML file with its films and images beside it. It can be moved to any host in a minute.'],
-      ['Films instead of embeds', 'Showing eight live sites inside a page would crawl. Short compressed clips show the same movement and load like pictures.'],
+      [
+        'Accessibility checked on every page',
+        'All 17 pages were run through an automated WCAG 2.2 AA audit at phone and desktop sizes until nothing was left to fix.',
+      ],
+      [
+        'Forms that help you finish',
+        'If something is missing, a summary at the top links straight to each field. Touch targets are large, and the keyboard never gets lost inside the menu.',
+      ],
+      [
+        'Almost no motion',
+        'Only the opening moves. Nothing else on these pages needed it, so no animation library is loaded.',
+      ],
     ],
   },
   {
@@ -174,8 +197,14 @@ export const cases = [
       'A ten-page site with a film at the top and a page for each strand of the work, written from the foundation’s own profile.',
     ],
     choices: [
-      ['A site generator small enough to read', 'All the words sit in one file and the templates in another. One command writes ten finished pages. There is no framework to keep updated.'],
-      ['Built to be found', 'Each page gets its own title, description, sharing card and structured data from one table. The sitemap is written in the same step, so it is never out of date.'],
+      [
+        'A site generator small enough to read',
+        'All the words sit in one file and the templates in another. One command writes ten finished pages. There is no framework to keep updated.',
+      ],
+      [
+        'Built to be found',
+        'Each page gets its own title, description, sharing card and structured data from one table. The sitemap is written in the same step, so it is never out of date.',
+      ],
       ['Icons that belong', 'No icon set had the right bamboo, so three were drawn to match the rest.'],
     ],
   },
@@ -197,9 +226,18 @@ export const cases = [
       'A page for each of the twelve programmes, plus the foundation’s approach, impact, resources and ways to help. Visitors can make an account. The foundation’s admins publish news, photos and documents from their own page and see who has joined.',
     ],
     choices: [
-      ['Fast pages, live accounts', 'The site itself is a set of static files. Only sign-in and publishing talk to a server, so a visitor on a slow connection is never waiting for a database.'],
-      ['No passwords', 'Members sign in with a six-digit code sent by email. There is nothing to forget and no password to leak.'],
-      ['Empty pages that say so', 'Where there is nothing to report yet, the page says that. It does not fill the gap with made-up numbers.'],
+      [
+        'Fast pages, live accounts',
+        'The site itself is a set of static files. Only sign-in and publishing talk to a server, so a visitor on a slow connection is never waiting for a database.',
+      ],
+      [
+        'No passwords',
+        'Members sign in with a six-digit code sent by email. There is nothing to forget and no password to leak.',
+      ],
+      [
+        'Empty pages that say so',
+        'Where there is nothing to report yet, the page says that. It does not fill the gap with made-up numbers.',
+      ],
     ],
   },
   {
@@ -220,10 +258,32 @@ export const cases = [
       'One page in English, Hindi and Assamese. It covers the party’s history and vision, a district map of Assam to explore, press releases, a form to join, and a searchable list of the party’s 85 members of the Bihar assembly.',
     ],
     choices: [
-      ['No number without a source', 'Every figure is stored with its date and a link to where it came from, and both are shown on the page.'],
-      ['Three languages in one place', 'Each line of text has its three versions under one name. The visitor’s choice is remembered.'],
+      [
+        'No number without a source',
+        'Every figure is stored with its date and a link to where it came from, and both are shown on the page.',
+      ],
+      [
+        'Three languages in one place',
+        'Each line of text has its three versions under one name. The visitor’s choice is remembered.',
+      ],
       ['Nothing to install', 'It is a single page with no build step, so an update is one edit to one file.'],
     ],
+  },
+  {
+    page: '../case-tea.html', // has its own model and demo, written by hand
+    group: 'client',
+    name: 'Tea Country Holidays',
+    kind: 'Travel site and admin',
+    light: '#35c9cf',
+    image: 'tea',
+  },
+  {
+    page: '../case-iq.html', // has its own model and demo, written by hand
+    group: 'client',
+    name: 'IQ Iron Fitness',
+    kind: 'Gym register that works offline',
+    light: '#c9a45c',
+    image: 'iq',
   },
   {
     slug: 'ggf-studios',
@@ -243,9 +303,18 @@ export const cases = [
       'A home page that tells the story from projector to village hall, with separate pages for cinema partners, producers and screenings. Each has its own enquiry form.',
     ],
     choices: [
-      ['Drawings that paint themselves', 'Each ink drawing is split into its lines and its wash. The lines arrive first and the grey follows, the way a brush would do it.'],
-      ['A storyboard you walk through', 'On a computer the four steps slide past as one strip. On a phone they become a simple stack.'],
-      ['No borrowed glamour', 'There are no film posters they do not own, no invented venues and no made-up audience numbers. The schedule says that the first season is coming.'],
+      [
+        'Drawings that paint themselves',
+        'Each ink drawing is split into its lines and its wash. The lines arrive first and the grey follows, the way a brush would do it.',
+      ],
+      [
+        'A storyboard you walk through',
+        'On a computer the four steps slide past as one strip. On a phone they become a simple stack.',
+      ],
+      [
+        'No borrowed glamour',
+        'There are no film posters they do not own, no invented venues and no made-up audience numbers. The schedule says that the first season is coming.',
+      ],
     ],
   },
   {
@@ -266,49 +335,52 @@ export const cases = [
       'A dark, phone-first shop with a product page for each piece and a bag that slides in from the side. Beside it is a page about AJ Shield with her photographs and her tracks.',
     ],
     choices: [
-      ['A working tape deck', 'The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.'],
-      ['Checkout by WhatsApp', 'The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.'],
+      [
+        'A working tape deck',
+        'The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.',
+      ],
+      [
+        'Checkout by WhatsApp',
+        'The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.',
+      ],
       ['Made for a thumb', 'The menu sits in a dock at the bottom of the screen, where a hand already is.'],
     ],
   },
   {
-    page: '../case-tea.html', // has its own model and demo, written by hand
+    slug: 'agrikul',
     group: 'client',
-    name: 'Tea Country Holidays',
-    kind: 'Travel site and admin',
-    light: '#35c9cf',
-    image: 'tea',
-  },
-  {
-    page: '../case-iq.html', // has its own model and demo, written by hand
-    group: 'client',
-    name: 'IQ Iron Fitness',
-    kind: 'Gym membership system',
-    light: '#c9a45c',
-    image: 'iq',
-  },
-  {
-    slug: 'clash-bazar',
-    group: 'client',
-    name: 'Clash Bazar',
-    kind: 'Store with held payments',
-    light: '#ffc94a',
-    live: 'https://clash-bazar.vercel.app',
-    image: 'clash',
+    name: 'Agrikul',
+    kind: 'Farm training platform',
+    light: '#8fd06a',
+    live: 'https://iskul-agri-innovation.vercel.app',
+    image: 'agrikul',
     phone: true,
-    stack: [next, 'Supabase', 'Stripe', 'PayPal', 'Discord'],
-    lead: 'A store for the V7 CLASH gaming channel that holds each payment until the order is checked and seven days have passed.',
+    stack: [next, ts, 'MySQL', 'GSAP', 'Groq'],
+    lead: 'The farming arm of Iskul India: students learn to grow, tend a kitchen garden at home and earn while they study.',
     problem: [
-      'Trading game accounts is full of scams. Buyers reverse payments. Sellers take an account back after being paid. The channel wanted a safe way for its community to trade.',
+      'The idea has several parts and several kinds of partner: schools, students, trainers, farmers and investors. Each one needs a different explanation, and some of it involves money or children under 18, so the wording has to be careful.',
     ],
     built: [
-      'A store with a dashboard each for buyers and sellers, and an admin where the owner runs orders, settles disputes and keeps the books. Money goes through Stripe or PayPal and is only released when the order has been checked and the safety window is over.',
+      'Pages for the three programmes, the ten-step kitchen garden, the buy-back scheme and each kind of partner, with a registration form for each. Behind them is an admin area for schools, teachers and students, and an assistant that answers questions about the programme.',
     ],
     choices: [
-      ['Seven days before anyone is paid', 'That is long enough for the account to be handed over and locked, which stops a seller from recovering it after the sale.'],
-      ['Never trust one message', 'Payment companies sometimes fail to send their “paid” notice. Every five minutes the store asks them directly, so an order cannot get stuck.'],
+      [
+        'Personal details locked away',
+        'Answers and uploaded documents are encrypted before they are stored. The key exists only on the server.',
+      ],
+      [
+        'Promises kept in check',
+        'The buy-back and investment pages say plainly that no purchase or return is guaranteed. That notice is one shared block, so no page can forget it.',
+      ],
+      [
+        'Consent by age',
+        'The student form asks whether the student is under 18, and asks for a guardian’s consent when they are.',
+      ],
+      [
+        'An assistant with limits',
+        'It answers from the site’s own facts, and has caps on length and on questions per visitor, so nobody can run up a bill.',
+      ],
     ],
-    learned: 'Every step that touches money needs a second check.',
   },
   {
     slug: 'infinity-greens',
@@ -328,9 +400,18 @@ export const cases = [
       'A new site with the products, mixes, recipes, a blog and the people behind the farm. Everything on it comes from the business. The template’s filler was left out, and the content file notes what was dropped and why.',
     ],
     choices: [
-      ['One idea for the produce', 'Every product was photographed on white. Instead of hiding that, each one sits on a white card with a green bar of light along the top, like a seed tray under a grow lamp.'],
-      ['Colours taken from the logo', 'The greens are sampled from the farm’s own mark, and the dark text carries a little of the same green.'],
-      ['No stock faces', 'The team page shows names set large. A stranger’s photo beside a real person’s name is worse than no photo.'],
+      [
+        'One idea for the produce',
+        'Every product was photographed on white. Instead of hiding that, each one sits on a white card with a green bar of light along the top, like a seed tray under a grow lamp.',
+      ],
+      [
+        'Colours taken from the logo',
+        'The greens are sampled from the farm’s own mark, and the dark text carries a little of the same green.',
+      ],
+      [
+        'No stock faces',
+        'The team page shows names set large. A stranger’s photo beside a real person’s name is worse than no photo.',
+      ],
     ],
   },
   {
@@ -351,9 +432,18 @@ export const cases = [
       'Guides for each kind of borrower, a set of mortgage calculators, pages for 30 cities and a three-step form that asks just enough to start a useful call.',
     ],
     choices: [
-      ['Calculators that follow the real rules', 'The affordability tool uses the ratios Canadian lenders use and tests the borrower at a higher rate, as they do. When the numbers do not work, it says so.'],
-      ['City pages that differ', 'Five main cities have hand-written pages. The others share a template that knows its province, down to whether a property transfer tax applies.'],
-      ['Links that survive a phone keyboard', 'Phones like to capitalise the first letter of an address, which used to end on an error page. Those links now go where they should.'],
+      [
+        'Calculators that follow the real rules',
+        'The affordability tool uses the ratios Canadian lenders use and tests the borrower at a higher rate, as they do. When the numbers do not work, it says so.',
+      ],
+      [
+        'City pages that differ',
+        'Five main cities have hand-written pages. The others share a template that knows its province, down to whether a property transfer tax applies.',
+      ],
+      [
+        'Links that survive a phone keyboard',
+        'Phones like to capitalise the first letter of an address, which used to end on an error page. Those links now go where they should.',
+      ],
     ],
   },
   {
@@ -374,8 +464,14 @@ export const cases = [
       'One page with a course list you can filter, the institute’s details and an enquiry form. The course list on the page is a sample and is labelled as one until the institute sends the final version.',
     ],
     choices: [
-      ['Enquiries go to WhatsApp', 'The form writes the message and the visitor presses send. There is no server to maintain and no inbox to forget.'],
-      ['Courses anyone can edit', 'Each course is one short line in the file: name, subject, what you learn, how long. Adding one takes a minute.'],
+      [
+        'Enquiries go to WhatsApp',
+        'The form writes the message and the visitor presses send. There is no server to maintain and no inbox to forget.',
+      ],
+      [
+        'Courses anyone can edit',
+        'Each course is one short line in the file: name, subject, what you learn, how long. Adding one takes a minute.',
+      ],
     ],
   },
   {
@@ -396,8 +492,14 @@ export const cases = [
       'Three pages: the home page, the record categories and a registration page with answers to common questions. A board on the home page flips through the categories like a railway departures sign.',
     ],
     choices: [
-      ['Each category starts its own conversation', 'The button beside a category opens WhatsApp with that category already filled in, so the first message is a useful one.'],
-      ['Nothing to maintain', 'Three plain pages and no server. The registration form checks what was typed, writes it out as a message and leaves the sending to the visitor.'],
+      [
+        'Each category starts its own conversation',
+        'The button beside a category opens WhatsApp with that category already filled in, so the first message is a useful one.',
+      ],
+      [
+        'Nothing to maintain',
+        'Three plain pages and no server. The registration form checks what was typed, writes it out as a message and leaves the sending to the visitor.',
+      ],
     ],
   },
   {
@@ -418,13 +520,56 @@ export const cases = [
       'One page that leads with the specialism, then the species she works with, her services, her record and her own brand, and ends on a single request: book a call.',
     ],
     choices: [
-      ['The strongest thing first', 'An earlier version opened on a junior role from 2011. Now her practice and company lead, and the rest is sorted into two short groups.'],
-      ['Set like a data sheet', 'Her buyers read product specifications all day. Thin column rules and tidy rows make the page feel familiar to them.'],
-      ['Easy to tap', 'On a touch screen every link is at least 44 pixels tall, even the small ones inside a sentence.'],
+      [
+        'The strongest thing first',
+        'An earlier version opened on a junior role from 2011. Now her practice and company lead, and the rest is sorted into two short groups.',
+      ],
+      [
+        'Set like a data sheet',
+        'Her buyers read product specifications all day. Thin column rules and tidy rows make the page feel familiar to them.',
+      ],
+      [
+        'Easy to tap',
+        'On a touch screen every link is at least 44 pixels tall, even the small ones inside a sentence.',
+      ],
     ],
   },
-
-  /* ---------- apps and tools ---------- */
+  {
+    slug: 'clash-bazar',
+    group: 'client',
+    name: 'Clash Bazar',
+    kind: 'Gaming store, work in progress',
+    status: 'Work in progress',
+    light: '#ffc94a',
+    live: 'https://clash-bazar.vercel.app',
+    liveLabel: 'See it so far',
+    image: 'clash',
+    phone: true,
+    stack: [next, 'React', 'Tailwind CSS', 'Motion'],
+    lead: 'A store I’m still building for the V7 CLASH gaming channel, where a buyer’s money will wait until the order has been checked.',
+    problem: [
+      'Trading game accounts is full of scams. Buyers reverse payments. Sellers take an account back after being paid. The channel wants a safe way for its community to trade.',
+    ],
+    builtTitle: 'What’s there so far',
+    built: [
+      'The shop front, the service pages, and the first version of the dashboards for buyers and for the owner. You can walk through all of it. Nothing on it takes real money yet.',
+    ],
+    choicesTitle: 'How it will work',
+    choices: [
+      [
+        'Seven days before anyone is paid',
+        'Long enough for an account to be handed over and locked, which stops a seller from recovering it after the sale.',
+      ],
+      [
+        'Never trust one message',
+        'Payment companies sometimes fail to send their “paid” notice. The store will ask them directly as well, so an order can’t get stuck.',
+      ],
+      [
+        'Design first, money last',
+        'The part that holds other people’s money comes after everything around it has settled.',
+      ],
+    ],
+  },
   {
     page: '../case-jobs.html', // has its own model and demo, written by hand
     group: 'tool',
@@ -450,8 +595,14 @@ export const cases = [
       'A page that gathers headlines from 55 feeds and sorts them by section and district, with search and the past week kept. One button opens a new story in the SJ24 newsroom with the source filled in.',
     ],
     choices: [
-      ['The database does the work', 'There is no server to run. The database wakes at 5:30 in the morning, fetches the feeds and reads the results a few minutes later. It all fits in a free plan.'],
-      ['One story, listed once', 'An article found by several feeds is kept once, and remembers every section and district it belongs to.'],
+      [
+        'The database does the work',
+        'There is no server to run. The database wakes at 5:30 in the morning, fetches the feeds and reads the results a few minutes later. It all fits in a free plan.',
+      ],
+      [
+        'One story, listed once',
+        'An article found by several feeds is kept once, and remembers every section and district it belongs to.',
+      ],
       ['Headlines and links only', 'Nothing is copied. Each item opens on the publisher’s own page.'],
     ],
   },
@@ -470,9 +621,18 @@ export const cases = [
       'Lists of leads with owner, status, score and follow-up date, a page for each client with a timeline of notes, and a place for invoice files. Late follow-ups turn red and have their own filter.',
     ],
     choices: [
-      ['An importer that knows their sheets', 'Paste cells from a spreadsheet and it recognises the columns, reads three date styles, finds duplicates and shows a preview first. Emails marked as guesses are never brought in.'],
-      ['Finding the address gets you nothing', 'Every request checks that the person is signed in and on the team list before it answers.'],
-      ['Filling gaps, never overwriting', 'A lookup can add a missing phone number or website to a lead. It only touches empty fields.'],
+      [
+        'An importer that knows their sheets',
+        'Paste cells from a spreadsheet and it recognises the columns, reads three date styles, finds duplicates and shows a preview first. Emails marked as guesses are never brought in.',
+      ],
+      [
+        'Finding the address gets you nothing',
+        'Every request checks that the person is signed in and on the team list before it answers.',
+      ],
+      [
+        'Filling gaps, never overwriting',
+        'A lookup can add a missing phone number or website to a lead. It only touches empty fields.',
+      ],
     ],
   },
   {
@@ -491,9 +651,18 @@ export const cases = [
       'My edition of TaxHacker, an open-source project by Vasily Zubarev, set up for the small businesses I work with. It reads shop receipts, GST invoices, statements and handwritten slips. It sorts them, converts the currency at that day’s rate and exports a filtered table with the originals attached.',
     ],
     choices: [
-      ['Start from something good', 'The original already solved the hard part. It made more sense to build on it, credit it and keep its licence than to write a weaker copy.'],
-      ['It runs on your own machine', 'One command starts it with its own database. The files stay there, and only the page being read goes to the AI service you choose.'],
-      ['Your choice of AI', 'It works with several providers, including any that speak the same language as OpenAI’s, so a business is not tied to one.'],
+      [
+        'Start from something good',
+        'The original already solved the hard part. It made more sense to build on it, credit it and keep its licence than to write a weaker copy.',
+      ],
+      [
+        'It runs on your own machine',
+        'One command starts it with its own database. The files stay there, and only the page being read goes to the AI service you choose.',
+      ],
+      [
+        'Your choice of AI',
+        'It works with several providers, including any that speak the same language as OpenAI’s, so a business is not tied to one.',
+      ],
     ],
   },
   {
@@ -512,9 +681,18 @@ export const cases = [
       'Based on Anthropic’s open customer support example and reworked for small clients. The business writes its services, prices, hours and policies in plain text files. The bot answers from those, suggests what to ask next and notices when somebody is upset.',
     ],
     choices: [
-      ['Handing over is a normal answer', 'If the facts are not in the files, or the visitor asks for a person, it passes the conversation on.'],
-      ['Setup is a text file', 'The original expected a cloud knowledge base. This one needs a folder of notes, which any owner can edit.'],
-      ['Safer in public', 'The server chooses the AI model, so a visitor cannot switch to an expensive one. A debug line that showed part of a key was removed.'],
+      [
+        'Handing over is a normal answer',
+        'If the facts are not in the files, or the visitor asks for a person, it passes the conversation on.',
+      ],
+      [
+        'Setup is a text file',
+        'The original expected a cloud knowledge base. This one needs a folder of notes, which any owner can edit.',
+      ],
+      [
+        'Safer in public',
+        'The server chooses the AI model, so a visitor cannot switch to an expensive one. A debug line that showed part of a key was removed.',
+      ],
     ],
   },
   {
@@ -536,8 +714,14 @@ export const cases = [
       'A small app that sits on her phone’s home screen. It listens through Bhashini, India’s public language service, falls back to the browser’s own recogniser and shows the English. She can type instead, and earlier translations are kept on the phone.',
     ],
     choices: [
-      ['It checks itself', 'The sentence is translated again by way of Hindi and Bengali. When the three disagree, it warns her to be careful with the result.'],
-      ['It learns her words', 'Names and family words go wrong in every translator. A “fix a word” button saves the correction to her own list.'],
+      [
+        'It checks itself',
+        'The sentence is translated again by way of Hindi and Bengali. When the three disagree, it warns her to be careful with the result.',
+      ],
+      [
+        'It learns her words',
+        'Names and family words go wrong in every translator. A “fix a word” button saves the correction to her own list.',
+      ],
       ['Labels in Assamese first', 'The whole screen is written for her, with the English underneath in small type.'],
       ['Tested on real sentences', 'It is checked against 25 sentences taken from Assamese news stories.'],
     ],
@@ -557,8 +741,14 @@ export const cases = [
       'One screen for the day. Say a task or type it, add a photo if that is quicker, and tick it off. It greets her by the time of day, and there are paw prints.',
     ],
     choices: [
-      ['One list, no settings', 'It has no projects, tags or priorities. It shows everything, what is pending or what is done.'],
-      ['Voice goes straight in', 'It uses the speech recognition already in the browser, so there is nothing to install or pay for.'],
+      [
+        'One list, no settings',
+        'It has no projects, tags or priorities. It shows everything, what is pending or what is done.',
+      ],
+      [
+        'Voice goes straight in',
+        'It uses the speech recognition already in the browser, so there is nothing to install or pay for.',
+      ],
     ],
   },
   {
@@ -580,14 +770,21 @@ export const cases = [
       'Two sites with their own look that share one codebase. An assistant called Psunk answers questions on both, using each site’s own content.',
     ],
     choices: [
-      ['One place for the facts', 'My profile, the services and the work live in shared files. The pages, the assistant and the data search engines read all come from them, so they cannot disagree.'],
-      ['Fast on slow phones', 'The moving background sleeps when nothing changes, and effects that forced a repaint were cut. In a slowed-down test, dropped frames fell from 78% to 6%.'],
-      ['The night desk', 'The version you are in now is a room built in 3D. Rust takes its walls apart, and a language called Blood flies the butterfly.'],
+      [
+        'One place for the facts',
+        'My profile, the services and the work live in shared files. The pages, the assistant and the data search engines read all come from them, so they cannot disagree.',
+      ],
+      [
+        'Fast on slow phones',
+        'The moving background sleeps when nothing changes, and effects that forced a repaint were cut. In a slowed-down test, dropped frames fell from 78% to 6%.',
+      ],
+      [
+        'The night desk',
+        'The version you are in now is a room built in 3D. Rust takes its walls apart, and a language called Blood flies the butterfly.',
+      ],
     ],
     learned: 'Every animation has to earn its place, and every claim has to be true.',
   },
-
-  /* ---------- showcases and concepts ---------- */
   {
     slug: 'roy-group',
     group: 'show',
@@ -607,10 +804,16 @@ export const cases = [
       'A home page that opens on the group, passes the three houses sideways and closes on one number to call. A second page takes enquiries for a date and writes them out as a WhatsApp message.',
     ],
     choices: [
-      ['Scroll effects without JavaScript', 'Everything tied to scrolling is done in CSS and only moves or fades things, so the browser can run it smoothly on its own. A browser that cannot do it gets a normal, still page.'],
+      [
+        'Scroll effects without JavaScript',
+        'Everything tied to scrolling is done in CSS and only moves or fades things, so the browser can run it smoothly on its own. A browser that cannot do it gets a normal, still page.',
+      ],
       ['A header that reads the room', 'It turns cream over dark pictures and ink over light ones.'],
       ['Only their own pictures', 'Every photograph is the houses’ own work. There is no stock and nothing generated.'],
-      ['Measured, not guessed', 'One script scrolls the whole page on a slowed-down processor and reports every late frame.'],
+      [
+        'Measured, not guessed',
+        'One script scrolls the whole page on a slowed-down processor and reports every late frame.',
+      ],
     ],
   },
   {
@@ -633,7 +836,10 @@ export const cases = [
       'A warm site with a page per service and separate pages for food and medication, extras, terms and reviews. The contact form prepares an email with everything filled in.',
     ],
     choices: [
-      ['The dull questions get real pages', 'Food, medicine and extra time each have a clear page of their own, because those are what an owner worries about.'],
+      [
+        'The dull questions get real pages',
+        'Food, medicine and extra time each have a clear page of their own, because those are what an owner worries about.',
+      ],
       ['Torn-paper edges', 'Sections meet along a ripped edge, which keeps a tidy layout from feeling clinical.'],
     ],
   },
@@ -657,8 +863,14 @@ export const cases = [
       'A long page that opens through an arch into the villas, then covers the things to do, pet-friendly stays, eight backdrops for photo shoots, directions and policies. A reservation bar sits just under the opening.',
     ],
     choices: [
-      ['A system, used twice', 'It takes the scroll and header techniques from the Roy Group build and gives them another voice. That is how I found out which parts were worth keeping. Arcaven’s first version grew from this one.'],
-      ['Mood first, then facts', 'The top of the page is almost wordless. Directions, policies and practical details sit together further down, where people look for them.'],
+      [
+        'A system, used twice',
+        'It takes the scroll and header techniques from the Roy Group build and gives them another voice. That is how I found out which parts were worth keeping. Arcaven’s first version grew from this one.',
+      ],
+      [
+        'Mood first, then facts',
+        'The top of the page is almost wordless. Directions, policies and practical details sit together further down, where people look for them.',
+      ],
     ],
   },
   {
@@ -681,8 +893,14 @@ export const cases = [
       'Three pack designs and a site around them. Each grain can be seen as a pack, as grain or as finished bread. Further down you pat out the dough yourself and cook it until it puffs.',
     ],
     choices: [
-      ['The food was modelled, not photographed', 'The packs do not exist yet, so the breads, the grain and the labels were built in 3D with scripts. A change to a label re-renders the whole set.'],
-      ['Play that never traps you', 'You can drag the opening around or use its buttons, but scrolling the page always just scrolls the page.'],
+      [
+        'The food was modelled, not photographed',
+        'The packs do not exist yet, so the breads, the grain and the labels were built in 3D with scripts. A change to a label re-renders the whole set.',
+      ],
+      [
+        'Play that never traps you',
+        'You can drag the opening around or use its buttons, but scrolling the page always just scrolls the page.',
+      ],
     ],
   },
   {
@@ -705,9 +923,18 @@ export const cases = [
       'Shelves to browse, a page of details for each book, a cart, a practice checkout and a library that keeps what you picked. Each book links to where it can really be bought.',
     ],
     choices: [
-      ['Clear about being a demo', 'The prices are set for the demo and no money is taken. The shop says so, and carries none of the books’ text.'],
-      ['Covers do the colouring', 'Each shelf tile takes its colour from its book. A second version goes further: the whole page is grey, and the covers are the only colour on it.'],
-      ['A cover for every book', 'If a publisher’s cover cannot load, a drawn one takes its place, so there is never a hole in the shelf.'],
+      [
+        'Clear about being a demo',
+        'The prices are set for the demo and no money is taken. The shop says so, and carries none of the books’ text.',
+      ],
+      [
+        'Covers do the colouring',
+        'Each shelf tile takes its colour from its book. A second version goes further: the whole page is grey, and the covers are the only colour on it.',
+      ],
+      [
+        'A cover for every book',
+        'If a publisher’s cover cannot load, a drawn one takes its place, so there is never a hole in the shelf.',
+      ],
     ],
   },
 ];

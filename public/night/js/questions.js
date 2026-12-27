@@ -43,7 +43,14 @@ export function setupQuestions() {
   const root = $('#ask');
   const us = root.dataset.voice === 'us';
   const say = (text) => text.replace('%me', us ? 'us' : 'me');
-  const blank = () => ({ topic: '', needs: [], timing: '', message: '', name: '', email: '' });
+  const blank = () => ({
+    topic: '',
+    needs: [],
+    timing: '',
+    message: '',
+    name: '',
+    email: '',
+  });
 
   let answers = blank();
   let at = 0;
@@ -59,11 +66,24 @@ export function setupQuestions() {
 
   /* ---------- pieces ---------- */
   const chip = (label, pressed, onclick) =>
-    el('button', { type: 'button', class: 'chip', 'aria-pressed': String(pressed), onclick }, label);
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'chip',
+        'aria-pressed': String(pressed),
+        onclick,
+      },
+      label,
+    );
   const chips = (title, ...items) => el('div', { class: 'chips', role: 'group', 'aria-label': title }, ...items);
 
   function field(name, label, input) {
-    const error = el('p', { class: 'error', id: `ask-${name}-error`, role: 'alert' });
+    const error = el('p', {
+      class: 'error',
+      id: `ask-${name}-error`,
+      role: 'alert',
+    });
     input.id = `ask-${name}`;
     input.name = name;
     input.value = answers[name];
@@ -124,7 +144,16 @@ export function setupQuestions() {
         title: say(title),
         next: 'Next',
         form: [
-          field('message', null, el('textarea', { rows: 4, maxlength: 1500, placeholder, 'aria-label': say(title) })),
+          field(
+            'message',
+            null,
+            el('textarea', {
+              rows: 4,
+              maxlength: 1500,
+              placeholder,
+              'aria-label': say(title),
+            }),
+          ),
         ],
         check() {
           if (answers.message.trim()) return true;
@@ -141,7 +170,15 @@ export function setupQuestions() {
       next: 'Send on WhatsApp',
       form: [
         field('name', 'Name', el('input', { type: 'text', autocomplete: 'name' })),
-        field('email', 'Email', el('input', { type: 'email', autocomplete: 'email', spellcheck: 'false' })),
+        field(
+          'email',
+          'Email',
+          el('input', {
+            type: 'email',
+            autocomplete: 'email',
+            spellcheck: 'false',
+          }),
+        ),
       ],
       check() {
         const email = answers.email.trim();
@@ -227,7 +264,11 @@ export function setupQuestions() {
     );
     show(
       el('p', { class: 'count' }, `Question ${at + 1} of ${asked.length}`),
-      el('progress', { max: asked.length, value: at + 1, 'aria-hidden': 'true' }),
+      el('progress', {
+        max: asked.length,
+        value: at + 1,
+        'aria-hidden': 'true',
+      }),
       el('h3', { tabindex: '-1' }, question.title),
       form,
     );

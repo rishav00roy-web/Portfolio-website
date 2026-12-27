@@ -10,19 +10,35 @@
       content="How I built Abondhu, a scrap pickup service for Jorhat: booking, dealer sign-up in two languages, and a rule that gives each pickup to exactly one dealer."
     />
     <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/case-abondhu.html" />
+    <link rel="icon" href="img/desk-icon.svg" />
     <meta property="og:title" content="Abondhu, a case study" />
     <meta property="og:description" content="Doorstep scrap pickup, starting in Jorhat." />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/night/img/abondhu.webp" />
+    <meta property="og:image" content="https://byrishav.online/img/abondhu.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      document.documentElement.classList.add('js');
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
     </script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/case.css" />
+    <link rel="stylesheet" href="css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="case" data-model="abondhu" data-light="#ffdf9e" style="--light: #ffdf9e">
     <a class="skip" href="#story">Skip to the story</a>
@@ -30,9 +46,9 @@
     <div id="shade" aria-hidden="true"></div>
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="index.html">Rishav Roy</a>
+      <a class="mark" href="./">Rishav Roy</a>
       <nav aria-label="Main">
-        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+        <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
     <main>
@@ -117,6 +133,19 @@
       </section>
       <section class="chapter">
         <div class="copy">
+          <h2>Being found, and being on the phone</h2>
+          <p class="lead">
+            A pickup service nobody can find is a hobby. I did the search work myself: a page for rates, one for housing
+            societies, a waste guide, and the facts laid out in the form Google and AI assistants read.
+          </p>
+          <p>
+            An app was next. I didn’t build a second product to look after. The Android app is a thin wrapper round
+            Chrome that opens the same site full screen, so a fix on the site is a fix in the app the same minute.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
           <h2>The most private number on the site</h2>
           <p class="lead">
             Dealers prove who they are with their Aadhaar number. I didn’t want it sitting in a normal table.
@@ -145,7 +174,8 @@
         <div class="copy">
           <h2>Where it stands</h2>
           <p class="lead">
-            Pickups are open in Jorhat only. Next is more dealers in each area, then phone login by text message.
+            It’s live and has customers. Pickups are open in Jorhat only for now. Next is more dealers in each area,
+            then phone login by text message.
           </p>
           <dl class="numbers">
             <div>
@@ -153,8 +183,8 @@
               <dd>88</dd>
             </div>
             <div>
-              <dt>pull requests merged</dt>
-              <dd>86</dd>
+              <dt>Android app, wrapped round Chrome</dt>
+              <dd>1</dd>
             </div>
             <div>
               <dt>languages, down to the error messages</dt>
@@ -171,25 +201,23 @@
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-sj24.html">SJ24<span class="sr">, the Satyamev Jayate 24 case study</span></a>
-          <p>A news site in two languages, and the newsroom behind it.</p>
-          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+          <a class="on" href="case-arcaven.html" data-light="#86c5ff" data-name="Arcaven"
+            >Arcaven<span class="sr">, the Arcaven case study</span></a
+          >
+          <p>A support company’s site that answers you before you call.</p>
+          <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
     </main>
     <footer>
       <ul>
-        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="./">Back to the desk</a></li>
         <li><a href="work/index.html">All case studies</a></li>
       </ul>
       <a href="#top">Back to the top</a>
     </footer>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
-    <script
-      type="module"
-      src="js/case.js"
-      onerror="document.documentElement.classList.add('flat3', 'lit')"
-    ></script>
+    <script type="module" src="js/case.js" onerror="document.documentElement.classList.add('flat3', 'lit')"></script>
   </body>
 </html>

@@ -24,15 +24,47 @@ CASES = [
              'So the button doesn’t decide. The database does, in a single step: give this pickup to this dealer only if it is still open and they’re allowed to see it. Everyone else is told it’s gone.',
              'Regular customers can also ask for the dealer who came last time. That dealer gets a 30 minute head start before the others can see it.'],
             'This is the real rule, with made-up dealers. Press Accept twice.'),
-        'more': [('The most private number on the site',
+        'more': [('Being found, and being on the phone',
+            ['A pickup service nobody can find is a hobby. I did the search work myself: a page for rates, one for housing societies, a waste guide, and the facts laid out in the form Google and AI assistants read.',
+             'An app was next. I didn’t build a second product to look after. The Android app is a thin wrapper round Chrome that opens the same site full screen, so a fix on the site is a fix in the app the same minute.']),
+           ('The most private number on the site',
             ['Dealers prove who they are with their Aadhaar number. I didn’t want it sitting in a normal table.',
              'It’s encrypted before it’s saved, in a separate vault that no browser can read. Each time an admin opens one, that gets logged. A second, one-way code stops the same number from signing up twice without anyone having to look at it.']),
            ('What I built and then took out',
             ['I made dealer payouts, with bank and UPI details. Then I deleted all of it. Dealers pay the customer at the door, so there was no reason to hold anyone’s bank account.',
              'I also greyed out phone login until text messages really work, and marked it “Coming soon”. A button that half works is worse than one that waits.'])],
-        'numbers': [('88', 'automated checks on its rules and sums'), ('86', 'pull requests merged'), ('2', 'languages, down to the error messages'), ('7', 'weeks from the first mockup to here')],
-        'now': ('Where it stands', ['Pickups are open in Jorhat only. Next is more dealers in each area, then phone login by text message.']),
+        'numbers': [('88', 'automated checks on its rules and sums'), ('1', 'Android app, wrapped round Chrome'), ('2', 'languages, down to the error messages'), ('7', 'weeks from the first mockup to here')],
+        'now': ('Where it stands', ['It’s live and has customers. Pickups are open in Jorhat only for now. Next is more dealers in each area, then phone login by text message.']),
         'try': 'Accept a pickup',
+    },
+    {
+        'id': 'arcaven', 'name': 'Arcaven', 'light': '#86c5ff',
+        'line': 'A support company’s site that answers you before you call.',
+        'meta': 'How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from.',
+        'facts': [('For', 'Arcaven Solutions'), ('My part', 'Design and build'), ('When', 'Nov to Dec 2026'), ('Built with', 'Next.js, Convex, Groq')],
+        'visit': ('https://arcaven.solutions', 'Visit arcaven.solutions'),
+        'problem': ('Every support company says the same three things',
+            ['Fast. Friendly. Round the clock. Arcaven sells support answered by people, by AI, or by both, and nobody can picture the difference from a paragraph.',
+             'So the site had to let you feel it.']),
+        'built': ('Less to read, more to press',
+            ['Choose who answers and how many messages you get, and the monthly price rolls to match.',
+             'Ask the chat anything about the company and it answers, there and then.',
+             'The contact form asks one question at a time instead of showing you a wall of boxes.',
+             'Behind it all swims a pond of koi drawn entirely in text characters. The fish come from an open-source library, ASCII Koi, which I recoloured and tuned.']),
+        'hard': ('A moving pond on a cheap laptop',
+            ['Glass, water and fish look lovely on a good computer. On a tired one they turn the page to treacle.',
+             'I didn’t want to guess who has what. So the site watches how long each frame takes. If they start arriving late, it quietly drops to a lighter version: a calmer pond, plain panels, the same words. It remembers that for the rest of your visit.'],
+            'The price picker from the site. The AI prices are the listed ones. People and Both are examples until the team sets them.'),
+        'more': [('Written to be searched for',
+            ['Nobody types a company’s name before they’ve heard of it. They type the job they need done. So each service has a page of its own, eight in all, titled the way a customer would ask for it.',
+             'I also told Google in plain data who Arcaven is, because other companies share the name.']),
+           ('Then the team needed somewhere to keep its leads',
+            ['They were in spreadsheets, so I built them a small CRM: a board to drag leads across, a list of who is due a follow-up, and an importer that reads their sheets and spots duplicates by email or website.',
+             'It checks who you are on every single request. If you’re not on the team list, there is nothing to see.'])],
+        'numbers': [('9', 'countries its visitors came from in one month'), ('8', 'service pages, each for one real search'), ('47', 'automated checks in the CRM'), ('6', 'weeks for both')],
+        'counted': 'Visitors from the site’s own analytics, 29 November to 28 December 2026. The rest is counted from the code.',
+        'now': ('Where it stands', ['The site is live. Next, the team sets the prices that are still examples.']),
+        'try': 'Find your price',
     },
     {
         'id': 'sj24', 'name': 'SJ24', 'full': 'Satyamev Jayate 24', 'light': '#ff8f80',
@@ -64,34 +96,6 @@ CASES = [
         'try': 'Move a story',
     },
     {
-        'id': 'arcaven', 'name': 'Arcaven', 'light': '#86c5ff',
-        'line': 'A support company’s site that answers you before you call.',
-        'meta': 'How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from.',
-        'facts': [('For', 'Arcaven Solutions'), ('My part', 'Design and build'), ('When', 'Nov to Dec 2026'), ('Built with', 'Next.js, Convex, Groq')],
-        'visit': ('https://arcaven.solutions', 'Visit arcaven.solutions'),
-        'problem': ('Every support company says the same three things',
-            ['Fast. Friendly. Round the clock. Arcaven sells support answered by people, by AI, or by both, and nobody can picture the difference from a paragraph.',
-             'So the site had to let you feel it.']),
-        'built': ('Less to read, more to press',
-            ['Choose who answers and how many messages you get, and the monthly price rolls to match.',
-             'Ask the chat anything about the company and it answers, there and then.',
-             'The contact form asks one question at a time instead of showing you a wall of boxes.',
-             'Behind it all swims a pond of koi drawn entirely in text characters. The fish come from an open-source library, ASCII Koi, which I recoloured and tuned.']),
-        'hard': ('A moving pond on a cheap laptop',
-            ['Glass, water and fish look lovely on a good computer. On a tired one they turn the page to treacle.',
-             'I didn’t want to guess who has what. So the site watches how long each frame takes. If they start arriving late, it quietly drops to a lighter version: a calmer pond, plain panels, the same words. It remembers that for the rest of your visit.'],
-            'The price picker from the site. The AI prices are the listed ones. People and Both are examples until the team sets them.'),
-        'more': [('It took three goes to look like a fish',
-            ['A koi made of letters is hard to read as a koi. The first version didn’t. I gave them clearer markings, and it still wasn’t enough.',
-             'What fixed it was an outline around each body. Obvious, once you’ve been wrong twice.']),
-           ('Then the team needed somewhere to keep its leads',
-            ['They were in spreadsheets, so I built them a small CRM: a board to drag leads across, a list of who is due a follow-up, and an importer that reads their sheets and spots duplicates by email or website.',
-             'It checks who you are on every single request. If you’re not on the team list, there is nothing to see.'])],
-        'numbers': [('5', 'steps on the price slider, from 300 messages to 10,000 and up'), ('3', 'AI models in line, in case one is unavailable'), ('47', 'automated checks in the CRM'), ('6', 'weeks for both')],
-        'now': ('Where it stands', ['The site is live. Next, the team sets the prices that are still examples.']),
-        'try': 'Find your price',
-    },
-    {
         'id': 'tea', 'name': 'Tea Country', 'full': 'Tea Country Holidays', 'long': True, 'light': '#6fe0d8',
         'line': 'A travel site its owner runs without calling me.',
         'meta': 'How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself.',
@@ -121,29 +125,34 @@ CASES = [
     },
     {
         'id': 'iq', 'name': 'IQ Iron', 'full': 'IQ Iron Fitness', 'light': '#ffc152',
-        'line': 'A gym’s whole register, first in one file, then on every phone.',
-        'meta': 'How I built IQ Iron Fitness: a gym system that began as one HTML file, moved online, and taught me how iPhones print.',
-        'facts': [('For', 'A local gym owner'), ('My part', 'Design and build'), ('When', 'Jun to Jul 2026'), ('Built with', 'First plain JavaScript, then Next.js and Supabase')],
-        'visit': None,
+        'line': 'A gym’s whole register in one file. No internet needed.',
+        'meta': 'How I built IQ Iron Fitness: a gym’s member register that is one HTML file, runs offline on an old laptop and has no monthly fee.',
+        'facts': [('For', 'A local gym owner'), ('My part', 'Design and build'), ('When', 'Jun 2026'), ('Built with', 'HTML, CSS and JavaScript, nothing else')],
+        'visit': ('https://github.com/rishav00roy-web/gym-crm', 'Read the code'),
         'problem': ('About ninety members and a paper register',
-            ['Who has paid, who is about to expire, whose birthday it is, what each trainer has earned. All of it lived on paper.',
+            ['Who has paid, whose membership is about to run out, whose birthday it is. All of it lived on paper.',
              'It had to run on his old laptop, and there was no budget for a monthly fee.']),
-        'built': ('Version one was a single file',
-            ['One HTML file. Double-click it and it runs, with no internet and nothing to install. I sold it to him and he used it.',
-             'Then he asked for the same thing on his phone, so version two went online, with every device in step.',
-             'The first screen answers the morning’s questions: expiring this week, still owing, birthdays, money in.',
-             'It makes the invoices and the trainers’ salary slips, and opens WhatsApp with the reminder already written.']),
-        'hard': ('A trainer’s pay is a sum nobody enjoys',
-            ['Each trainer earns a base wage plus the fee from every client they train. Clients come and go mid-year, and doing it by hand each month is how arguments start.',
-             'Now it adds itself up from the members’ list. The owner can still overrule it, because there is always a reason.'],
-            'The same sum, with made-up names and fees.'),
-        'more': [('Five days to print one invoice',
-            ['The invoice printed fine from a computer. From an iPhone it came out blank.',
-             'The tool that takes the picture of the page didn’t understand the way my colours were written, so it crashed. I swapped it. Then Safari blocked the download. Then the pop-up. Each fix broke something on Android.',
-             'In the end I stopped fighting. On an iPhone it makes the PDF first, then opens the normal Share sheet, so he can send it straight to WhatsApp. Everywhere else it just prints.'])],
-        'numbers': [('1', 'file, for the whole of version one'), ('69', 'changes to version two in seventeen days'), ('2', 'phones it was tuned on, his iPhone and my OnePlus'), ('0', 'monthly fees in version one')],
-        'now': ('Where it stands', ['It’s his gym’s own system with his members in it, so I don’t link to it. Ask me and I’ll walk you through a copy.']),
-        'try': 'Work out a salary',
+        'built': ('Double-click it and it runs',
+            ['One HTML file, 440 KB. Nothing to install, no account, no server.',
+             'Members, plans, trainers and part-payments, all kept on the laptop itself.',
+             'A row of numbers on top: active, about to expire, expired, money owed, birthdays today.',
+             'The old list came in from a spreadsheet, and goes back out to one as a backup.',
+             'WhatsApp reminders already written, with the name, the date and the amount filled in.']),
+        'caption': 'The real file, running on made-up members.',
+        'hard': ('Who do I call first?',
+            ['A list of ninety names in alphabetical order is just the paper register again.',
+             'So it puts them in the order that matters. First anyone about to run out, then anyone who already has, then birthdays, then people who owe. The top of the list is always the next call to make.'],
+            'The file’s own rule, with made-up members. Move the days along and watch the order change.'),
+        'more': [('No server means nobody to blame but the laptop',
+            ['If the data lives on one machine, losing the machine loses the gym. I couldn’t fix that without the internet, so I made it hard to forget.',
+             'It counts every change since the last backup and starts asking once there are enough of them. One click saves the whole register to a file.']),
+           ('February is short',
+            ['A one-month plan that starts on 31 January ends when? Add a month in the obvious way and the computer says 3 March, and somebody trains three days for free.',
+             'It ends on the last day of February. Small, but it’s the kind of thing owners notice before programmers do.'])],
+        'numbers': [('1', 'file'), ('440', 'KB, smaller than one phone photo'), ('0', 'internet needed to run it'), ('0', 'monthly fees')],
+        'counted': 'Counted from the file itself.',
+        'now': ('Where it stands', ['Sold to the gym as a finished product, and used there. The code is open, so another small gym can take it.']),
+        'try': 'Run the morning list',
     },
     {
         'id': 'jobs', 'name': 'Job Tracker', 'full': 'Agentic Job Tracker', 'long': True, 'light': '#4fe0a8',
@@ -214,19 +223,35 @@ def page(c, nxt):
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="{e(c['meta'])}" />
     <meta name="theme-color" content="#0d1022" />
+    <link rel="canonical" href="https://byrishav.online/case-{c['id']}.html" />
+    <link rel="icon" href="img/desk-icon.svg" />
     <meta property="og:title" content="{e(full)}, a case study" />
     <meta property="og:description" content="{e(c['line'])}" />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content="https://byrishav.online/night/{still}" />
+    <meta property="og:image" content="https://byrishav.online/{still}" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      document.documentElement.classList.add('js');
+      (function (root) {{
+        root.classList.add('js');
+        try {{
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {{
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }}
+        }} catch (e) {{}}
+      }})(document.documentElement);
     </script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/case.css" />
+    <link rel="stylesheet" href="css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="case" data-model="{c['id']}" data-light="{c['light']}" style="--light: {c['light']}">
     <a class="skip" href="#story">Skip to the story</a>
@@ -234,9 +259,9 @@ def page(c, nxt):
     <div id="shade" aria-hidden="true"></div>
     <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="index.html">Rishav Roy</a>
+      <a class="mark" href="./">Rishav Roy</a>
       <nav aria-label="Main">
-        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+        <a href="./#work">Work</a><a href="atelier.html">Atelier</a><a href="./#contact">Contact</a>
       </nav>
     </header>
     <main>
@@ -289,15 +314,15 @@ def page(c, nxt):
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-{nxt['id']}.html">{nxt['name']}<span class="sr">, the {nfull} case study</span></a>
+          <a class="on" href="case-{nxt['id']}.html" data-light="{nxt['light']}" data-name="{nxt['name']}">{nxt['name']}<span class="sr">, the {nfull} case study</span></a>
           <p>{nxt['line']}</p>
-          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+          <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
     </main>
     <footer>
       <ul>
-        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="./">Back to the desk</a></li>
         <li><a href="work/index.html">All case studies</a></li>
       </ul>
       <a href="#top">Back to the top</a>

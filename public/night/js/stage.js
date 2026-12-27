@@ -1,6 +1,5 @@
 /* The renderer and camera, plus everything that keeps them quick on slow machines. */
 import { $ } from './util.js';
-import { keepBlocky } from './voxel.js';
 
 const T = window.THREE;
 const root = document.documentElement;
@@ -53,10 +52,13 @@ export const goFlat = () => root.classList.add('flat3', 'lit');
 export function createStage({ shadows = true, fov = 32 } = {}) {
   const canvas = $('#view');
   const weak = drawsInSoftware();
-  if (weak) keepBlocky();
   let gl;
   try {
-    gl = new T.WebGLRenderer({ canvas, antialias: !weak, powerPreference: 'high-performance' });
+    gl = new T.WebGLRenderer({
+      canvas,
+      antialias: !weak,
+      powerPreference: 'high-performance',
+    });
   } catch {
     goFlat();
     return null;
@@ -75,10 +77,15 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   const stage = { gl, scene, cam, weak, W: 1, H: 1, tall: false };
 
   let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, 2);
-  let average = 1 / 60; // seconds per frame, smoothed
+  const sharpest = ratio;
+  const least = weak ? 0.55 : 0.8;
+  let slow = 0; // frames that came late, out of the last hundred or so
   let settling = 90; // frames to wait before judging the speed
+  let calm = 0; // seconds without a late frame
+  let raised = 0; // times sharpness has been handed back
   let frames = 0;
   let drawnAt = 0;
+  let resized = false;
 
   stage.resize = () => {
     const w = root.clientWidth;
@@ -102,21 +109,70 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   };
 
   stage.render = (seconds) => {
+    // a new size wipes the canvas, so it is only ever set right before drawing: no blank frame
+    if (resized || drawnAt !== ratio) stage.resize();
+    resized = false;
     if (weak && frames++ % 6 === 0) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
-    // give up some sharpness before giving up smoothness: aim for 30 frames a second
+    // Sharpness goes before smoothness. A machine with a graphics chip is held to 55 frames a second or
+    // better; one without is let off at 30.
     if (seconds > 0.25 || locked) return; // over a quarter of a second means a hidden window, not a slow one
-    average += (seconds - average) * 0.05;
     settling -= 1;
-    if (average > 0.035 && settling < 0 && ratio > 0.55) {
-      ratio = Math.max(0.55, ratio * 0.88);
-      settling = 40;
-      stage.resize();
+    const late = seconds > (weak ? 0.035 : 0.0195);
+    slow += ((late ? 1 : 0) - slow) * 0.03;
+    calm = slow > 0.08 ? 0 : calm + seconds;
+    if (settling > 0) return;
+    if (slow > 0.35 && ratio > least) {
+      ratio = Math.max(least, ratio * 0.86);
+      settling = 45;
+      slow = 0;
+    } else if (calm > 12 && ratio < sharpest && raised < 2 && !weak) {
+      ratio = Math.min(sharpest, ratio * 1.12);
+      raised += 1;
+      calm = 0;
+      settling = 45;
     }
   };
 
+  /**
+   * Draw everything once, out of sight, before anyone scrolls. Otherwise each thing costs a stumble the
+   * first time it comes into view, while the graphics card gets ready for it.
+   */
+  stage.warm = async () => {
+    const hidden = [];
+    scene.traverse((o) => {
+      if (o.visible) return;
+      hidden.push(o);
+      o.visible = true;
+    });
+    try {
+      const ready = gl.compileAsync(scene, cam);
+      hidden.forEach((o) => (o.visible = false));
+      await Promise.race([ready, new Promise((done) => setTimeout(done, 1200))]);
+    } catch {
+      hidden.forEach((o) => (o.visible = false));
+    }
+  };
+
+  /** Load a picture without holding up a frame: it is unpacked off to the side and handed over whole. */
+  stage.picture = async (url) => {
+    const blob = await (await fetch(url)).blob();
+    const image = await createImageBitmap(blob, {
+      imageOrientation: 'flipY',
+      premultiplyAlpha: 'none',
+    });
+    const map = new T.Texture(image);
+    map.flipY = false;
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 4;
+    map.needsUpdate = true;
+    await new Promise((done) => (window.requestIdleCallback || setTimeout)(done, { timeout: 300 }));
+    gl.initTexture(map);
+    return map;
+  };
+
   stage.resize();
-  addEventListener('resize', stage.resize);
+  addEventListener('resize', () => (resized = true));
   return stage;
 }
 
@@ -127,13 +183,16 @@ export const fontsReady = (display) =>
     new Promise((done) => setTimeout(done, 1500)),
   ]);
 
-/** Run `draw(t, dt, seconds)` every frame while the tab is visible. */
+/** Run `draw(t, dt, seconds)` every frame while the tab is visible. The first frame announces itself. */
 export function loop(draw) {
   let last = 0;
+  let frames = 0;
   requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame);
     const seconds = (now - last) / 1000 || 0.016;
     last = now;
-    if (!document.hidden) draw(now, Math.min(0.05, seconds), seconds);
+    if (document.hidden) return;
+    draw(now, Math.min(0.05, seconds), seconds);
+    if (++frames === 3) dispatchEvent(new Event('desk:ready'));
   });
 }

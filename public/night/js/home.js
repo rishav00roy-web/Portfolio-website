@@ -13,19 +13,54 @@ import { createButterfly } from './butterfly.js';
 import { createWalker } from './walker.js';
 import { TITLE } from './monitor.js';
 import { leaveThrough } from './cover.js';
+import { createRuler } from './ruler.js';
 
 const T = window.THREE;
 
 /** Where the camera stands. sx: push the picture right (wide). sy: push it up (tall). up: push it up (wide). */
 const VIEW = {
-  hero: { from: [26, 42, 188], at: [0, 33, 10], fov: 33, sx: 0.2, sy: 0.24, up: 0.045 },
-  work: { from: [66, 60, -42], at: [1, 43, 32], fov: 36, sx: 0.13, sy: 0.2, up: 0 },
-  list: { from: [55, 70, -46], at: [1, 42, 32], fov: 36, sx: 0.13, sy: 0.2, up: 0 },
-  about: { from: [22, 50, 100], at: [0, 43, 2], fov: 30, sx: 0.26, sy: 0.22, up: 0 },
-  contact: { from: [16, 40, 192], at: [0, 34, 10], fov: 33, sx: 0.22, sy: 0.32, up: 0.07 },
+  hero: { from: [18, 40, 210], at: [8, 35, 10], fov: 33, sx: 0.18, sy: 0.24, up: 0.025 },
+  work: {
+    from: [66, 60, -42],
+    at: [1, 43, 32],
+    fov: 36,
+    sx: 0.13,
+    sy: 0.2,
+    up: 0,
+  },
+  list: {
+    from: [55, 70, -46],
+    at: [1, 42, 32],
+    fov: 36,
+    sx: 0.13,
+    sy: 0.2,
+    up: 0,
+  },
+  about: {
+    from: [22, 50, 100],
+    at: [0, 43, 2],
+    fov: 30,
+    sx: 0.235,
+    sy: 0.22,
+    up: 0,
+  },
+  contact: {
+    from: [16, 40, 192],
+    at: [0, 34, 10],
+    fov: 33,
+    sx: 0.22,
+    sy: 0.32,
+    up: 0.07,
+  },
 };
 /** On a phone the camera stands further back. */
-const PULL_TALL = { hero: 1.3, work: 1.32, list: 1.32, about: 1.5, contact: 1.3 };
+const PULL_TALL = {
+  hero: 1.3,
+  work: 1.32,
+  list: 1.32,
+  about: 1.5,
+  contact: 1.3,
+};
 const GLASS_FOV = 58;
 const WARM = '#ff9d86';
 const WALK_Z = 56; // the strip of floor in front of the desk
@@ -46,7 +81,7 @@ function direct({ scene, cam, weak }) {
   const room = createRoom(scene, weak);
   const { lights, monitor } = room;
   const me = createRishav();
-  const him = createWalker(me, 12);
+  const him = createWalker(me, stage.tall ? 9 : 34);
   const butterfly = createButterfly();
   const seat = new T.Group();
   seat.add(room.chair);
@@ -69,6 +104,8 @@ function direct({ scene, cam, weak }) {
   };
   const pieces = $$('.piece');
   const listed = $$('#more a');
+  const words = pieces.map((p) => $('.copy', p));
+  const where = createRuler([...Object.values(part), ...pieces, perch]);
   const showreel = pieces.map((p) => p.dataset);
 
   let picked = listed[0];
@@ -100,7 +137,12 @@ function direct({ scene, cam, weak }) {
     const link = e.target.closest('a[data-case]');
     if (!link || entering || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button || playing !== 'work') return;
     e.preventDefault();
-    entering = { url: link.href, id: link.dataset.case, start: performance.now(), k: 0 };
+    entering = {
+      url: link.href,
+      id: link.dataset.case,
+      start: performance.now(),
+      k: 0,
+    };
     leaveThrough(entering.id);
     monitor.rewind(entering.id); // the next page opens on this picture
     document.documentElement.classList.add('leaving');
@@ -121,10 +163,10 @@ function direct({ scene, cam, weak }) {
   }
 
   /* ---------- progress through the page ---------- */
-  const top = (el) => el.getBoundingClientRect().top;
+  const top = (el) => where(el).top;
   /** 0 as a section enters, 1 when its end reaches the bottom of the window. */
   function through(el) {
-    const r = el.getBoundingClientRect();
+    const r = where(el);
     return clamp((stage.H - r.top) / (r.height + 1));
   }
   /** With reduced motion each transition is simply before or after. */
@@ -249,7 +291,7 @@ function direct({ scene, cam, weak }) {
   function nearestPiece() {
     const middle = stage.H / 2;
     const off = (p) => {
-      const r = p.getBoundingClientRect();
+      const r = where(p);
       return Math.abs(r.top + r.height / 2 - middle);
     };
     return pieces.reduce((best, p) => (off(p) < off(best) ? p : best));
@@ -275,7 +317,12 @@ function direct({ scene, cam, weak }) {
   }
 
   /* ---------- Rishav ---------- */
-  const strip = () => (stage.tall ? [-7, 7] : [6, cam.aspect < 1.35 ? 15 : 26]);
+  // on a wide screen he keeps to the right, so the monitor and the PC stay in view
+  const strip = () => {
+    if (stage.tall) return playing === 'hero' ? [4, 14] : [-7, 7];
+    if (cam.aspect < 1.5) return playing === 'hero' ? [18, 26] : [6, 15];
+    return playing === 'hero' ? [34, 44] : [6, 26];
+  };
   let exitedBy = 0; // how far he has walked out of the hero
   let jump = 'seated';
 
@@ -283,6 +330,21 @@ function direct({ scene, cam, weak }) {
   let hopAt = -9;
   addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   const headAt = new T.Vector3();
+  /** Tap the robot to talk to it. */
+  const botAt = new T.Vector3();
+  function overBot(e) {
+    botAt.set(0, 5.5, 0).applyMatrix4(room.bot.root.matrixWorld);
+    const near = botAt.distanceTo(cam.position);
+    botAt.project(cam);
+    const x = ((e.clientX / stage.W) * 2 - 1 - botAt.x) * cam.aspect;
+    const y = 1 - (e.clientY / stage.H) * 2 - botAt.y;
+    return botAt.z < 1 && Math.hypot(x, y) < 22 / near;
+  }
+  const pressable = (e) => !e.target.closest('a, button, .copy, #psunk');
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    document.documentElement.classList.toggle('on-bot', pressable(e) && overBot(e));
+  });
   function overHim(e) {
     if (me.root.visible === false || !me.root.userData.free) return false;
     headAt.set(0, 32, 0).applyMatrix4(me.root.matrixWorld).project(cam);
@@ -291,7 +353,9 @@ function direct({ scene, cam, weak }) {
     return Math.hypot(x * cam.aspect, y) < (stage.tall ? 0.3 : 0.38);
   }
   addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('a, button') && overHim(e)) hopAt = performance.now() / 1000;
+    if (!pressable(e)) return;
+    if (overBot(e)) dispatchEvent(new Event('psunk:toggle'));
+    else if (overHim(e)) hopAt = performance.now() / 1000;
   });
   function hop(t) {
     const u = (t - hopAt) / 0.62;
@@ -433,10 +497,14 @@ function direct({ scene, cam, weak }) {
     const { W, H, tall } = stage;
     const sway = Math.sin(t * 0.7);
     const bob = Math.sin(t * 1.3);
-    const spot = { far: tall ? 84 : 92, size: tall ? 0.72 : 0.9, facing: act === 'work' ? -1 : 1 };
+    const spot = {
+      far: tall ? 84 : 92,
+      size: tall ? 0.72 : 0.9,
+      facing: act === 'work' ? -1 : 1,
+    };
     if (mode === 'contact' && story.walls > 0.8) {
       // it comes to sit on the questionnaire
-      const r = perch.getBoundingClientRect();
+      const r = where(perch);
       Object.assign(spot, {
         x: (r.right - 14) / W,
         y: (r.top - (tall ? 13 : 15)) / H,
@@ -445,11 +513,21 @@ function direct({ scene, cam, weak }) {
         resting: true,
       });
     } else if (act === 'work') {
-      Object.assign(spot, { x: (tall ? 0.3 : 0.52) + sway * 0.03, y: (tall ? 0.085 : 0.13) + bob * 0.012, far: 88 });
+      Object.assign(spot, {
+        x: (tall ? 0.3 : 0.52) + sway * 0.03,
+        y: (tall ? 0.085 : 0.13) + bob * 0.012,
+        far: 88,
+      });
     } else if (mode === 'hero') {
-      Object.assign(spot, { x: (tall ? 0.84 : 0.93) + sway * 0.012, y: (tall ? 0.135 : 0.2) + bob * 0.02 });
+      Object.assign(spot, {
+        x: (tall ? 0.84 : 0.93) + sway * 0.012,
+        y: (tall ? 0.135 : 0.2) + bob * 0.02,
+      });
     } else {
-      Object.assign(spot, { x: (tall ? 0.84 : 0.92) + sway * 0.02, y: (tall ? 0.125 : 0.22) + bob * 0.02 });
+      Object.assign(spot, {
+        x: (tall ? 0.84 : 0.92) + sway * 0.02,
+        y: (tall ? 0.125 : 0.22) + bob * 0.02,
+      });
     }
     if (story.dark > 0.2 && story.dark < 0.98 && !still) {
       // down from the monitor, right up to us, round behind his head and out to its usual place
@@ -472,18 +550,42 @@ function direct({ scene, cam, weak }) {
   /** Long text gets a calmer picture behind it. */
   function shadeText(dt) {
     const { H, tall } = stage;
-    const about = part.about.getBoundingClientRect();
-    const list = part.more.getBoundingClientRect();
+    const about = where(part.about);
+    const list = where(part.more);
     let over = span(-about.top, -H * 0.15, H * 0.25);
     over *= 1 - span(H - about.bottom, H * (tall ? 0.5 : 0.15), H * (tall ? 0.95 : 0.7));
     if (tall) {
       const onList = span(-list.top, -H * 0.3, H * 0.1) * (1 - span(H - list.bottom, H * 0.55, H * 0.95));
       over = Math.max(over, onList);
     }
+    // each project's words come up as they reach the middle and go as they leave it
+    if (!still)
+      pieces.forEach((piece, i) => {
+        const r = where(piece);
+        const off = (r.top + r.height / 2 - H / 2) / H;
+        if (Math.abs(off) > 0.9) return;
+        const k = ease(span(Math.abs(off), tall ? 0.42 : 0.2, tall ? 0.7 : 0.52));
+        words[i].style.opacity = (1 - k).toFixed(3);
+        words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
+      });
     dim = mix(dim, over, follow(8, dt));
     shade.style.opacity = (dim * (tall ? 1 : 0.85)).toFixed(3);
     hero.style.opacity = (1 - span(story.dive, 0.05, 0.17)).toFixed(3);
     hero.style.visibility = story.dive > 0.18 && story.dive < 1 ? 'hidden' : '';
+  }
+
+  /* ---------- the things on the desk ---------- */
+  const botLook = { x: 0, y: 0 };
+  function updateSetup(t, dt, act) {
+    const on = clamp((boot - 0.6) * 1.2);
+    room.keyboard.update(t, dt, act === 'work' && me.pose === 'type');
+    if (act !== 'work') room.tower.update(t, dt, on, 0.93);
+    room.steam.userData.rise(t);
+    room.steam.visible = act !== 'work' ? story.dive < 0.2 : story.dive > 0.7; // not in front of the glass
+    const side = act === 'work' ? 1 : -1; // it stands to the left of the words, or to the right of him
+    botLook.x = touch ? Math.sin(t * 0.4) * 0.5 : clamp(pointer.lx - side * 0.2, -1, 1);
+    botLook.y = touch ? 0 : -pointer.ly;
+    room.bot.update(t, dt, botLook, Math.max(0.15, Math.min(on, story.level)));
   }
 
   /* ---------- every frame ---------- */
@@ -544,10 +646,11 @@ function direct({ scene, cam, weak }) {
     moveButterfly(t, dt, act, mode);
     shadeText(dt);
     monitor.update(t, still ? 1 : dt, act !== 'about');
+    updateSetup(t, dt, act);
     cam.updateProjectionMatrix();
     stage.render(seconds);
   }
 
   window.__desk = { me, room, cam, him };
-  fontsReady('Moonscape').then(() => loop(draw));
+  Promise.all([fontsReady('Moonscape'), stage.warm()]).then(() => loop(draw));
 }

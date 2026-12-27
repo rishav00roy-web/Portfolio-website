@@ -3,39 +3,56 @@
   <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
   <head>
     <meta charset="utf-8" />
-    <title>Lios lab: case study by Rishav Roy</title>
+    <title>LIOS Lab: case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="The studio’s own portfolio: a short film for every project, its services and how it works." />
     <meta name="theme-color" content="#0d1022" />
-    <link rel="canonical" href="https://byrishav.online/night/work/lios-lab.html" />
+    <link rel="canonical" href="https://byrishav.online/work/lios-lab.html" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="Lios lab: case study by Rishav Roy" />
+    <meta property="og:title" content="LIOS Lab: case study by Rishav Roy" />
     <meta property="og:description" content="The studio’s own portfolio: a short film for every project, its services and how it works." />
-    <meta property="og:url" content="https://byrishav.online/night/work/lios-lab.html" />
-    <meta property="og:image" content="https://byrishav.online/night/work/img/lios.webp" />
+    <meta property="og:url" content="https://byrishav.online/work/lios-lab.html" />
+    <meta property="og:image" content="https://byrishav.online/work/img/lios.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
+          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.style.setProperty('--veil', next.veil);
+            root.style.setProperty('--veil-ink', next.ink);
+            root.style.setProperty('--veil-name', JSON.stringify(next.name));
+            root.style.setProperty('--veil-face', next.face || 'Moonscape');
+            root.classList.add('arriving');
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <link rel="icon" href="../img/desk-icon.svg" />
     <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../css/fonts.css" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/work.css" />
+    <link rel="stylesheet" href="../css/psunk.css" />
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="paper">
     <a class="skip" href="#main">Skip to the text</a>
     <header class="bar">
-      <a class="mark" href="../index.html">Rishav Roy</a>
+      <a class="mark" href="../">Rishav Roy</a>
       <nav aria-label="Main">
         <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../index.html#contact">Contact</a>
+        ><a href="../#contact">Contact</a>
       </nav>
     </header>
     <main id="main">
       <article class="case" style="--light: #e4e6ee">
         <header class="case-top">
-          <h1>Lios lab</h1>
+          <h1>LIOS Lab</h1>
           <p class="first">The studio’s own portfolio: a short film for every project, its services and how it works.</p>
         </header>
-        <figure class="screen"><img src="img/lios.webp" srcset="img/lios-sm.webp 720w, img/lios.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The Lios lab home page" width="1600" height="900" fetchpriority="high" /></figure>
+        <figure class="screen"><img src="img/lios.webp" srcset="img/lios-sm.webp 720w, img/lios.webp 1600w" sizes="(max-width: 860px) 100vw, 92vw" alt="The LIOS Lab home page" width="1600" height="900" fetchpriority="high" /></figure>
         <div class="case-body has-phone">
           <aside>
             <dl>
@@ -43,7 +60,7 @@
               <div><dt>Built with</dt><dd>HTML, CSS, JavaScript, GSAP, Lenis</dd></div>
             </dl>
             <p class="links"><a class="visit" href="https://lioslab.org">Visit lioslab.org<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
-            <figure class="phone"><img src="img/lios-phone.webp" alt="Lios lab on a phone" width="640" height="1385" loading="lazy" /></figure>
+            <figure class="phone"><img src="img/lios-phone.webp" alt="LIOS Lab on a phone" width="640" height="1385" loading="lazy" /></figure>
           </aside>
           <div class="prose">
             <h2>The problem</h2>
@@ -59,9 +76,10 @@
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="vamshaa.html"><span>Next</span>Vamshaa</a>
+        <a class="after-next" href="../case-sj24.html" data-light="#ff5a48" data-name="Satyamev Jayate 24"><span>Next</span>Satyamev Jayate 24</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>
+    <script type="module" src="../js/paper.js"></script>
   </body>
 </html>

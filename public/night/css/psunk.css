@@ -1,0 +1,393 @@
+/* Psunk: a chat button shaped like the robot's head, and its panel. Then the veil between pages. */
+#psunk {
+  --lime: #d8ea3e;
+  --shell: #efe9f8;
+  position: fixed;
+  right: clamp(14px, 2.4vw, 34px);
+  bottom: calc(clamp(14px, 2.8vh, 28px) + env(safe-area-inset-bottom));
+  z-index: 30;
+  text-shadow: none;
+}
+.psunk-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 17px/1 var(--text);
+  cursor: pointer;
+  transition: transform 0.16s var(--out);
+}
+.psunk-button:active {
+  transform: scale(0.96);
+}
+.psunk-button:focus-visible {
+  outline-offset: 6px;
+}
+/* the head: a pale shell round a dark screen, ears either side, an aerial on top */
+.psunk-head {
+  position: relative;
+  display: block;
+  width: 72px;
+  padding: 6px;
+  background: var(--shell);
+  box-shadow:
+    inset 0 -5px 0 #c3bbdb,
+    0 6px 0 #0a0c1b,
+    0 14px 26px rgb(3 4 14 / 0.55);
+  clip-path: none;
+}
+.psunk-head canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.psunk-head::before {
+  content: '';
+  position: absolute;
+  inset: 16px -6px 17px;
+  z-index: -1;
+  background: #ff5a45;
+}
+.psunk-head::after {
+  content: '';
+  position: absolute;
+  right: 15px;
+  bottom: 100%;
+  width: 6px;
+  height: 14px;
+  background: linear-gradient(var(--lime) 6px, #5b628f 0);
+}
+.psunk-label {
+  margin-right: 18px;
+  padding: 11px 14px;
+  background: var(--lime);
+  color: #17190a;
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s var(--out);
+}
+.quiet .psunk-label,
+.open .psunk-label {
+  opacity: 0;
+  transform: translateX(10px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .psunk-button:hover {
+    transform: translateY(-3px);
+  }
+  #psunk:not(.open) .psunk-button:hover .psunk-label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.psunk-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 30px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(410px, calc(100vw - 28px));
+  height: min(560px, calc(100dvh - 180px));
+  border: 3px solid var(--shell);
+  background: #12152e;
+  box-shadow:
+    0 8px 0 #0a0c1b,
+    0 30px 60px rgb(3 4 14 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.97);
+  transform-origin: 90% 100%;
+  transition:
+    opacity 0.16s ease,
+    transform 0.2s var(--out),
+    visibility 0.2s;
+}
+.open .psunk-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s var(--out),
+    visibility 0s;
+}
+.psunk-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 10px 14px 20px;
+  background: #1d2250;
+}
+.psunk-top .psunk-head {
+  width: 54px;
+  padding: 4px;
+  box-shadow: inset 0 -3px 0 #c3bbdb;
+}
+.psunk-top .psunk-head::before {
+  inset: 11px -4px 12px;
+  z-index: 0;
+  clip-path: polygon(0 0, 4px 0, 4px 100%, 0 100%, 0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, calc(100% - 4px) 0);
+}
+.psunk-top .psunk-head::after {
+  right: 11px;
+  width: 4px;
+  height: 9px;
+  background: linear-gradient(var(--lime) 4px, #5b628f 0);
+}
+.psunk-top p {
+  flex: 1;
+  line-height: 1.25;
+}
+.psunk-top b {
+  display: block;
+  font:
+    400 34px/0.95 'Moonscape',
+    var(--display);
+  letter-spacing: 0.02em;
+}
+.psunk-top p span {
+  color: #cfd3f2;
+  font-size: 15px;
+}
+.psunk-close,
+.psunk-send {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.psunk-close svg,
+.psunk-send svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+.psunk-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.psunk-log:focus-visible {
+  outline-offset: -4px;
+}
+.psunk-log p {
+  max-width: 88%;
+  padding: 11px 14px;
+  font-size: 16.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: arrive-step 0.22s var(--out);
+}
+.psunk-says {
+  align-self: flex-start;
+  background: #262c5e;
+  color: #fff4e4;
+}
+.psunk-says a {
+  color: var(--lime);
+  font-weight: 650;
+}
+.you-say {
+  align-self: flex-end;
+  background: var(--lime);
+  color: #17190a;
+  font-weight: 560;
+}
+.psunk-asks,
+.psunk-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.psunk-asks button,
+.psunk-doors a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #59619f;
+  background: none;
+  color: var(--ink);
+  font: 650 16px/1.2 var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.14s var(--out),
+    border-color 0.14s ease;
+}
+.psunk-doors a {
+  border: 0;
+  background: var(--light);
+  color: #14121f;
+}
+:is(.psunk-asks button, .psunk-doors a):active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .psunk-asks button:hover {
+    border-color: var(--lime);
+  }
+}
+.psunk-panel form {
+  display: flex;
+  border-top: 3px solid #1d2250;
+}
+.psunk-panel input {
+  flex: 1;
+  padding: 0 6px 0 18px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--lime);
+  font: 500 17px/1 var(--text);
+}
+.psunk-panel input::placeholder {
+  color: #b3b8dc;
+  opacity: 1;
+}
+.psunk-panel input:focus-visible {
+  outline: 0;
+}
+.psunk-panel form:focus-within {
+  border-color: var(--lime);
+}
+.psunk-send {
+  width: 58px;
+  height: 58px;
+  background: var(--lime);
+  color: #17190a;
+}
+.psunk-send:disabled {
+  background: #3a4172;
+  color: #aab0da;
+}
+@media (max-width: 860px) {
+  /* room for the button under the first view and the last one */
+  .hero {
+    padding-bottom: 88px;
+  }
+  .contact {
+    padding-bottom: 88px;
+  }
+  footer {
+    padding-right: 0;
+  }
+  .case footer {
+    padding: 0 var(--gut) 88px;
+  }
+  .paper {
+    padding-bottom: 70px;
+  }
+  .psunk-head {
+    width: 58px;
+    padding: 5px;
+  }
+  .psunk-head::before {
+    inset: 12px -5px 13px;
+  }
+  .psunk-label {
+    display: none;
+  }
+  .psunk-top .psunk-head {
+    width: 50px;
+  }
+}
+@media (max-width: 560px) {
+  .psunk-panel {
+    height: min(600px, calc(100dvh - 140px));
+  }
+  .open .psunk-button {
+    visibility: hidden;
+  }
+  .open .psunk-panel {
+    bottom: 0;
+  }
+}
+.flat3 #psunk,
+.paper #psunk {
+  --shell: #efe9f8;
+}
+
+/* ---------- the veil between pages (js/passage.js) ---------- */
+html.arriving::before {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--veil);
+  color: var(--veil-ink);
+  content: var(--veil-name);
+  font:
+    400 clamp(64px, 13vw, 250px) / 0.88 var(--veil-face),
+    serif;
+  text-align: center;
+  text-wrap: balance;
+}
+#veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#veil canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#veil p {
+  position: relative;
+  max-width: 88vw;
+  font:
+    400 clamp(64px, 13vw, 250px) / 0.88 'Moonscape',
+    serif;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+#veil.named p {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.26s ease,
+    transform 0.42s var(--out);
+}
+#veil.set p {
+  transition: none;
+}
+
+/* the robot on the desk is a button too */
+.on-bot,
+.on-bot body {
+  cursor: pointer;
+}
+/* the chat button sits over the last corner of the page */
+footer {
+  padding-right: 96px;
+}
+.case footer {
+  padding-right: calc(var(--gut) + 96px);
+}

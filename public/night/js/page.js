@@ -2,6 +2,8 @@
 import { $, clamp, mix, still, touch } from './util.js';
 import { setupQuestions } from './questions.js';
 import { setupSocial } from './social.js';
+import { setupPassage } from './passage.js';
+import { setupPsunk } from './psunk.js';
 
 /**
  * Lets a scene bring the page to rest somewhere and hold it for a moment. Links, Escape and dragging
@@ -15,6 +17,7 @@ export const scroll = {
     return !!this.held?.arrived;
   },
   hold: () => {},
+  jump: () => {}, // glide to a height on the page
   release: () => {},
 };
 const LONGEST_HOLD = 11000;
@@ -23,7 +26,13 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home
 function setupHold(smooth) {
   const root = document.documentElement;
   scroll.hold = (to, seconds) => {
-    scroll.held = { from: scrollY, to, start: performance.now(), length: seconds * 1000, arrived: false };
+    scroll.held = {
+      from: scrollY,
+      to,
+      start: performance.now(),
+      length: seconds * 1000,
+      arrived: false,
+    };
     smooth?.stop();
     if (touch) root.style.overflow = 'hidden'; // also stops a flick that is still rolling
   };
@@ -68,21 +77,27 @@ export function setupPage() {
   const tickHold = setupHold(smooth);
 
   function goTo(target) {
-    scroll.release();
-    scroll.jumpingUntil = performance.now() + 4000;
     const top = target.id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY;
-    if (smooth) {
-      const screens = Math.abs(top - scrollY) / innerHeight;
-      smooth.scrollTo(top, { duration: Math.min(3.4, 1.2 + screens * 0.28), easing: inOut });
-    } else {
-      scrollTo({ top, behavior: still ? 'instant' : 'smooth' });
-    }
+    scroll.jump(top);
     const heading = $('h1, h2', target);
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
   }
+  scroll.jump = (top) => {
+    scroll.release();
+    scroll.jumpingUntil = performance.now() + 4000;
+    if (smooth) {
+      const screens = Math.abs(top - scrollY) / innerHeight;
+      smooth.scrollTo(top, {
+        duration: Math.min(3.4, 1.2 + screens * 0.28),
+        easing: inOut,
+      });
+    } else {
+      scrollTo({ top, behavior: still ? 'instant' : 'smooth' });
+    }
+  };
 
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href^="#"]');
@@ -92,6 +107,8 @@ export function setupPage() {
     goTo(target);
   });
 
+  setupPassage();
+  setupPsunk();
   setupSocial();
   if ($('#ask')) setupQuestions();
 
