@@ -49,10 +49,10 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
     </script>
     <link rel="icon" href="../img/desk-icon.svg" />
     <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../css/fonts.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/work.css" />
-    <link rel="stylesheet" href="../css/psunk.css" />
+    <link rel="stylesheet" href="../styles/fonts.css" />
+    <link rel="stylesheet" href="../styles/style.css" />
+    <link rel="stylesheet" href="../styles/work.css" />
+    <link rel="stylesheet" href="../styles/psunk.css" />
     <script defer src="/_vercel/insights/script.js"></script>${extra}
   </head>
   <body class="paper">
@@ -71,12 +71,12 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
     <main id="main">
 ${body}
     </main>
-    <script type="module" src="../js/paper.js"></script>
+    <script type="module" src="../scripts/paper.js"></script>
   </body>
 </html>
 `;
 
-const EDITION = 2; // the same number as in public/night/js/util.js: raise both when films or pictures change
+const EDITION = 2; // the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 const picture = (one, sizes, eager) =>
   `<img src="img/${one.image}.webp?v=${EDITION}" srcset="img/${one.image}-sm.webp?v=${EDITION} 720w, img/${one.image}.webp?v=${EDITION} 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;

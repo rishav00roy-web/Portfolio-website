@@ -2,7 +2,7 @@
 import html, sys
 
 ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
-EDITION = 2  # the same number as in public/night/js/util.js: raise both when films or pictures change
+EDITION = 2  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 CASES = [
     {
@@ -245,10 +245,10 @@ def page(c, nxt):
     </script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/case.css" />
-    <link rel="stylesheet" href="css/psunk.css" />
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="styles/case.css" />
+    <link rel="stylesheet" href="styles/psunk.css" />
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="case" data-model="{c['id']}" data-light="{c['light']}" style="--light: {c['light']}">
@@ -333,7 +333,7 @@ def page(c, nxt):
     <script src="vendor/three.min.js"></script>
     <script
       type="module"
-      src="js/case.js"
+      src="scripts/case.js"
       onerror="document.documentElement.classList.add('flat3', 'lit')"
     ></script>
   </body>

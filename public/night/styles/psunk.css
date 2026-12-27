@@ -27,7 +27,7 @@
 .psunk-button:focus-visible {
   outline-offset: 6px;
 }
-/* the head: blocks with real sides, turned by js/psunk-head.js */
+/* the head: blocks with real sides, turned by scripts/psunk-head.js */
 .psunk-head {
   --u: 4.4px;
   position: relative;
@@ -397,7 +397,7 @@
   --shell: #efe9f8;
 }
 
-/* ---------- the veil between pages (js/passage.js) ---------- */
+/* ---------- the veil between pages (scripts/passage.js) ---------- */
 html.arriving::before {
   position: fixed;
   inset: 0;

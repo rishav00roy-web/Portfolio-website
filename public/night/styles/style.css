@@ -146,7 +146,7 @@ section {
   pointer-events: none;
 }
 
-/* ---------- top bar: a row of keys (js/bar.js) ---------- */
+/* ---------- top bar: a row of keys (scripts/bar.js) ---------- */
 .bar {
   position: fixed;
   inset: 0 0 auto;

@@ -4,7 +4,7 @@ The site: `index.html` (the portfolio), `atelier.html` (the studio), six `case-*
 files in `public/night`. `next.config.ts` serves them from the root of byrishav.online, and Next.js adds the AI
 (`/api/chat`), the sitemap and `llms.txt`. No build step for the pages: edit a file and reload.
 
-| File in `public/night/js` | What it does |
+| File in `public/night/scripts` | What it does |
 | --- | --- |
 | `home.js` | Home page director: scroll position in, camera, light and acting out |
 | `atelier.js` | Atelier director: walks him along the wall |
@@ -26,7 +26,7 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `bar.js` | The top bar of keys, the phone menu, and which key is lit |
 | `psunk-head.js` | The robot head in the corner, built from CSS blocks |
 | `inline-films.js` | Plays the films on the case study pages |
-| `social.js` | Keeps the contact icons' cards on the screen (the look is in `css/social.css`) |
+| `social.js` | Keeps the contact icons' cards on the screen (the look is in `styles/social.css`) |
 | `stage.js` | Renderer, plus the lighter mode for PCs without a graphics chip |
 | `voxel.js`, `page.js`, `util.js` | Cube tools, page behaviour, small helpers |
 

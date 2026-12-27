@@ -15,8 +15,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head>
-        <link rel="stylesheet" href="/css/fonts.css" precedence="default" />
-        <link rel="stylesheet" href="/css/style.css" precedence="default" />
+        <link rel="stylesheet" href="/styles/fonts.css" precedence="default" />
+        <link rel="stylesheet" href="/styles/style.css" precedence="default" />
       </head>
       <body>{children}</body>
     </html>

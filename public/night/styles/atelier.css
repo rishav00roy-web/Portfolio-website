@@ -38,7 +38,7 @@
   max-width: 27em;
 }
 
-/* ---------- the team: each name follows its person (js/crew.js) ---------- */
+/* ---------- the team: each name follows its person (scripts/crew.js) ---------- */
 .crew {
   position: fixed;
   z-index: 3;
@@ -94,7 +94,7 @@
   }
 }
 
-/* ---------- what they say (js/stumble.js) ---------- */
+/* ---------- what they say (scripts/stumble.js) ---------- */
 #bubble {
   position: fixed;
   z-index: 9;
@@ -169,7 +169,7 @@
   padding: 24vh 0 18vh;
 }
 
-/* with the 3D wall the words stay put and swap over (js/captions.js); without it they simply scroll */
+/* with the 3D wall the words stay put and swap over (scripts/captions.js); without it they simply scroll */
 html.js:not(.flat3) .stop .copy {
   position: fixed;
   top: 50%;

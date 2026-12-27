@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /* The site is plain files in public/night. They are served from the root, so visitors never see the folder. */
-const FOLDERS = ["css", "js", "img", "fonts", "films", "vendor", "wasm", "work"];
+const FOLDERS = ["styles", "scripts", "img", "fonts", "films", "vendor", "wasm", "work"];
 
 const nextConfig: NextConfig = {
   rewrites: async () => ({
@@ -60,14 +60,15 @@ const nextConfig: NextConfig = {
         },
       ],
     },
-    // Pictures, films and fonts change rarely; code may change with any release, so it is checked in the background.
+    // Pictures, films and fonts change rarely; code may change with any release, so browsers
+    // ask every time (a tiny "nothing new" answer when it hasn't). Anything looser shows visitors a mix of old and new.
     ...["img", "films", "fonts", "vendor", "wasm"].map((folder) => ({
       source: `/${folder}/:path*`,
       headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
     })),
-    ...["css", "js"].map((folder) => ({
+    ...["styles", "scripts"].map((folder) => ({
       source: `/${folder}/:path*`,
-      headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
     })),
   ],
 };
