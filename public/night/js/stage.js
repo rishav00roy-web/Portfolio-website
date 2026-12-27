@@ -73,7 +73,8 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   const stage = { gl, scene, cam, weak, W: 1, H: 1, tall: false };
 
   let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, 2);
-  let slowFrames = 0;
+  let average = 1 / 60; // seconds per frame, smoothed
+  let settling = 90; // frames to wait before judging the speed
   let frames = 0;
   let drawnAt = 0;
 
@@ -101,12 +102,13 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   stage.render = (seconds) => {
     if (weak && frames++ % 6 === 0) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
-    if (seconds > 0.25) return; // the browser is idling a hidden window, not struggling
-    // give up some sharpness before giving up smoothness
-    slowFrames = seconds > 0.036 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames > 24 && ratio > 0.45 && !locked) {
-      ratio = Math.max(0.45, ratio * 0.8);
-      slowFrames = 0;
+    // give up some sharpness before giving up smoothness: aim for 30 frames a second
+    if (seconds > 0.25 || locked) return; // over a quarter of a second means a hidden window, not a slow one
+    average += (seconds - average) * 0.05;
+    settling -= 1;
+    if (average > 0.035 && settling < 0 && ratio > 0.55) {
+      ratio = Math.max(0.55, ratio * 0.88);
+      settling = 40;
     }
   };
 
