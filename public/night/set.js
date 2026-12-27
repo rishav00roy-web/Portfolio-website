@@ -101,13 +101,14 @@ window.makeSet = (scene) => {
     wash: new T.PointLight('#ffffff', 0, 170, 1.5)
   };
   L.front.position.set(50, 84, 88); L.front.castShadow = true; L.front.shadow.mapSize.set(1024, 1024);
-  Object.assign(L.front.shadow.camera, { left: -60, right: 60, top: 70, bottom: -30, near: 20, far: 260 }); L.front.shadow.bias = -.0012; L.front.shadow.normalBias = .5; L.front.shadow.radius = 5;
+  Object.assign(L.front.shadow.camera, { left: -60, right: 60, top: 80, bottom: -70, near: 20, far: 260 }); L.front.shadow.bias = -.0012; L.front.shadow.normalBias = .5; L.front.shadow.radius = 5;
   L.rim.position.set(-62, 74, -48); L.rim.target.position.set(0, 42, 0); L.cool.position.set(34, 66, -26); L.glow.position.set(0, 31, 19); L.wash.position.set(0, 56, 58);
   scene.add(...Object.values(L), L.key.target, L.rim.target);
 
-  function side(back) {
+  function side(back, intro) {
     front.visible = !back; rear.visible = back;
     if (back) { mon.position.set(0, 26.6, 37); mon.rotation.y = 0; L.key.position.set(0, 47, 33); L.key.target.position.set(0, 44, 0); helmet.position.x = -31; mug.position.x = 21; }
+    else if (intro) { mon.position.set(-16, 26.6, 24); mon.rotation.y = -2.78; L.key.position.set(-10, 50, 32); L.key.target.position.set(14, 22, 62); helmet.position.x = 33; mug.position.x = 14; }
     else { mon.position.set(-29, 26.6, 26); mon.rotation.y = -.92; L.key.position.set(-24, 50, 21); L.key.target.position.set(2, 42, 0); helmet.position.x = 31; mug.position.x = -21; }
   }
   const type = (n, aspect) => { typed = n; const f = Math.min(.8, .8 * aspect / 1.78); if (f !== fit) { fit = f; caret = -1; } };
