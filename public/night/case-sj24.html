@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Satyamev Jayate 24, a case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="How I built Satyamev Jayate 24: a public news site in English and Assamese, and a newsroom where nothing goes live without an editor."
+    />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="Satyamev Jayate 24, a case study" />
+    <meta property="og:description" content="A news site in two languages, and the newsroom behind it." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/night/img/sj24.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/case.css" />
+  </head>
+  <body class="case" data-model="sj24" data-light="#ff8f80" style="--light: #ff8f80">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark" href="index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1>SJ24</h1>
+        <div class="hero-foot">
+          <p class="intro">A news site in two languages, and the newsroom behind it.</p>
+          <dl class="facts">
+            <div>
+              <dt>For</dt>
+              <dd>Gousamuh Gramaya Foundation</dd>
+            </div>
+            <div>
+              <dt>My part</dt>
+              <dd>Design and build</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>Nov to Dec 2026</dd>
+            </div>
+            <div>
+              <dt>Built with</dt>
+              <dd>Next.js, Supabase</dd>
+            </div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try"
+              >Move a story<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
+            ></a>
+            <a class="key dark" href="https://sj24.in">Visit sj24.in</a>
+          </p>
+        </div>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>Reporters in the field, editors at a desk, one site</h2>
+          <p class="lead">
+            A reporter needs to file a story from a phone, in Assamese, and get on with the day. An editor needs to be
+            sure nothing goes out unread.
+          </p>
+          <p>And a reader needs none of that to show.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Two sites that share one set of stories</h2>
+          <figure class="screen">
+            <video
+              src="films/sj24.mp4"
+              poster="img/sj24.webp"
+              width="960"
+              height="540"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="The Satyamev Jayate 24 site, scrolling"
+            ></video>
+          </figure>
+          <ul class="plain">
+            <li>
+              The public site: 18 sections, a page for each of Assam’s 35 districts, and every page in English and
+              Assamese.
+            </li>
+            <li>
+              The stories desk: write on a phone, translate with one button, add photos with their credits, send for
+              review.
+            </li>
+            <li>
+              Editors publish now, schedule for later, send back with a note, or pick the story that leads the homepage.
+            </li>
+            <li>Every story shows its sources underneath.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>A story can’t skip the queue</h2>
+          <p class="lead">
+            Hiding a button is not a rule. Anyone who knows how can send the request without the button.
+          </p>
+          <p>
+            So the stages live in the database. It knows which moves are allowed and who may make them, and refuses the
+            rest, whatever the screen says.
+          </p>
+          <p>
+            It even covers two editors choosing a different lead story at the same moment. There can only ever be one.
+          </p>
+          <div class="demo" id="demo" data-demo="sj24"></div>
+          <p class="note">Same stages, same refusals. Try to publish as a reporter.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Ten stories that said “Updated” and weren’t</h2>
+          <p class="lead">
+            The first ten stories all showed an “Updated” label. Nobody had touched them. Loading them into the database
+            had counted as an edit.
+          </p>
+          <p>
+            The fix was to ask a better question. Not “did this row change?” but “would a reader see a difference?”
+            Moving a story to the top no longer makes it look corrected.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>The horoscope form that got smaller</h2>
+          <p class="lead">
+            The daily horoscope is typed by staff every morning. My version for them had day buttons, time presets and a
+            progress bar.
+          </p>
+          <p>
+            What they use now is one box. Paste the whole day’s text in, and the site splits it into the twelve signs
+            and translates it.
+          </p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Where it stands</h2>
+          <p class="lead">
+            The site is live. Reporters and editors have their own desk to work from, so publishing never has to wait
+            for me.
+          </p>
+          <dl class="numbers">
+            <div>
+              <dt>districts, each with its own page</dt>
+              <dd>35</dd>
+            </div>
+            <div>
+              <dt>sections</dt>
+              <dd>18</dd>
+            </div>
+            <div>
+              <dt>database updates, each one written down</dt>
+              <dd>22</dd>
+            </div>
+            <div>
+              <dt>free stories before we ask for a free account</dt>
+              <dd>2</dd>
+            </div>
+          </dl>
+          <p class="note">Counted from the project’s own code in December 2026.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="case-arcaven.html">Arcaven<span class="sr">, the Arcaven case study</span></a>
+          <p>A support company’s site that answers you before you call.</p>
+          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="index.html">Back to the desk</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/case.js"></script>
+  </body>
+</html>

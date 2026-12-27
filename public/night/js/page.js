@@ -93,7 +93,7 @@ export function setupPage() {
   });
 
   setupSocial();
-  setupQuestions();
+  if ($('#ask')) setupQuestions();
 
   // the bar steps aside on the way down and comes back on the way up
   const bar = $('.bar');

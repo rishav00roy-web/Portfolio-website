@@ -59,3 +59,10 @@ All of them share the skeleton in `js/person.js`.
 comes to rest at the next site and holds there (`scroll.hold` in `js/page.js`) while Blip the butterfly tells you
 off and the lost one runs back. Links and Escape always let go, and so does an 11 second limit. `REST` is how long
 before it can happen again. The lines they say are in that file.
+
+## Case studies
+
+The words are in `cases.py`. Run `python3 night-native/cases.py public/night` to write `case-*.html` again.
+`js/case.js` runs the page, `js/models.js` holds each model, `js/demos.js` the working parts (rules copied from
+each project's own code, with made-up data). A link with `data-case` on the home page dives into the monitor
+first; `js/cover.js` carries the picture across to the next page.

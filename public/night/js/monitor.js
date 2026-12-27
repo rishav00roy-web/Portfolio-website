@@ -124,6 +124,14 @@ export function createMonitor(detail = 1.5) {
       flip = 0;
       if (id !== TITLE) preload(id);
     },
+    /** Turn the tiles back to the still picture, so what follows can start from it. */
+    rewind(id) {
+      if (!loaded(id)) return;
+      freeze();
+      now = null;
+      next = id;
+      flip = 0;
+    },
     /** Change without the flip, for hidden cuts. */
     cutTo(id, t = 0) {
       film?.rewind();

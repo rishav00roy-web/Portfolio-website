@@ -1,0 +1,280 @@
+"""Writes the case study pages (case-*.html). Edit the words here, then run: python3 cases.py <site folder>"""
+import html, sys
+
+ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
+FILMED = {'abondhu', 'sj24'}
+
+CASES = [
+    {
+        'id': 'abondhu', 'name': 'Abondhu', 'light': '#ffdf9e',
+        'line': 'Doorstep scrap pickup, starting in Jorhat.',
+        'meta': 'How I built Abondhu, a scrap pickup service for Jorhat: booking, dealer sign-up in two languages, and a rule that gives each pickup to exactly one dealer.',
+        'facts': [('My part', 'Design and build'), ('When', 'Nov 2026, still going'), ('Built with', 'Next.js, TypeScript, Supabase')],
+        'visit': ('https://abondhu.com', 'Visit abondhu.com'),
+        'problem': ('Selling scrap means waiting for a shout in the street',
+            ['You sell old paper and metal to whichever collector happens to pass. You don’t know when he’ll come, what he’ll pay, or if his scale is right.',
+             'It’s no better for him. He walks all day without knowing which house has anything worth the stop.']),
+        'built': ('A booking for one side, a job list for the other',
+            ['Customers add photos, a rough weight, a map pin and a time slot.',
+             'Dealers sign up in English or Assamese, one tap to switch, with big buttons and short words.',
+             'An admin checks every dealer’s papers before they can see a single address.',
+             'Each booking goes to every approved dealer who covers that pincode.']),
+        'hard': ('One pickup, three dealers, no double booking',
+            ['If three dealers press Accept in the same second, two of them must lose, and nobody should drive across town for nothing.',
+             'So the button doesn’t decide. The database does, in a single step: give this pickup to this dealer only if it is still open and they’re allowed to see it. Everyone else is told it’s gone.',
+             'Regular customers can also ask for the dealer who came last time. That dealer gets a 30 minute head start before the others can see it.'],
+            'This is the real rule, with made-up dealers. Press Accept twice.'),
+        'more': [('The most private number on the site',
+            ['Dealers prove who they are with their Aadhaar number. I didn’t want it sitting in a normal table.',
+             'It’s encrypted before it’s saved, in a separate vault that no browser can read. Each time an admin opens one, that gets logged. A second, one-way code stops the same number from signing up twice without anyone having to look at it.']),
+           ('What I built and then took out',
+            ['I made dealer payouts, with bank and UPI details. Then I deleted all of it. Dealers pay the customer at the door, so there was no reason to hold anyone’s bank account.',
+             'I also greyed out phone login until text messages really work, and marked it “Coming soon”. A button that half works is worse than one that waits.'])],
+        'numbers': [('88', 'automated checks on its rules and sums'), ('86', 'pull requests merged'), ('2', 'languages, down to the error messages'), ('7', 'weeks from the first mockup to here')],
+        'now': ('Where it stands', ['Pickups are open in Jorhat only. Next is more dealers in each area, then phone login by text message.']),
+        'try': 'Accept a pickup',
+    },
+    {
+        'id': 'sj24', 'name': 'SJ24', 'full': 'Satyamev Jayate 24', 'light': '#ff8f80',
+        'line': 'A news site in two languages, and the newsroom behind it.',
+        'meta': 'How I built Satyamev Jayate 24: a public news site in English and Assamese, and a newsroom where nothing goes live without an editor.',
+        'facts': [('For', 'Gousamuh Gramaya Foundation'), ('My part', 'Design and build'), ('When', 'Nov to Dec 2026'), ('Built with', 'Next.js, Supabase')],
+        'visit': ('https://sj24.in', 'Visit sj24.in'),
+        'problem': ('Reporters in the field, editors at a desk, one site',
+            ['A reporter needs to file a story from a phone, in Assamese, and get on with the day. An editor needs to be sure nothing goes out unread.',
+             'And a reader needs none of that to show.']),
+        'built': ('Two sites that share one set of stories',
+            ['The public site: 18 sections, a page for each of Assam’s 35 districts, and every page in English and Assamese.',
+             'The stories desk: write on a phone, translate with one button, add photos with their credits, send for review.',
+             'Editors publish now, schedule for later, send back with a note, or pick the story that leads the homepage.',
+             'Every story shows its sources underneath.']),
+        'hard': ('A story can’t skip the queue',
+            ['Hiding a button is not a rule. Anyone who knows how can send the request without the button.',
+             'So the stages live in the database. It knows which moves are allowed and who may make them, and refuses the rest, whatever the screen says.',
+             'It even covers two editors choosing a different lead story at the same moment. There can only ever be one.'],
+            'Same stages, same refusals. Try to publish as a reporter.'),
+        'more': [('Ten stories that said “Updated” and weren’t',
+            ['The first ten stories all showed an “Updated” label. Nobody had touched them. Loading them into the database had counted as an edit.',
+             'The fix was to ask a better question. Not “did this row change?” but “would a reader see a difference?” Moving a story to the top no longer makes it look corrected.']),
+           ('The horoscope form that got smaller',
+            ['The daily horoscope is typed by staff every morning. My version for them had day buttons, time presets and a progress bar.',
+             'What they use now is one box. Paste the whole day’s text in, and the site splits it into the twelve signs and translates it.'])],
+        'numbers': [('35', 'districts, each with its own page'), ('18', 'sections'), ('22', 'database updates, each one written down'), ('2', 'free stories before we ask for a free account')],
+        'now': ('Where it stands', ['The site is live. Reporters and editors have their own desk to work from, so publishing never has to wait for me.']),
+        'try': 'Move a story',
+    },
+    {
+        'id': 'arcaven', 'name': 'Arcaven', 'light': '#86c5ff',
+        'line': 'A support company’s site that answers you before you call.',
+        'meta': 'How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from.',
+        'facts': [('For', 'Arcaven Solutions'), ('My part', 'Design and build'), ('When', 'Nov to Dec 2026'), ('Built with', 'Next.js, Convex, Groq')],
+        'visit': ('https://arcaven.solutions', 'Visit arcaven.solutions'),
+        'problem': ('Every support company says the same three things',
+            ['Fast. Friendly. Round the clock. Arcaven sells support answered by people, by AI, or by both, and nobody can picture the difference from a paragraph.',
+             'So the site had to let you feel it.']),
+        'built': ('Less to read, more to press',
+            ['Choose who answers and how many messages you get, and the monthly price rolls to match.',
+             'Ask the chat anything about the company and it answers, there and then.',
+             'The contact form asks one question at a time instead of showing you a wall of boxes.',
+             'Behind it all swims a pond of koi drawn entirely in text characters. The fish come from an open-source library, ASCII Koi, which I recoloured and tuned.']),
+        'hard': ('A moving pond on a cheap laptop',
+            ['Glass, water and fish look lovely on a good computer. On a tired one they turn the page to treacle.',
+             'I didn’t want to guess who has what. So the site watches how long each frame takes. If they start arriving late, it quietly drops to a lighter version: a calmer pond, plain panels, the same words. It remembers that for the rest of your visit.'],
+            'The price picker from the site. The AI prices are the listed ones. People and Both are examples until the team sets them.'),
+        'more': [('It took three goes to look like a fish',
+            ['A koi made of letters is hard to read as a koi. The first version didn’t. I gave them clearer markings, and it still wasn’t enough.',
+             'What fixed it was an outline around each body. Obvious, once you’ve been wrong twice.']),
+           ('Then the team needed somewhere to keep its leads',
+            ['They were in spreadsheets, so I built them a small CRM: a board to drag leads across, a list of who is due a follow-up, and an importer that reads their sheets and spots duplicates by email or website.',
+             'It checks who you are on every single request. If you’re not on the team list, there is nothing to see.'])],
+        'numbers': [('5', 'steps on the price slider, from 300 messages to 10,000 and up'), ('3', 'AI models in line, in case one is unavailable'), ('47', 'automated checks in the CRM'), ('6', 'weeks for both')],
+        'now': ('Where it stands', ['The site is live. Next, the team sets the prices that are still examples.']),
+        'try': 'Find your price',
+    },
+    {
+        'id': 'tea', 'name': 'Tea Country', 'full': 'Tea Country Holidays', 'long': True, 'light': '#6fe0d8',
+        'line': 'A travel site its owner runs without calling me.',
+        'meta': 'How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself.',
+        'facts': [('For', 'A travel agency owner'), ('My part', 'Design and build'), ('When', 'Jun to Aug 2026'), ('Built with', 'Next.js, Supabase')],
+        'visit': ('https://tea-country-holidays.vercel.app', 'Visit the live site'),
+        'problem': ('Changing one price meant paying a developer',
+            ['She ran her travel business from Excel sheets and Word files. An earlier website had cost her a lot and done little, because she couldn’t change anything on it.',
+             'She didn’t need a better website. She needed one she could run.']),
+        'built': ('An admin that matches how she already works',
+            ['She adds packages, changes prices, swaps photos and edits hotels, all in plain forms.',
+             'Blog posts, questions, reviews and her phone number are hers to change too.',
+             'Offers go up as a banner and come down by themselves on the day she picks.',
+             'Visitors can ask a chat for ideas, or go straight to her on WhatsApp.']),
+        'hard': ('Building for one person, not for everyone',
+            ['Ready-made systems could do all this, and a hundred things she would never touch. Every extra button is one more way to feel lost.',
+             'I shaped the database around the way she talks about her business: packages, places, prices, offers. Then the forms came out short by themselves.'],
+            'A tiny version of her admin. Change the price and save it.'),
+        'more': [('A locked front door is not enough',
+            ['The admin pages checked who you were. But in a web app, saving is its own way in. It can be reached without ever opening the page.',
+             'I found that while going back over my own work. Now every save asks again, on the server, before it touches anything. Two locks, not one.']),
+           ('The early bird offer that never ended',
+            ['She set a last day for an offer. The day passed. The banner stayed up, cheerfully promising a discount that was over.',
+             'It had the date. It just never looked at it. Now it does.'])],
+        'numbers': [('34', 'packages'), ('24', 'destinations'), ('85', 'browser tests written'), ('6', 'weeks')],
+        'now': ('Where it stands', ['She updates it herself. Next on the list are live flight search and paying online.']),
+        'try': 'Run her admin',
+    },
+    {
+        'id': 'iq', 'name': 'IQ Iron', 'full': 'IQ Iron Fitness', 'light': '#ffc152',
+        'line': 'A gym’s whole register, first in one file, then on every phone.',
+        'meta': 'How I built IQ Iron Fitness: a gym system that began as one HTML file, moved online, and taught me how iPhones print.',
+        'facts': [('For', 'A local gym owner'), ('My part', 'Design and build'), ('When', 'Jun to Jul 2026'), ('Built with', 'First plain JavaScript, then Next.js and Supabase')],
+        'visit': None,
+        'problem': ('About ninety members and a paper register',
+            ['Who has paid, who is about to expire, whose birthday it is, what each trainer has earned. All of it lived on paper.',
+             'It had to run on his old laptop, and there was no budget for a monthly fee.']),
+        'built': ('Version one was a single file',
+            ['One HTML file. Double-click it and it runs, with no internet and nothing to install. I sold it to him and he used it.',
+             'Then he asked for the same thing on his phone, so version two went online, with every device in step.',
+             'The first screen answers the morning’s questions: expiring this week, still owing, birthdays, money in.',
+             'It makes the invoices and the trainers’ salary slips, and opens WhatsApp with the reminder already written.']),
+        'hard': ('A trainer’s pay is a sum nobody enjoys',
+            ['Each trainer earns a base wage plus the fee from every client they train. Clients come and go mid-year, and doing it by hand each month is how arguments start.',
+             'Now it adds itself up from the members’ list. The owner can still overrule it, because there is always a reason.'],
+            'The same sum, with made-up names and fees.'),
+        'more': [('Five days to print one invoice',
+            ['The invoice printed fine from a computer. From an iPhone it came out blank.',
+             'The tool that takes the picture of the page didn’t understand the way my colours were written, so it crashed. I swapped it. Then Safari blocked the download. Then the pop-up. Each fix broke something on Android.',
+             'In the end I stopped fighting. On an iPhone it makes the PDF first, then opens the normal Share sheet, so he can send it straight to WhatsApp. Everywhere else it just prints.'])],
+        'numbers': [('1', 'file, for the whole of version one'), ('69', 'changes to version two in seventeen days'), ('2', 'phones it was tuned on, his iPhone and my OnePlus'), ('0', 'monthly fees in version one')],
+        'now': ('Where it stands', ['It’s his gym’s own system with his members in it, so I don’t link to it. Ask me and I’ll walk you through a copy.']),
+        'try': 'Work out a salary',
+    },
+]
+
+
+def paras(lines, first='lead'):
+    return '\n'.join(f'            <p{" class=" + chr(34) + first + chr(34) if i == 0 and first else ""}>{l}</p>' for i, l in enumerate(lines))
+
+
+def page(c, nxt):
+    full = c.get('full', c['name'])
+    e = lambda s: html.escape(s, quote=True)
+    facts = '\n'.join(f'            <div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in c['facts'])
+    visit = f'\n            <a class="key dark" href="{c["visit"][0]}">{c["visit"][1]}</a>' if c['visit'] else ''
+    still = f'img/{c["id"]}.webp'
+    media = (f'<video src="films/{c["id"]}.mp4" poster="{still}" width="960" height="540" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
+             if c['id'] in FILMED else f'<img src="{still}" alt="The {e(full)} site" width="1024" height="576" loading="lazy" />')
+    more = '\n'.join(f'''      <section class="chapter">
+        <div class="copy">
+          <h2>{h}</h2>
+{paras(ps)}
+        </div>
+      </section>''' for h, ps in c['more'])
+    numbers = '\n'.join(f'            <div><dt>{t}</dt><dd>{n}</dd></div>' for n, t in c['numbers'])
+    built = '\n'.join(f'            <li>{l}</li>' for l in c['built'][1])
+    nfull = nxt.get('full', nxt['name'])
+    return f'''<!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{full}, a case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="{e(c['meta'])}" />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="{e(full)}, a case study" />
+    <meta property="og:description" content="{e(c['line'])}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/night/{still}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/case.css" />
+  </head>
+  <body class="case" data-model="{c['id']}" data-light="{c['light']}" style="--light: {c['light']}">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark" href="index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1{' class="long"' if c.get('long') else ''}>{c['name']}</h1>
+        <div class="hero-foot">
+          <p class="intro">{c['line']}</p>
+          <dl class="facts">
+{facts}
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try">{c['try']}<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>{visit}
+          </p>
+        </div>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>{c['problem'][0]}</h2>
+{paras(c['problem'][1])}
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>{c['built'][0]}</h2>
+          <figure class="screen">{media}</figure>
+          <ul class="plain">
+{built}
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>{c['hard'][0]}</h2>
+{paras(c['hard'][1])}
+          <div class="demo" id="demo" data-demo="{c['id']}"></div>
+          <p class="note">{c['hard'][2]}</p>
+        </div>
+      </section>
+{more}
+      <section class="chapter">
+        <div class="copy">
+          <h2>{c['now'][0]}</h2>
+{paras(c['now'][1])}
+          <dl class="numbers">
+{numbers}
+          </dl>
+          <p class="note">Counted from the project’s own code in December 2026.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="case-{nxt['id']}.html">{nxt['name']}<span class="sr">, the {nfull} case study</span></a>
+          <p>{nxt['line']}</p>
+          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="index.html">Back to the desk</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="js/case.js"></script>
+  </body>
+</html>
+'''
+
+
+if __name__ == '__main__':
+    folder = sys.argv[1]
+    for i, c in enumerate(CASES):
+        with open(f'{folder}/case-{c["id"]}.html', 'w') as f:
+            f.write(page(c, CASES[(i + 1) % len(CASES)]))

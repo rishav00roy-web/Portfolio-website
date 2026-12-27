@@ -1,0 +1,378 @@
+/* One small model for each case study. Each returns { group, update(t, progress) }, where progress runs
+   from 0 at the top of the page to 1 at the bottom. */
+import { box, rnd, sculpt } from './voxel.js';
+import { clamp, ease, span } from './util.js';
+
+const T = window.THREE;
+const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+const satin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 });
+
+const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
+const disc = (set, r, y0, y1, colour, cx = 0, cz = 0) => {
+  const reach = Math.ceil(r);
+  for (let x = -reach; x <= reach; x++)
+    for (let z = -reach; z <= reach; z++)
+      if (Math.hypot(x, z) <= r + 0.2) for (let y = y0; y <= y1; y++) set(x + cx, y, z + cz, colour);
+};
+/** A wheel or plate: a disc standing up, facing along x. */
+const wheel = (set, x0, x1, cy, cz, r, colour, hub) => {
+  for (let y = -r; y <= r; y++)
+    for (let z = -r; z <= r; z++) {
+      const d = Math.hypot(y, z);
+      if (d <= r + 0.25) for (let x = x0; x <= x1; x++) set(x, cy + y, cz + z, d < r * 0.4 ? hub : colour);
+    }
+};
+
+/** Abondhu: a dealer's handcart, and a scale that fills up as you read. */
+function scrapCart() {
+  const group = new T.Group();
+  const cart = sculpt((set) => {
+    box(set, -13, 13, 8, 8, -8, 8, (x) => (x % 3 ? '#a8743f' : '#8d5e30'));
+    for (const z of [-8, 8])
+      box(set, -13, 13, 9, 14, z, z, (x, y) => (y === 11 || y === 14 || x % 13 === 0 ? '#c08a4c' : null));
+    for (const x of [-13, 13])
+      box(set, x, x, 9, 14, -8, 8, (_, y, z) => (y === 11 || y === 14 || Math.abs(z) === 8 ? '#c08a4c' : null));
+    box(set, -24, -14, 10, 10, -5, -5, '#5d6480');
+    box(set, -24, -14, 10, 10, 5, 5, '#5d6480');
+    box(set, -24, -24, 10, 10, -5, 5, '#ff5a45');
+    box(set, -10, -10, 1, 7, 0, 0, '#5d6480');
+  }, matte);
+  const wheels = sculpt((set) => {
+    for (const s of [-1, 1])
+      for (let x = -6; x <= 6; x++)
+        for (let y = -6; y <= 6; y++) {
+          const d = Math.hypot(x, y);
+          if (d > 6.3) continue;
+          const colour = d > 4.8 ? '#1d1f2b' : d < 1.6 ? '#ffc152' : x === 0 || y === 0 ? '#8f97b8' : null;
+          if (colour) set(x, y, s * 10, colour);
+        }
+  }, satin);
+  wheels.position.set(5, 6.3, 0);
+  const load = sculpt((set) => {
+    // newspapers tied with string, a carton, a drum and some pipes
+    box(set, -12, -4, 9, 16, -6, 2, (x, y, z) => (x === -8 || z === -2 ? '#c94b3a' : y % 2 ? '#e9e2d0' : '#cfc6b0'));
+    box(set, -2, 6, 9, 18, -7, 0, (x, y, z) =>
+      x === 2 && (y === 18 || z === 0) ? '#e4c48e' : pick(['#b98a52', '#c4955b'], x, y >> 2, z),
+    );
+    disc(set, 3.4, 9, 19, '#4f7fb0', 9, -3);
+    disc(set, 3.6, 13, 13, '#86b1da', 9, -3);
+    box(set, -11, 11, 9, 10, 4, 5, '#9aa2bd');
+    box(set, -9, 12, 11, 11, 5, 5, '#7d86a3');
+    box(set, -3, 3, 11, 14, 3, 6, (x, y) => pick(['#46b48a', '#3aa07a'], x, y, 1));
+  }, matte);
+  const scale = sculpt((set) => {
+    box(set, -7, 7, 0, 1, -6, 6, '#2a2c3a');
+    box(set, -6, 6, 2, 2, -5, 5, '#c9cdd8');
+    box(set, -1, 1, 2, 18, -7, -6, '#8f97b8');
+    box(set, -5, 5, 17, 23, -7, -5, '#2a2c3a');
+    box(set, -4, 4, 18, 22, -4, -4, '#0d120f');
+  }, satin);
+  scale.position.set(25, 0, 11);
+  const digits = [
+    '111101101101111',
+    '010010010010010',
+    '111001111100111',
+    '111001111001111',
+    '101101111001001',
+    '111100111001111',
+    '111100111101111',
+    '111001001001001',
+    '111101111101111',
+    '111101111001111',
+  ];
+  const lights = new T.InstancedMesh(
+    new T.PlaneGeometry(0.85, 0.85),
+    new T.MeshBasicMaterial({ color: '#ff5a45' }),
+    45,
+  );
+  lights.position.copy(scale.position).add(new T.Vector3(0, 0, -3.45));
+  const spot = new T.Object3D();
+  let shown = -1;
+  function display(value) {
+    if (value === shown) return;
+    shown = value;
+    const text = String(value).padStart(2, '0').slice(-2);
+    let n = 0;
+    [...text].forEach((d, i) =>
+      [...digits[d]].forEach((on, k) => {
+        if (on === '0') return;
+        spot.position.set(-3.5 + i * 4.4 + (k % 3), 22 - Math.floor(k / 3), 0);
+        spot.updateMatrix();
+        lights.setMatrixAt(n++, spot.matrix);
+      }),
+    );
+    lights.count = n;
+    lights.instanceMatrix.needsUpdate = true;
+  }
+  const bundles = [0, 1, 2, 3].map((i) => {
+    const b = sculpt(
+      (set) =>
+        box(set, -4, 4, 0, 2, -3, 3, (x, y, z) =>
+          x === 0 || z === 0 ? '#c94b3a' : y % 2 ? '#e9e2d0' : pick(['#d8cfb9', '#cfc6b0'], x, i, z),
+        ),
+      matte,
+    );
+    b.rotation.y = (i % 2 ? 0.2 : -0.14) * (i + 1) * 0.6;
+    scale.add(b);
+    return b;
+  });
+  group.add(cart, wheels, load, scale, lights);
+  group.scale.setScalar(0.9);
+  return {
+    group,
+    update(t, progress) {
+      let kg = 0;
+      bundles.forEach((b, i) => {
+        const fall = ease(span(progress, 0.06 + i * 0.2, 0.16 + i * 0.2));
+        b.visible = fall > 0;
+        b.position.y = 3 + i * 3 + (1 - fall) * 26;
+        kg += fall === 1 ? [7, 9, 12, 14][i] : 0;
+      });
+      display(kg);
+    },
+  };
+}
+
+/** SJ24: newspapers piling up as they come off the desk, and a microphone. */
+function newsStand() {
+  const group = new T.Group();
+  const paper = (i) =>
+    sculpt((set) => {
+      box(set, -11, 11, 0, 0, -8, 8, (x, y, z) => {
+        if (z > 5) return Math.abs(x) < 9 && z === 6 ? '#e8382c' : '#f4efe2'; // the masthead
+        if (x > 1 && x < 10 && z > -4 && z < 4) return pick(['#6b7fa8', '#8a9cc0', '#4d5f86'], x >> 1, i, z >> 1); // a photo
+        return z % 2 && Math.abs(x) < 10 && !(x > 0 && z > -5 && z < 5) ? '#8d8a86' : '#f4efe2';
+      });
+    }, matte);
+  const papers = Array.from({ length: 12 }, (_, i) => {
+    const p = paper(i);
+    p.scale.setScalar(1.05);
+    p.scale.y = 1.2;
+    p.rotation.y = (rnd(i, 4, 1) - 0.5) * 0.5;
+    group.add(p);
+    return p;
+  });
+  const mic = sculpt((set) => {
+    disc(set, 5, 0, 1, '#2a2c3a');
+    box(set, 0, 0, 2, 22, 0, 0, '#8f97b8');
+    disc(set, 2, 22, 27, '#e8382c');
+    box(set, -2, 2, 24, 25, 2, 2, '#fff');
+    for (let y = 28; y <= 34; y++)
+      disc(set, y > 32 ? 2.4 : y < 29 ? 2.4 : 3.2, y, y, (y + 1) % 2 ? '#3b3f55' : '#565c78');
+  }, satin);
+  mic.position.set(20, 0, 9);
+  mic.rotation.y = -0.4;
+  group.add(mic);
+  return {
+    group,
+    update(t, progress) {
+      papers.forEach((p, i) => {
+        const fly = i < 4 ? 1 : ease(span(progress, 0.03 + (i - 4) * 0.1, 0.13 + (i - 4) * 0.1));
+        p.visible = fly > 0;
+        p.position.set((1 - fly) * -46, i * 1.25 + Math.sin(fly * Math.PI) * 16, 0);
+        p.rotation.x = Math.sin(fly * Math.PI) * 0.7;
+      });
+    },
+  };
+}
+
+/** Arcaven: a support headset with two koi swimming round it. */
+function koiHeadset() {
+  const group = new T.Group();
+  const headset = sculpt((set) => {
+    for (let a = 0; a <= 60; a++) {
+      const angle = (a / 60) * Math.PI;
+      for (const r of [13, 14])
+        for (let z = -1; z <= 1; z++)
+          set(
+            Math.round(Math.cos(angle) * r),
+            14 + Math.round(Math.sin(angle) * r),
+            z,
+            r === 14 ? '#e8edf8' : '#47a6e0',
+          );
+    }
+    for (const s of [-1, 1]) {
+      wheel(set, Math.min(s * 11, s * 14), Math.max(s * 11, s * 14), 12, 0, 6, '#e8edf8', '#47cafe');
+      wheel(set, s * 10, s * 10, 12, 0, 5, '#2b3a63', '#2b3a63');
+    }
+    for (let i = 0; i <= 12; i++)
+      set(-13 + i, 7 - Math.round(Math.sin((i / 12) * 1.5) * 4), 3 + Math.round(i * 0.5), '#cfd8ea');
+    box(set, -1, 2, 2, 4, 8, 10, '#47cafe');
+  }, satin);
+  headset.position.y = 4;
+  const fish = (red) => {
+    const g = new T.Group();
+    const body = sculpt((set) => {
+      const half = [1, 2, 3, 3, 3, 3, 2, 2, 1, 1, 1];
+      half.forEach((h, i) => {
+        for (let y = -h; y <= h; y++)
+          for (let z = -Math.min(2, h); z <= Math.min(2, h); z++) {
+            if (Math.abs(y) === h && Math.abs(z) === 2) continue;
+            const patch = red ? rnd(i >> 1, y >> 1, red) > 0.45 && y > -2 : rnd(i >> 1, y >> 1, 9) > 0.6;
+            set(6 - i, y, z, patch ? (red ? '#ff5a3c' : '#24304f') : '#f6f7fb');
+          }
+      });
+      for (const s of [-1, 1]) set(5, 1, s * 2, '#10131f');
+      box(set, -1, 2, 4, 5, 0, 0, red ? '#ff8b6e' : '#9fb6e0');
+      for (const s of [-1, 1]) box(set, 0, 2, -2, -2, s * 3, s * 5, '#dfe6f7');
+    }, satin);
+    const tail = sculpt((set) => {
+      for (let i = 0; i <= 5; i++)
+        for (let y = -i; y <= i; y++)
+          if (!(i > 3 && Math.abs(y) < 2)) set(-i, y, 0, i % 2 ? '#dfe6f7' : red ? '#ff8b6e' : '#9fb6e0');
+    }, satin);
+    tail.position.x = -5;
+    g.add(body, tail);
+    g.scale.setScalar(1.15);
+    g.tail = tail;
+    group.add(g);
+    return g;
+  };
+  const pond = [fish(3), fish(0)];
+  group.add(headset);
+  return {
+    group,
+    update(t, progress) {
+      pond.forEach((f, i) => {
+        const angle = t * 0.45 + progress * 5 + i * Math.PI;
+        const r = 25 + i * 2;
+        f.position.set(Math.cos(angle) * r, 20 + i * 11 + Math.sin(t * 0.9 + i * 2) * 2.4, Math.sin(angle) * r * 0.72);
+        f.rotation.set(0, -angle - Math.PI / 2 + Math.sin(t * 5 + i) * 0.09, Math.cos(t * 0.9 + i * 2) * 0.1);
+        f.tail.rotation.y = Math.sin(t * 6 + i) * 0.5;
+      });
+    },
+  };
+}
+
+/** Tea Country: terraced hills with a jeep that drives up the road as you read. */
+function teaHills() {
+  const group = new T.Group();
+  const greens = ['#3f9a5a', '#358a4f', '#4caa66'];
+  const height = (x, z) =>
+    Math.max(
+      16 * Math.exp(-((x + 8) ** 2 + (z + 6) ** 2) / 190),
+      22 * Math.exp(-((x - 13) ** 2 + (z + 9) ** 2) / 150),
+      6 * Math.exp(-((x + 2) ** 2 + (z - 9) ** 2) / 120),
+    );
+  const roadAt = (u) => {
+    const angle = 2.7 - u * 4.6;
+    const r = 23 - u * 9;
+    return [Math.cos(angle) * r * 1.05 + u * 7, Math.sin(angle) * r * 0.75 - u * 3];
+  };
+  const road = new Set();
+  for (let i = 0; i <= 200; i++) {
+    const [x, z] = roadAt(i / 200);
+    for (const dx of [-1, 0, 1]) for (const dz of [-1, 0]) road.add(`${Math.round(x) + dx},${Math.round(z) + dz}`);
+  }
+  const step = (x, z) => Math.floor(height(x, z) / 2) * 2;
+  const land = sculpt((set) => {
+    for (let x = -27; x <= 27; x++)
+      for (let z = -21; z <= 19; z++) {
+        if ((x / 27) ** 2 + (z / 21) ** 2 > 1) continue;
+        const top = step(x, z);
+        const onRoad = road.has(`${x},${z}`);
+        for (let y = Math.max(-2, top - 5); y <= top; y++)
+          set(x, y, z, y === top ? (onRoad ? '#d9b27c' : pick(greens, x >> 2, y, z >> 1)) : '#6d4a33');
+        // rows of tea bushes
+        if (!onRoad && top > 1 && (x + z * 2) % 3 === 0) set(x, top + 1, z, '#2b7a45');
+      }
+  }, matte);
+  const jeep = sculpt(
+    (set) => {
+      box(set, -4, 4, 2, 4, -3, 3, '#ff5a45');
+      box(set, -3, 1, 5, 7, -3, 3, (x, y, z) => (Math.abs(z) === 3 || x === 1 || x === -3 ? '#bfe4ff' : null));
+      box(set, -3, 1, 8, 8, -3, 3, '#fff3e2');
+      for (const x of [-3, 3]) for (const z of [-3, 3]) box(set, x - 1, x + 1, 0, 2, z, z, '#1d1f2b');
+      box(set, 5, 5, 3, 3, -2, 2, '#ffe9a8');
+    },
+    satin,
+    0.55,
+  );
+  const hut = sculpt(
+    (set) => {
+      box(set, -3, 3, 0, 4, -2, 2, '#f1e7d3');
+      box(set, 0, 1, 0, 2, 3, 3, '#7a4a2c');
+      for (let i = 0; i <= 3; i++) box(set, -4, 4, 5 + i, 5 + i, -3 + i, 3 - i, '#c0503a');
+    },
+    matte,
+    0.8,
+  );
+  hut.position.set(-15, step(-15, 6) + 0.6, 6);
+  const clouds = [0, 1, 2].map((i) => {
+    const c = sculpt((set) => {
+      box(set, -5, 5, 0, 1, -2, 2, '#eef2ff');
+      box(set, -2, 3, 2, 3, -1, 2, '#ffffff');
+    }, matte);
+    group.add(c);
+    return c;
+  });
+  group.add(land, jeep, hut);
+  const lift = (x, z) => step(Math.round(x), Math.round(z));
+  let y = 0;
+  return {
+    group,
+    update(t, progress) {
+      const u = clamp(progress * 1.04);
+      const [x, z] = roadAt(u);
+      const [x2, z2] = roadAt(Math.min(1, u + 0.01));
+      y += (lift(x, z) - y) * 0.15;
+      jeep.position.set(x, y + 0.6, z);
+      if (u < 0.995) jeep.rotation.y = -Math.atan2(z2 - z, x2 - x);
+      clouds.forEach((c, i) => c.position.set(-20 + i * 19 + Math.sin(t * 0.16 + i * 2) * 7, 27 + i * 3, -10 + i * 8));
+    },
+  };
+}
+
+/** IQ Iron: a loaded bar on a bench rack. Another pair of plates goes on as you read. */
+function barbell() {
+  const group = new T.Group();
+  const rack = sculpt((set) => {
+    for (const s of [-1, 1]) {
+      box(set, s * 9 - 1, s * 9, 0, 27, -6, -5, '#3a3e54');
+      box(set, s * 9 - 1, s * 9, 20, 21, -4, -1, '#5a6080');
+      box(set, s * 9 - 1, s * 9, 22, 23, -1, -1, '#5a6080');
+      box(set, s * 9 - 2, s * 9 + 1, 0, 0, -9, -2, '#2a2c3a');
+    }
+    box(set, -9, 9, 4, 5, -6, -5, '#3a3e54');
+    box(set, -4, 4, 9, 11, -5, 17, (x, y, z) => (y === 11 && z % 6 === 0 ? '#7a1d2b' : '#b0263c'));
+    box(set, -2, 1, 1, 8, 13, 14, '#3a3e54');
+    box(set, -4, 3, 0, 0, 12, 15, '#2a2c3a');
+    box(set, -2, 1, 1, 8, -2, -1, '#3a3e54');
+  }, satin);
+  const bar = new T.Group();
+  bar.add(
+    sculpt(
+      (set) => box(set, -27, 26, 0, 0, 0, 0, (x) => (Math.abs(x) > 14 ? '#d8dce8' : x % 2 ? '#8f97b8' : '#a9b1cc')),
+      satin,
+    ),
+  );
+  bar.position.set(0, 23, -2.5);
+  const sizes = [
+    [7, '#ff5a45'],
+    [7, '#3d6fd0'],
+    [6, '#ffc152'],
+    [5, '#3fa473'],
+  ];
+  const plates = sizes.flatMap(([r, colour], i) =>
+    [-1, 1].map((s) => {
+      const p = sculpt((set) => wheel(set, 0, 1, 0, 0, r, colour, '#2a2c3a'), satin);
+      bar.add(p);
+      return { p, s, i };
+    }),
+  );
+  group.add(rack, bar);
+  group.scale.setScalar(0.95);
+  return {
+    group,
+    update(t, progress) {
+      plates.forEach(({ p, s, i }) => {
+        const on = i === 0 ? 1 : ease(span(progress, 0.05 + i * 0.22 - 0.12, 0.05 + i * 0.22));
+        p.visible = on > 0;
+        p.position.x = s * (15.5 + i * 2.3 + (1 - on) * 22) - (s < 0 ? 1 : 0);
+        p.rotation.x = (1 - on) * -9;
+      });
+    },
+  };
+}
+
+export const MODELS = { abondhu: scrapCart, sj24: newsStand, arcaven: koiHeadset, tea: teaHills, iq: barbell };
