@@ -426,28 +426,12 @@ export const cases = [
 
   /* ---------- apps and tools ---------- */
   {
-    slug: 'agentic-job-tracker',
+    page: '../case-jobs.html', // has its own model and demo, written by hand
     group: 'tool',
     name: 'Agentic Job Tracker',
     kind: 'Job search on one board',
     light: '#4fe0a8',
-    code: 'https://github.com/rishav00roy-web/JOB-TRACKER-AND-EMAIL-TRACKER',
     image: 'jobs',
-    caption: 'An illustration of the board, filled with sample openings.',
-    stack: ['Next.js 16', ts, 'Turborepo', 'Supabase', 'MCP', 'n8n'],
-    lead: 'Finds and scores openings from 54 job platforms, keeps them on one board and moves a card when a reply lands in the inbox.',
-    problem: [
-      'Looking for work is a job made of copying. The same opening appears on five sites, the good ones are buried, and a week later nobody remembers which company wrote back.',
-    ],
-    built: [
-      'Openings arrive on a board already scored and with duplicates removed. The app reads replies in the mailbox and moves the card to interview or rejected. When a job is worth applying for, it suggests changes to the CV and writes the file.',
-    ],
-    choices: [
-      ['Scoring without AI', 'Each opening is compared with a list of weighted skills by ordinary code. It costs nothing to run, gives the same answer twice and can explain itself.'],
-      ['Scored by its best side', 'Openings can be about AI, operations or front-end work, rarely all three. Each is judged on its strongest category, so a good AI role is not marked down for leaving out React.'],
-      ['A CV that cannot lie', 'The AI is told not to invent anything, and then the code checks. Every suggested edit has to quote a line that is really in the profile. If it does not match word for word, it is thrown away.'],
-    ],
-    learned: 'Telling a model to be truthful is a request. Checking its answer is a rule.',
   },
   {
     slug: 'sj24-desk',

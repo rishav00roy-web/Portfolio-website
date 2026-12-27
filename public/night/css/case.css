@@ -133,6 +133,11 @@
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
   text-shadow: none;
 }
+/* the script that fills it never came */
+.demo:empty,
+.demo:empty + .note {
+  display: none;
+}
 .demo fieldset {
   display: flex;
   flex-wrap: wrap;
@@ -396,6 +401,35 @@
   color: #2a1a05;
   font-size: 15px;
   font-weight: 700;
+}
+
+.demo .advert {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: #f5f1e6;
+  color: #1a1a24;
+}
+.demo .advert b {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.case .demo .advert p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.demo .advert mark {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #a5efcf;
+  color: inherit;
+}
+.demo .advert del {
+  color: #a3261a;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* ---------- on to the next one ---------- */

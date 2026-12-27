@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Agentic Job Tracker, a case study by Rishav Roy</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="How I built the Agentic Job Tracker: it collects openings, scores each one with plain sums, moves cards when a reply arrives and never lets an AI edit a CV on its own." />
+    <meta name="theme-color" content="#0d1022" />
+    <meta property="og:title" content="Agentic Job Tracker, a case study" />
+    <meta property="og:description" content="It reads the job adverts so I only read the good ones." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/night/img/jobs.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/case.css" />
+  </head>
+  <body class="case" data-model="jobs" data-light="#4fe0a8" style="--light: #4fe0a8">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark" href="index.html">Rishav Roy</a>
+      <nav aria-label="Main">
+        <a href="index.html#work">Work</a><a href="atelier.html">Atelier</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1 class="long">Job Tracker</h1>
+        <div class="hero-foot">
+          <p class="intro">It reads the job adverts so I only read the good ones.</p>
+          <dl class="facts">
+            <div><dt>For</dt><dd>Me</dd></div>
+            <div><dt>My part</dt><dd>All of it</dd></div>
+            <div><dt>When</dt><dd>Aug to Sep 2026</dd></div>
+            <div><dt>Built with</dt><dd>Next.js, Supabase, n8n</dd></div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try">Score an advert<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
+            <a class="key dark" href="https://github.com/rishav00roy-web/JOB-TRACKER-AND-EMAIL-TRACKER">Read the code</a>
+          </p>
+        </div>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>Looking for work is mostly copying and pasting</h2>
+            <p class="lead">The same opening turns up on five sites. The good ones are buried. A “remote” job turns out to be in an office, in the last paragraph.</p>
+            <p>And a week later you can’t remember who you wrote to.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>One board, from first sight to final answer</h2>
+          <figure class="screen"><img src="img/jobs.webp" alt="The Agentic Job Tracker site" width="1024" height="576" loading="lazy" /><figcaption>The real board, running on made-up openings.</figcaption></figure>
+          <ul class="plain">
+            <li>Openings are gathered from job boards and company career pages on a schedule, and anything older than two days is left out.</li>
+            <li>Each one gets a score and a plain reason for it. The best sit at the top.</li>
+            <li>It reads the inbox. When a company writes back, its card moves to interview, offer or rejected.</li>
+            <li>For a job worth having, it suggests edits to the CV and makes the PDF or Word file.</li>
+            <li>It can fill in the boring half of an application form, then leaves the window open. Pressing Send is still my job.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>A score you can argue with</h2>
+            <p class="lead">I could have asked an AI to mark every advert. It would cost money each time, and give a different answer on Tuesday.</p>
+            <p>So the score is a sum. Every skill has a weight, and an advert is measured against six good matches, not the whole list. AI work and office work are scored apart, because no advert asks for both.</p>
+            <p>Then it reads the small print. A security clearance or a hidden office takes most of the score away.</p>
+          <div class="demo" id="demo" data-demo="jobs"></div>
+          <p class="note">The app’s own sums, with made-up adverts and a shorter list of skills.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>“Are all 158 of these for me?”</h2>
+            <p class="lead">One day I looked at a very full board and asked exactly that. So I counted. 114 of them matched nothing I can do.</p>
+            <p>Worse, an advertising manager’s job was filed under AI. Every company now says “AI tools” and “automation” somewhere in its advert, and my list gave those words top marks. I cut them to one point each, and an advert that matches nothing no longer gets in at all.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>The AI may suggest. It may not touch.</h2>
+            <p class="lead">Ask an AI to improve a CV and sooner or later it improves the truth. Telling it not to is only a request.</p>
+            <p>So every suggestion has to name the line it wants to change and quote it word for word. If the quote doesn’t match the real CV, the code throws the suggestion away before I see it. What’s left waits for a yes or a no, one line at a time.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Three bad adverts walked straight in</h2>
+            <p class="lead">Some adverts fool a sum, so I added a second reader: a free AI model that looks for engineering jobs in disguise. To test it, I planted three obvious bad ones. All three landed on the board.</p>
+            <p>The day’s free allowance had run out, and I had told the app to let adverts through when that happens. I kept that rule. A few bad cards are a nuisance. An empty board that looks fine is worse.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Where it stands</h2>
+            <p class="lead">It was built for one person’s search, and it did that. The live board is switched off for now. The code is open, so you can run your own.</p>
+          <dl class="numbers">
+            <div><dt>of 158 openings that turned out to match nothing</dt><dd>114</dd></div>
+            <div><dt>adverts read in one request, to make a free allowance last</dt><dd>8</dd></div>
+            <div><dt>good matches for full marks</dt><dd>6</dd></div>
+            <div><dt>applications sent without me</dt><dd>0</dd></div>
+          </dl>
+          <p class="note">From the project’s own code and my working notes, September 2026.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="case-abondhu.html">Abondhu<span class="sr">, the Abondhu case study</span></a>
+          <p>Doorstep scrap pickup, starting in Jorhat.</p>
+          <p class="acts"><a class="key dark" href="index.html#contact">Start something with me</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="work/index.html">All case studies</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script
+      type="module"
+      src="js/case.js"
+      onerror="document.documentElement.classList.add('flat3', 'lit')"
+    ></script>
+  </body>
+</html>

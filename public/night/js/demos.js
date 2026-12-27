@@ -334,7 +334,104 @@ function salarySlip(root) {
   draw();
 }
 
-const DEMOS = { abondhu: firstToAccept, sj24: storyDesk, arcaven: pricePicker, tea: ownersAdmin, iq: salarySlip };
+/** Job Tracker: how an advert gets its score. The sums are the app's own; the adverts and skills are made up. */
+function advertScore(root) {
+  const SKILLS = {
+    ai: { 'model evaluation': 3, 'prompt writing': 3, 'AI training': 3, Claude: 3, 'fact-checking': 2, annotation: 2, 'AI tools': 1, 'generative AI': 1 }, // prettier-ignore
+    office: { 'customer support': 3, documentation: 3, scheduling: 2, onboarding: 2, spreadsheets: 2, research: 2 },
+  };
+  const ENOUGH = 6; // matching the six heaviest skills in a group is full marks
+  const ADS = {
+    reviewer: ['AI content reviewer', 'Fact-checking and model evaluation for a chat assistant, with some prompt writing and annotation. It helps if you already use Claude.'], // prettier-ignore
+    office: ['Operations assistant', 'Customer support, scheduling and onboarding for a small team. You will keep the documentation and spreadsheets in order.'], // prettier-ignore
+    engineer: ['AI platform engineer', 'Build our generative AI platform in React and TypeScript. Everyone here uses AI tools, every day.'], // prettier-ignore
+  };
+  const CATCHES = [
+    ['Needs a security clearance', ' Active clearance required.', false],
+    ['“Remote”, but in the office', ' This is an office-based role.', false],
+  ];
+  const finder = (words) => new RegExp(`(?<![a-z0-9])(${words.join('|')})(?![a-z0-9])`, 'gi');
+  let ad = 'reviewer';
+  let shown = 0;
+  let timer = 0;
+  const paper = el('div', { className: 'advert' });
+  const score = el('p', { className: 'big' });
+  const news = el('p', { className: 'news' });
+  news.setAttribute('role', 'status');
+
+  function coverage(text, group) {
+    const full = Object.values(group)
+      .sort((a, b) => b - a)
+      .slice(0, ENOUGH)
+      .reduce((sum, w) => sum + w, 0);
+    const got = Object.entries(group).reduce((sum, [name, w]) => sum + (finder([name]).test(text) ? w : 0), 0);
+    return Math.min(100, Math.round((got / full) * 100));
+  }
+  function draw() {
+    const [title, text] = ADS[ad];
+    const caught = CATCHES.filter((c) => c[2]);
+    const names = Object.values(SKILLS).flatMap(Object.keys);
+    const body = el('p');
+    // split keeps what it matched, so every second piece is a skill
+    text.split(finder(names)).forEach((piece, i) => body.append(i % 2 ? el('mark', { textContent: piece }) : piece));
+    caught.forEach((c) => body.append(el('del', { textContent: c[1] })));
+    paper.replaceChildren(el('b', { textContent: title }), body);
+
+    const best = Math.max(...Object.values(SKILLS).map((group) => coverage(`${title} ${text}`, group)));
+    const goal = caught.reduce((n) => Math.round(n * 0.15), best);
+    news.textContent = caught.length
+      ? `It would have scored ${best}. One line in the small print takes away 85% of that${caught.length > 1 ? ', and the second does it again' : ''}.`
+      : {
+          reviewer: 'Judged on the AI list alone. Not mentioning spreadsheets costs it nothing.',
+          office: 'No AI in it anywhere, and it still comes out on top.',
+          engineer: 'Two buzzwords, worth one point each. The coding skills count for nothing here.',
+        }[ad];
+    cancelAnimationFrame(timer);
+    const from = shown;
+    const start = performance.now();
+    (function roll(now) {
+      const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp((now - start) / 380);
+      shown = Math.round(from + (goal - from) * (1 - (1 - k) ** 3));
+      score.innerHTML = `${shown} <small>out of 100</small>`;
+      if (k < 1) timer = requestAnimationFrame(roll);
+    })(start);
+  }
+  const ticks = el('fieldset', { className: 'ticks' }, el('legend', { textContent: 'Hide something in the small print' }));
+  CATCHES.forEach((c) => {
+    const input = el('input', { type: 'checkbox' });
+    input.onchange = () => {
+      c[2] = input.checked;
+      draw();
+    };
+    ticks.append(el('label', { className: 'tick' }, input, el('span', { textContent: c[0] })));
+  });
+  root.append(
+    choice(
+      'The advert',
+      Object.entries(ADS).map(([id, [title]]) => [id, title]),
+      ad,
+      (v) => {
+        ad = v;
+        draw();
+        if (v !== 'engineer') cheer();
+      },
+    ),
+    paper,
+    ticks,
+    score,
+    news,
+  );
+  draw();
+}
+
+const DEMOS = {
+  abondhu: firstToAccept,
+  sj24: storyDesk,
+  arcaven: pricePicker,
+  tea: ownersAdmin,
+  iq: salarySlip,
+  jobs: advertScore,
+};
 export function setupDemo(root) {
   if (root) DEMOS[root.dataset.demo](root);
 }

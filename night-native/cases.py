@@ -145,6 +145,41 @@ CASES = [
         'now': ('Where it stands', ['It’s his gym’s own system with his members in it, so I don’t link to it. Ask me and I’ll walk you through a copy.']),
         'try': 'Work out a salary',
     },
+    {
+        'id': 'jobs', 'name': 'Job Tracker', 'full': 'Agentic Job Tracker', 'long': True, 'light': '#4fe0a8',
+        'line': 'It reads the job adverts so I only read the good ones.',
+        'meta': 'How I built the Agentic Job Tracker: it collects openings, scores each one with plain sums, moves cards when a reply arrives and never lets an AI edit a CV on its own.',
+        'facts': [('For', 'Me'), ('My part', 'All of it'), ('When', 'Aug to Sep 2026'), ('Built with', 'Next.js, Supabase, n8n')],
+        'visit': ('https://github.com/rishav00roy-web/JOB-TRACKER-AND-EMAIL-TRACKER', 'Read the code'),
+        'problem': ('Looking for work is mostly copying and pasting',
+            ['The same opening turns up on five sites. The good ones are buried. A “remote” job turns out to be in an office, in the last paragraph.',
+             'And a week later you can’t remember who you wrote to.']),
+        'built': ('One board, from first sight to final answer',
+            ['Openings are gathered from job boards and company career pages on a schedule, and anything older than two days is left out.',
+             'Each one gets a score and a plain reason for it. The best sit at the top.',
+             'It reads the inbox. When a company writes back, its card moves to interview, offer or rejected.',
+             'For a job worth having, it suggests edits to the CV and makes the PDF or Word file.',
+             'It can fill in the boring half of an application form, then leaves the window open. Pressing Send is still my job.']),
+        'caption': 'The real board, running on made-up openings.',
+        'hard': ('A score you can argue with',
+            ['I could have asked an AI to mark every advert. It would cost money each time, and give a different answer on Tuesday.',
+             'So the score is a sum. Every skill has a weight, and an advert is measured against six good matches, not the whole list. AI work and office work are scored apart, because no advert asks for both.',
+             'Then it reads the small print. A security clearance or a hidden office takes most of the score away.'],
+            'The app’s own sums, with made-up adverts and a shorter list of skills.'),
+        'more': [('“Are all 158 of these for me?”',
+            ['One day I looked at a very full board and asked exactly that. So I counted. 114 of them matched nothing I can do.',
+             'Worse, an advertising manager’s job was filed under AI. Every company now says “AI tools” and “automation” somewhere in its advert, and my list gave those words top marks. I cut them to one point each, and an advert that matches nothing no longer gets in at all.']),
+           ('The AI may suggest. It may not touch.',
+            ['Ask an AI to improve a CV and sooner or later it improves the truth. Telling it not to is only a request.',
+             'So every suggestion has to name the line it wants to change and quote it word for word. If the quote doesn’t match the real CV, the code throws the suggestion away before I see it. What’s left waits for a yes or a no, one line at a time.']),
+           ('Three bad adverts walked straight in',
+            ['Some adverts fool a sum, so I added a second reader: a free AI model that looks for engineering jobs in disguise. To test it, I planted three obvious bad ones. All three landed on the board.',
+             'The day’s free allowance had run out, and I had told the app to let adverts through when that happens. I kept that rule. A few bad cards are a nuisance. An empty board that looks fine is worse.'])],
+        'numbers': [('114', 'of 158 openings that turned out to match nothing'), ('8', 'adverts read in one request, to make a free allowance last'), ('6', 'good matches for full marks'), ('0', 'applications sent without me')],
+        'counted': 'From the project’s own code and my working notes, September 2026.',
+        'now': ('Where it stands', ['It was built for one person’s search, and it did that. The live board is switched off for now. The code is open, so you can run your own.']),
+        'try': 'Score an advert',
+    },
 ]
 
 
@@ -160,6 +195,7 @@ def page(c, nxt):
     still = f'img/{c["id"]}.webp'
     media = (f'<video src="films/{c["id"]}.mp4" poster="{still}" width="960" height="540" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
              if c['id'] in FILMED else f'<img src="{still}" alt="The {e(full)} site" width="1024" height="576" loading="lazy" />')
+    caption = f'<figcaption>{c["caption"]}</figcaption>' if c.get('caption') else ''
     more = '\n'.join(f'''      <section class="chapter">
         <div class="copy">
           <h2>{h}</h2>
@@ -225,7 +261,7 @@ def page(c, nxt):
       <section class="chapter">
         <div class="copy">
           <h2>{c['built'][0]}</h2>
-          <figure class="screen">{media}</figure>
+          <figure class="screen">{media}{caption}</figure>
           <ul class="plain">
 {built}
           </ul>
@@ -247,7 +283,7 @@ def page(c, nxt):
           <dl class="numbers">
 {numbers}
           </dl>
-          <p class="note">Counted from the project’s own code in December 2026.</p>
+          <p class="note">{c.get('counted', 'Counted from the project’s own code in December 2026.')}</p>
         </div>
       </section>
       <section class="chapter next">
@@ -262,12 +298,17 @@ def page(c, nxt):
     <footer>
       <ul>
         <li><a href="index.html">Back to the desk</a></li>
+        <li><a href="work/index.html">All case studies</a></li>
       </ul>
       <a href="#top">Back to the top</a>
     </footer>
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/three.min.js"></script>
-    <script type="module" src="js/case.js"></script>
+    <script
+      type="module"
+      src="js/case.js"
+      onerror="document.documentElement.classList.add('flat3', 'lit')"
+    ></script>
   </body>
 </html>
 '''
@@ -276,5 +317,5 @@ def page(c, nxt):
 if __name__ == '__main__':
     folder = sys.argv[1]
     for i, c in enumerate(CASES):
-        with open(f'{folder}/case-{c["id"]}.html', 'w') as f:
+        with open(f'{folder}/case-{c["id"]}.html', 'w', encoding='utf-8', newline='\n') as f:
             f.write(page(c, CASES[(i + 1) % len(CASES)]))

@@ -1,6 +1,6 @@
 /* One small model for each case study. Each returns { group, update(t, progress) }, where progress runs
    from 0 at the top of the page to 1 at the bottom. */
-import { box, flat, rnd, sculpt } from './voxel.js';
+import { box, flat, rnd, sculpt, softBox } from './voxel.js';
 import { gloss, ring, thrown } from './props.js';
 import { clamp, ease, span } from './util.js';
 
@@ -417,4 +417,172 @@ function barbell() {
   };
 }
 
-export const MODELS = { abondhu: scrapCart, sj24: newsStand, arcaven: koiHeadset, tea: teaHills, iq: barbell };
+/** Job Tracker: a board of openings and a letterbox. A letter lands, the flag goes up and the card moves. */
+function jobBoard() {
+  const group = new T.Group();
+  const mesh = (w, h, d, colour, round = 0.3, steps = 2) => {
+    const m = new T.Mesh(softBox(w, h, d, round, steps), colour);
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  };
+  const wood = gloss('#b98552', { roughness: 0.6 });
+  const steel = gloss('#8f97b8', { metalness: 0.35 });
+  const green = gloss('#4fe0a8');
+  const amber = gloss('#ffc152');
+  const pale = gloss('#c9ccd6', { roughness: 0.8 });
+  const ink = gloss('#3a3f58', { roughness: 0.8 });
+
+  const board = new T.Group();
+  const back = mesh(48, 30, 1.2, gloss('#2f5d58', { roughness: 0.85 }), 0.5);
+  back.position.z = -0.6;
+  board.add(back);
+  for (const [w, h, x, y] of [[50, 1.8, 0, 15.2], [50, 1.8, 0, -15.2], [1.8, 32, -24.2, 0], [1.8, 32, 24.2, 0]]) { // prettier-ignore
+    const side = mesh(w, h, 2.4, wood, 0.7, 3);
+    side.position.set(x, y, 0);
+    board.add(side);
+  }
+  const columns = [-17.4, -5.8, 5.8, 17.4];
+  columns.forEach((x, i) => {
+    const title = mesh(9.6, 1.5, 0.5, [pale, gloss('#86c5ff'), amber, green][i], 0.24);
+    title.position.set(x, 12, 0.2);
+    board.add(title);
+    if (!i) return;
+    const line = mesh(0.22, 26, 0.2, gloss('#4c837b', { roughness: 0.9 }), 0.08, 1);
+    line.position.set(x - 5.8, -0.6, 0.1);
+    board.add(line);
+  });
+  board.position.set(0, 23, -9);
+  board.rotation.x = -0.07;
+  group.add(board);
+  for (const x of [-18, 18]) {
+    const leg = thrown([[0, 0], [1, 0], [1, 0.8], [0.7, 1.2], [0.7, 9], [0, 9]], steel); // prettier-ignore
+    leg.position.set(x, 0, -9.4);
+    const foot = mesh(3, 1.1, 11, steel, 0.5, 3);
+    foot.position.set(x, 0.55, -8.6);
+    group.add(leg, foot);
+  }
+
+  /** One opening. The ring shows how well it fits, `score` from 0 to 1. */
+  const card = (score, strong) => {
+    const g = new T.Group();
+    const paper = mesh(9.4, 6, 0.5, gloss(strong ? '#ffffff' : '#ebe8df', { roughness: 0.75 }), 0.22);
+    g.add(paper);
+    for (const [w, y, m] of [[4.6, 1.5, ink], [3.4, 0.2, pale], [4.2, -1.5, strong ? green : pale]]) { // prettier-ignore
+      const words = mesh(w, 0.62, 0.16, m, 0.07, 1);
+      words.position.set(-4 + w / 2, y, 0.28);
+      g.add(words);
+    }
+    const track = ring(1.25, 0.16, pale);
+    const mark = ring(1.25, 0.27, score > 0.55 ? green : score > 0.3 ? amber : gloss('#ff7a66'), score * Math.PI * 2);
+    mark.rotation.z = Math.PI / 2 - score * Math.PI * 2;
+    track.position.set(2.7, 0.7, 0.34);
+    mark.position.set(2.7, 0.7, 0.4);
+    const pin = new T.Mesh(new T.SphereGeometry(0.62, 24, 16), strong ? green : steel);
+    pin.position.set(0, 2.6, 0.5);
+    g.add(track, mark, pin);
+    board.add(g);
+    return g;
+  };
+  const rows = [7.2, 0.4, -6.4];
+  const slot = (column, row) => new T.Vector3(columns[column], rows[row], 0.55);
+  for (const [score, column, row] of [[0.42, 1, 1], [0.6, 1, 2], [0.52, 2, 1]]) card(score).position.copy(slot(column, row)); // prettier-ignore
+  const arrivals = [
+    [card(0.86, true), slot(0, 0), 0.02],
+    [card(0.5), slot(0, 1), 0.08],
+    [card(0.14), slot(0, 2), 0.14],
+  ];
+  const [[hero], , [weak]] = arrivals;
+
+  // the letterbox: a rounded roof, a door, a slot and a flag
+  const mailbox = new T.Group();
+  const post = thrown([[0, 0], [2.6, 0], [2.6, 0.5], [0.9, 1], [0.8, 11], [0, 11]], steel); // prettier-ignore
+  const outline = new T.Shape();
+  outline.moveTo(-3.8, 0);
+  outline.lineTo(3.8, 0);
+  outline.lineTo(3.8, 4);
+  outline.absarc(0, 4, 3.8, 0, Math.PI, false);
+  outline.lineTo(-3.8, 0);
+  const tin = (depth, colour) => {
+    const m = new T.Mesh(
+      new T.ExtrudeGeometry(outline, { depth, bevelEnabled: true, bevelSize: 0.35, bevelThickness: 0.35, bevelSegments: 4, curveSegments: 28 }), // prettier-ignore
+      colour,
+    );
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  };
+  const body = tin(11, gloss('#2f9c78'));
+  body.position.set(0, 11, -6);
+  const door = tin(0.4, green);
+  door.scale.set(0.94, 0.94, 1);
+  door.position.set(0, 11.2, 5.5);
+  const mouth = mesh(5, 0.8, 0.4, gloss('#10131f'), 0.18);
+  mouth.position.set(0, 16, 6.25);
+  const flag = new T.Group();
+  const stick = mesh(0.5, 6, 0.6, gloss('#ff5a45'), 0.2);
+  stick.position.y = 3;
+  const cloth = mesh(0.5, 2.2, 3.4, gloss('#ff5a45'), 0.2);
+  cloth.position.set(0, 5.1, 1.5);
+  const hinge = new T.Mesh(new T.SphereGeometry(0.75, 24, 16), steel);
+  flag.add(stick, cloth, hinge);
+  flag.position.set(4.5, 14, 1);
+  mailbox.add(post, body, door, mouth, flag);
+  mailbox.position.set(21, 0, 14);
+  mailbox.rotation.y = -0.25;
+  group.add(mailbox);
+
+  const letter = new T.Group();
+  const envelope = mesh(4.6, 0.35, 3.2, gloss('#fff8e8', { roughness: 0.8 }), 0.14);
+  const seal = new T.Mesh(new T.SphereGeometry(0.5, 20, 14), gloss('#ff5a45'));
+  seal.scale.y = 0.5;
+  seal.position.y = 0.2;
+  letter.add(envelope, seal);
+  mailbox.add(letter);
+
+  /** Lift a card off the board, carry it over and pin it down again. */
+  const carry = (c, from, to, k) => {
+    c.position.lerpVectors(from, to, k);
+    c.position.z += Math.sin(k * Math.PI) * 6;
+    c.rotation.z = Math.sin(k * Math.PI) * -0.12;
+  };
+  group.scale.setScalar(0.96);
+  return {
+    group,
+    update(t, progress) {
+      const on = (from, to) => ease(span(progress, from, to));
+      arrivals.forEach(([c, place, start]) => {
+        const k = on(start, start + 0.1);
+        // the best one is already on the board when you arrive
+        const fly = c === hero ? 1 : k;
+        c.visible = fly > 0;
+        c.position.copy(place).add(new T.Vector3((1 - fly) * -34, Math.sin(fly * Math.PI) * 5, (1 - fly) * 20));
+        c.rotation.set(0, (1 - fly) * 1.2, 0);
+      });
+      // the poor match falls off
+      const drop = on(0.32, 0.42);
+      if (drop > 0) {
+        weak.position.y -= drop * 27;
+        weak.position.z += Math.sin(drop * Math.PI * 0.5) * 7;
+        weak.rotation.x = drop * 1.4;
+        weak.visible = drop < 1;
+      }
+      if (progress > 0.2) carry(hero, slot(0, 0), slot(1, 0), on(0.2, 0.3));
+      const post1 = on(0.46, 0.58);
+      letter.visible = post1 > 0 && post1 < 1;
+      letter.position.set((1 - post1) * 14, 16 + (1 - post1) * 14, 6 + (1 - post1) * 16 - post1 * 2);
+      letter.rotation.set(-(1 - post1) * 0.8, (1 - post1) * 1.6, 0);
+      flag.rotation.x = Math.PI / 2 - on(0.57, 0.63) * (Math.PI / 2);
+      if (progress > 0.62) carry(hero, slot(1, 0), slot(2, 0), on(0.62, 0.72));
+      if (progress > 0.84) carry(hero, slot(2, 0), slot(3, 0), on(0.84, 0.94));
+      hero.scale.setScalar(1 + Math.sin(t * 2) * 0.012);
+    },
+  };
+}
+
+export const MODELS = {
+  abondhu: scrapCart,
+  sj24: newsStand,
+  arcaven: koiHeadset,
+  tea: teaHills,
+  iq: barbell,
+  jobs: jobBoard,
+};
