@@ -1,0 +1,9 @@
+/// Psunk's flight and the punched loom cards. No capabilities: it can only do sums.
+Package {
+    name: "moth"
+    src: "."
+    entry: "moth.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["moth_*"] }
+}
