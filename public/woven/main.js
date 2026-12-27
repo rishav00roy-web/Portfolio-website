@@ -151,16 +151,17 @@
     wordTex = Cloth.mask(wordTex, c);
   }
 
-  function layout() {
+  function layout(force) {
     wordOn = -1;
     // measured from the canvas, which ignores a phone's address bar sliding in and out
     const w = document.documentElement.clientWidth, h = $('#cloth').clientHeight || innerHeight;
-    if (w === W && h === H && layout.done) return;
+    if (w === W && h === H && layout.done && !force) return;
     W = w; H = h; layout.done = true;
-    cell = W < 700 ? 2.9 : W > 1800 ? 4 : 3.4;
+    ratio = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * quality;
+    // a thread needs about three pixels to look like thread, so a coarser picture gets a thicker yarn
+    cell = Math.max(W < 700 ? 2.9 : W > 1800 ? 4 : 3.4, Math.min(5.6, 2.9 / ratio));
     band = cell * 40;
     document.documentElement.style.setProperty('--band', band * 2 + 'px');
-    ratio = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * quality;
     if (gl) Cloth.resize(W, H, ratio);
     fitName(); drawTag();
   }
@@ -390,13 +391,14 @@
 
     // if the machine struggles, weave a little coarser
     slow = raw > .024 && !quiet ? slow + 1 : Math.max(0, slow - .5);
-    if (slow > 40 && quality > .5 && !/full/.test(location.search)) { quality -= .17; slow = 0; ratio = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * quality; Cloth.resize(W, H, ratio); }
+    if (slow > 40 && quality > .52 && !/full/.test(location.search)) { quality -= .17; slow = 0; layout.done = false; layout(); }
   }
 
   const start = () => {
     if (gl) { if (!still) Cloth.weaveIn('silk.wasm'); Cloth.palette(PALETTE); motifTex = Cloth.mask(null, motif(), true); }
+    if (gl && Cloth.software() && !/full/.test(location.search)) quality = .55 / Math.min(devicePixelRatio || 1, 1.6);
     layout();
-    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 60); });
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => layout(), 60); });
     requestAnimationFrame(frame);
   };
   $('#cloth').addEventListener('webglcontextlost', () => { gl = false; document.documentElement.classList.replace('gl', 'no-gl'); });

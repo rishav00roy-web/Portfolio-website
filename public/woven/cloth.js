@@ -25,15 +25,16 @@ uniform vec3 uThread[3];
 
 float sat(float x){return clamp(x,0.,1.);}
 
-float fold(vec2 p){
+// slope of the standing folds, worked out directly rather than by sampling three times
+vec2 fold(vec2 p){
   p/=620.;
-  float t=uTime;
-  vec2 w=p+.42*vec2(sin(p.y*1.5+t*.13+.6),sin(p.x*1.2-t*.11));
-  float a=sin(w.x*2.7+w.y*1.7);
-  float b=sin(w.x*4.9-w.y*1.3+1.9+t*.1);
-  float c=sin(w.x*1.4+w.y*4.1+.7-t*.07);
-  a=1.-sqrt(a*a+.035); b=1.-sqrt(b*b+.06);
-  return a*62.+b*26.+c*16.;
+  float t=uTime, i=p.y*1.5+t*.13+.6, j=p.x*1.2-t*.11;
+  vec2 w=p+.42*vec2(sin(i),sin(j));
+  float A=.63*cos(i), B=.504*cos(j);
+  float u=w.x*2.7+w.y*1.7, v=w.x*4.9-w.y*1.3+1.9+t*.1, q=w.x*1.4+w.y*4.1+.7-t*.07;
+  float a=sin(u), b=sin(v);
+  float fa=-62.*a*cos(u)/sqrt(a*a+.035), fb=-26.*b*cos(v)/sqrt(b*b+.06), fc=16.*cos(q);
+  return (fa*vec2(2.7+1.7*B,2.7*A+1.7)+fb*vec2(4.9-1.3*B,4.9*A-1.3)+fc*vec2(1.4+4.1*B,1.4*A+4.1))/620.;
 }
 float sim(vec2 s){return texture(uSim,s/uRes).r;}
 
@@ -111,10 +112,9 @@ void main(){
   float am=amp*(k>=0?mix(.55,.12,flatn):1.);
 
   // the surface
-  float e=5.;
-  float h0=fold(p), hx=fold(p+vec2(e,0.)), hy=fold(p+vec2(0.,e));
+  vec2 fg=am>.001?fold(p):vec2(0.);
   float m0=sim(s), mx=sim(s+vec2(8.,0.)), my=sim(s+vec2(0.,8.));
-  vec2 G=vec2(hx-h0,hy-h0)/e*am + vec2(mx-m0,my-m0)/8.*mix(1.,.45,flatn);
+  vec2 G=fg*am + vec2(mx-m0,my-m0)/8.*mix(1.,.45,flatn);
   if(beam) G*=.35;
   vec3 N=normalize(vec3(-G,1.));
   if(beam) N=normalize(vec3(-G.x,bd-G.y,sqrt(1.-bd*bd)+.02));
@@ -375,5 +375,7 @@ void main(){
     gl.uniform4fv(U.uR, R); gl.uniform4fv(U.uS, S); gl.uniform3fv(U.uThread, C);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  return { init, weaveIn, resize, push, step, mask, picture, palette, draw, hex };
+  // true when there is no graphics card behind the browser, only the processor
+  const software = () => { const e = gl.getExtension('WEBGL_debug_renderer_info'); return /basic render|swiftshader|llvmpipe|software/i.test(e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); };
+  return { init, software, weaveIn, resize, push, step, mask, picture, palette, draw, hex };
 })();
