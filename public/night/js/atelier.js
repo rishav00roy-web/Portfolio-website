@@ -4,6 +4,7 @@ import { setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SPACING } from './gallery.js';
 import { createRishav } from './rishav.js';
+import { createCrew } from './crew.js';
 import { createButterfly } from './butterfly.js';
 
 const T = window.THREE;
@@ -31,6 +32,7 @@ function direct({ scene, cam, weak }) {
   );
   const me = createRishav();
   me.root.scale.setScalar(SIZE);
+  const crew = createCrew(scene, SIZE, WALK_Z);
   const butterfly = createButterfly();
   scene.add(me.root, butterfly.group);
 
@@ -38,7 +40,7 @@ function direct({ scene, cam, weak }) {
   const front = new T.DirectionalLight('#ffd9b8', 1.7);
   const screenLight = new T.PointLight('#ffffff', 5200, 190, 1.7);
   scene.add(hemi, front, front.target, screenLight);
-  stage.ready([me.root]);
+  stage.ready([me.root, ...crew.people.map((one) => one.me.root)]);
 
   const shade = $('#shade');
   const perch = $('#ask');
@@ -73,6 +75,7 @@ function direct({ scene, cam, weak }) {
   let hopAt = -9; // he jumps for joy when you send a message
   addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   let dim = 0;
+  let middle = 0; // the middle of the group, counted from him
 
   function walkTo(x, dt, busy, facingRoom) {
     const before = him.x;
@@ -106,23 +109,48 @@ function direct({ scene, cam, weak }) {
     place = still ? aim : mix(place, aim, follow(7, dt));
 
     /* camera: straight on to the wall, easing back between screens */
+    const opening = 1 - ease(clamp(at)); // 1 at the sign
     const between = Math.sin((rest(at) % 1) * Math.PI) * (1 - outside);
-    const far = (tall ? (H < 700 ? 330 : 262) : cam.aspect < 1.35 ? 188 : 158) + between * 22;
+    const far =
+      (tall
+        ? (H < 700 ? 330 : 276) + opening * 16 + atEnd * 60
+        : (cam.aspect < 1.35 ? 210 : H < 480 ? 178 : 158) + atEnd * 20) +
+      between * 22;
     const drift = touch ? 0 : pointer.lx * 5;
     cam.position.set(place + drift, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
     cam.lookAt(place + drift * 0.3, 36 + outside * 4, 0);
-    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19, tall ? H * ((H < 700 ? 0.27 : 0.21) + outside * 0.17) : 0, W, H);
+    // a wide screen sits a little higher at the start, to leave room for names; a phone rises again
+    // at the end, to clear the questions
+    const lift = tall
+      ? (H < 700 ? 0.27 : 0.21) + opening * 0.012 + outside * 0.17 + atEnd * 0.17
+      : opening * 0.055 + atEnd * 0.05;
+    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19, lift * H, W, H);
 
     /* him */
-    const homeX = place + (tall ? 0 : 4) + (outside > 0.5 && !tall ? 6 : 0);
     const facing = at < 0.4 || outside > 0.9;
+    // he shuffles over so the group stays centred
+    const lean = tall ? 0.85 : 1 - outside * 0.15;
+    middle = mix(middle, crew.middle * lean, still ? 1 : follow(3, dt));
+    const homeX = place - middle + (tall ? 0 : 2 + outside * 4);
     walkTo(homeX, dt, facing ? 'wave' : 'stand', facing);
     const hop = span(t, hopAt, hopAt + 0.62);
     if (hop > 0 && hop < 1) me.pose = 'jump';
     me.root.position.set(him.x, Math.sin(hop * Math.PI) * 9, WALK_Z);
     me.root.rotation.y = him.yaw;
     me.update(t, still ? 1 : dt);
-    me.look(facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
+    const greet = facing && crew.arriving;
+    me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
+    const halfView = (Math.tan((cam.fov * Math.PI) / 360) * far * W) / H;
+    crew.update({
+      t,
+      dt,
+      homeX,
+      lean,
+      edge: { left: halfView * (tall ? 1 : 1.38) + 14, right: halfView * (tall ? 1 : 0.62) + 14 },
+      facing,
+      hopAt,
+      open: boot > 0.7,
+    });
     gallery.pool.position.set(him.x, 0.15, WALK_Z);
 
     /* light */
@@ -156,8 +184,8 @@ function direct({ scene, cam, weak }) {
         size: tall ? 0.6 : 0.5,
         resting: true,
       });
-    } else if (tall) Object.assign(spot, { x: 0.8 + sway * 0.03, y: 0.52 + bob * 0.012 });
-    else Object.assign(spot, { x: 0.9 + sway * 0.015, y: 0.68 + bob * 0.02 });
+    } else if (tall) Object.assign(spot, { x: 0.9 + sway * 0.02, y: 0.555 - opening * 0.35 + bob * 0.012 });
+    else Object.assign(spot, { x: 0.94 + sway * 0.012, y: 0.44 + bob * 0.02 });
     butterfly.update(t, dt, cam, spot);
 
     /* long text gets a calmer picture behind it */
@@ -168,9 +196,11 @@ function direct({ scene, cam, weak }) {
     shade.style.opacity = (dim * (tall ? 1 : 0.9)).toFixed(3);
 
     cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    crew.label(t, cam, stage, at < 0.35);
     stage.render(seconds);
   }
 
-  window.__desk = { me, gallery, cam };
+  window.__desk = { me, gallery, cam, crew };
   fontsReady('Ambon').then(() => loop(draw));
 }

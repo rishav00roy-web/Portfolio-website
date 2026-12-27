@@ -99,3 +99,23 @@ export const slab = (w, h, d, m, x, y, z) => {
   b.castShadow = true;
   return b;
 };
+
+/** Turns a group of slabs that share a material into a single mesh, so it costs one draw. */
+export function fuse(group, material) {
+  const position = [];
+  const normal = [];
+  const index = [];
+  for (const part of group.children) {
+    part.updateMatrix();
+    const g = part.geometry.clone().applyMatrix4(part.matrix);
+    const first = position.length / 3;
+    position.push(...g.attributes.position.array);
+    normal.push(...g.attributes.normal.array);
+    index.push(...Array.from(g.index.array, (i) => i + first));
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+  g.setIndex(index);
+  return new T.Mesh(g, material);
+}

@@ -1,0 +1,160 @@
+/* The team. When the page opens they walk in one after another, stand by Rishav and go where he goes.
+   To add someone: build them like geizel.js, add a line to CREW, and add their name to the .crew list
+   in atelier.html (same order). */
+import { $, $$, clamp, follow, mix, still } from './util.js';
+import { createGeizel } from './geizel.js';
+import { createAlim } from './alim.js';
+import { createAshutosh } from './ashutosh.js';
+
+const CREW = [createGeizel, createAlim, createAshutosh];
+
+/** Where each one stands, counted from Rishav: one row first, then the gaps behind it. */
+const PLACES = [
+  { x: 20, z: 0 },
+  { x: -20, z: 0 },
+  { x: -40, z: 0 },
+  { x: 10, z: -15 },
+  { x: -30, z: -15 },
+];
+const BEHIND = -16; // newcomers walk behind the others until they are nearly there
+const FIRST = 1.5; // seconds before the first one sets off
+const PAUSE = 0.9; // and between one arriving and the next setting off
+const STROLL = 30;
+const GREETING = 3.2;
+
+export function createCrew(scene, size, floorZ) {
+  const tags = $$('.crew li');
+  const title = $('.hero h1');
+  const people = CREW.map((create, i) => {
+    const me = create();
+    me.root.scale.setScalar(size);
+    me.root.visible = false;
+    me.pose = 'walk';
+    me.snap();
+    scene.add(me.root);
+    const place = PLACES[i];
+    return {
+      me,
+      place,
+      side: Math.sign(place.x),
+      tag: tags[i],
+      x: 0,
+      z: BEHIND,
+      yaw: 0,
+      speed: 0,
+      state: 'waiting',
+      since: 0,
+    };
+  });
+  const spot = new window.THREE.Vector3();
+  const centre = { x: 0 }; // where Rishav is
+  let clock = 0;
+  let nextAt = still ? 0 : FIRST;
+
+  function enter(one) {
+    one.state = still ? 'here' : 'entering';
+    one.since = still ? -GREETING : 0;
+    one.me.root.visible = true;
+    nextAt = still ? 0 : Infinity; // until this one has arrived
+  }
+
+  function move(one, goal, dt) {
+    const gap = goal - one.x;
+    const before = one.x;
+    if (still) one.x = goal;
+    else if (one.state === 'entering') {
+      one.x += Math.sign(gap) * Math.min(Math.abs(gap), clamp(Math.abs(gap) * 3, 5, STROLL) * dt);
+      if (Math.abs(gap) < 0.6) {
+        one.state = 'here';
+        one.since = 0;
+        nextAt = clock + PAUSE;
+      }
+    } else one.x += gap * follow(3.1, dt);
+    const moved = one.x - before;
+    one.speed = mix(one.speed, moved / Math.max(dt, 0.001), follow(12, dt));
+    one.me.walked(Math.abs(moved) / size);
+  }
+
+  return {
+    people,
+    /** How lopsided the group is: 1 with one person on his right, 0 once there is one on each side. */
+    get balance() {
+      return people.reduce((sum, one) => sum + (one.state === 'waiting' ? 0 : one.side), 0);
+    },
+    /** Which way Rishav should look to see who is walking in or has just arrived: -1, 1, or 0 for nobody. */
+    get arriving() {
+      const one = people.find((p) => p.state === 'entering' || (p.state === 'here' && p.since < 1.6));
+      return one ? Math.sign(one.x - centre.x) : 0;
+    },
+    /** The middle of the group, counted from Rishav. */
+    get middle() {
+      const spots = people.filter((one) => one.state !== 'waiting').map((one) => one.place.x);
+      return (Math.min(0, ...spots) + Math.max(0, ...spots)) / 2;
+    },
+    /**
+     * `homeX` is Rishav's spot, `lean` squeezes the group for narrow screens, `edge` gives how far
+     * out of view is, to the left and to the right.
+     * `facing` is true when they look at the visitor, false when they look at a screen.
+     */
+    update({ t, dt, homeX, lean, edge, facing, hopAt, open }) {
+      if (open) clock += dt;
+      centre.x = homeX;
+      people.forEach((one, i) => {
+        const { me, place, side } = one;
+        if (one.state === 'waiting') {
+          if (!open || clock < nextAt) return;
+          enter(one);
+          one.x = homeX + (edge.left < edge.right * 1.5 && side < 0 ? -edge.left : edge.right);
+        }
+        one.since += dt;
+        const goal = homeX + place.x * lean;
+        // scrolled away while they were still walking in: just catch up
+        if (one.state === 'entering' && Math.abs(goal - one.x) > edge.right + 90) one.state = 'here';
+        move(one, goal, dt);
+
+        const passing = one.state === 'entering' && Math.abs(goal - one.x) > 15;
+        one.z = still ? place.z : mix(one.z, passing ? BEHIND : place.z, follow(5, dt));
+
+        const going = Math.abs(one.speed) > 4;
+        const idle = facing ? 0 : -side * 2.72;
+        const turn = going ? Math.sign(one.speed) * 1.35 : idle;
+        one.yaw = still ? idle : mix(one.yaw, turn, follow(going ? 11 : 6, dt));
+        const greeting = facing && (one.since < GREETING || (t + i * 2.3) % 8 < 2.2);
+        me.pose = going ? 'walk' : greeting ? 'wave' : 'stand';
+        const hop = clamp((t - hopAt - 0.14 * (i + 1)) / 0.62, 0, 1);
+        if (hop > 0 && hop < 1) me.pose = 'jump';
+        me.root.position.set(one.x, Math.sin(hop * Math.PI) * 9, floorZ + one.z);
+        me.root.rotation.y = one.yaw;
+        me.update(t, still ? 1 : dt);
+        // a glance at Rishav on arrival, then at the visitor or up at the screen
+        const glance = facing && one.since > GREETING && (t + i * 3.1) % 9 > 7.4;
+        me.look(glance ? -side * 0.8 : 0, facing ? 0 : 0.9);
+      });
+    },
+    /**
+     * Names hang under each of them while the first view is on screen. Where they would run into each
+     * other, one shows at a time: the newest arrival's first, then each in turn. A phone shows it beside
+     * the title.
+     */
+    label(t, cam, { W, H }, visible) {
+      const phone = W < 600 && W < H;
+      const here = people.filter((one) => one.state === 'here');
+      const across = (x) => ((spot.set(x, 0, floorZ + 6).project(cam).x + 1) / 2) * W;
+      const crowded = phone || across(centre.x + 20) - across(centre.x) < 150;
+      const newest = here.at(-1);
+      const turn = newest?.since < 5 ? newest : here[Math.floor(t / 5) % here.length];
+      for (const one of here) {
+        if (!one.tag) continue;
+        const shown = visible && (!crowded || one === turn);
+        one.tag.classList.toggle('on', shown);
+        if (!shown) continue;
+        const reach = W - 18 - one.tag.firstElementChild.offsetWidth / 2;
+        // alone under the group, a name also keeps clear of the buttons on the left
+        const least = crowded ? W - reach - 18 + W * 0.5 : 0;
+        const x = phone ? reach : Math.min(Math.max(across(one.x), least), reach);
+        const y = phone ? title.getBoundingClientRect().top + 8 : Math.min(((1 - spot.y) / 2) * H, H - 46);
+        one.tag.style.transform = `translate(${x}px, ${y}px)`;
+      }
+    },
+  };
+}

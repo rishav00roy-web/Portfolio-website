@@ -48,3 +48,9 @@ blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o .
 - The demo has letters only. `desk-figures.woff2` supplies numbers and punctuation. It is condensed from
   Bodoni Moda (SIL Open Font License) by `desk-figures.py`. Remove it if the full Moonscape covers them.
 - Atelier uses Ambon and sets all its own sizes in `atelier.css`. Body text is Supreme on both pages.
+
+## The team on the Atelier page
+
+`js/crew.js` walks them in one after another. To add someone: copy `js/alim.js`, change the looks, add the
+new `create...` to `CREW`, and add their name and role to the `.crew` list in `atelier.html`, in the same order.
+All of them share the skeleton in `js/person.js`.
