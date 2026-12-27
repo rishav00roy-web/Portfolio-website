@@ -132,7 +132,7 @@
     x.fillText(t, g - z * .03, h * .53);
     // fill the rest of the row with diamonds, like a gamosa end
     const end = g + x.measureText(t).width + u * 5;
-    for (let cx = end + u * 5; cx < w; cx += u * 12)
+    for (let cx = end + u * 5; cx + u * 6 <= w; cx += u * 12)
       for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const m = Math.abs(i) + Math.abs(j); if (m <= 5 && m !== 3 && m !== 4) x.fillRect(cx + i * u, h * .5 + j * u, u, u); }
     tagTex = Cloth.mask(tagTex, c);
   }
@@ -391,7 +391,7 @@
 
     // if the machine struggles, weave a little coarser
     slow = raw > .024 && !quiet ? slow + 1 : Math.max(0, slow - .5);
-    if (slow > 40 && quality > .52 && !/full/.test(location.search)) { quality -= .17; slow = 0; layout.done = false; layout(); }
+    if (slow > 40 && quality > .52 && !/full/.test(location.search)) { quality = Math.max(.5, quality - .17); slow = 0; layout.done = false; layout(); }
   }
 
   const start = () => {
