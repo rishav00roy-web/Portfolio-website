@@ -55,5 +55,7 @@ blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o .
 new `create...` to `CREW`, and add their name and role to the `.crew` list in `atelier.html`, in the same order.
 All of them share the skeleton in `js/person.js`.
 
-`js/stumble.js` is the joke: scroll faster than `TOO_FAST` screens a second and someone random trips and is left
-behind until you stop. The two lines they say are in that file.
+`js/stumble.js` is the joke: scroll faster than `TOO_FAST` screens a second and someone random trips. The page
+comes to rest at the next site and holds there (`scroll.hold` in `js/page.js`) while Blip the butterfly tells you
+off and the lost one runs back. Links and Escape always let go, and so does an 11 second limit. `REST` is how long
+before it can happen again. The lines they say are in that file.

@@ -120,6 +120,14 @@
     opacity 0.16s var(--out),
     transform 0.16s var(--out);
 }
+#bubble b {
+  display: block;
+  color: #c02d22;
+  font-size: 0.78em;
+}
+#bubble [hidden] {
+  display: none;
+}
 /* a blocky tail, in two steps */
 #bubble p::before,
 #bubble p::after {

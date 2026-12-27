@@ -1,21 +1,26 @@
-/* Scroll too fast and somebody trips, shouts and gets left behind. When you stop, one of the others
-   notices, and the lost one comes running back. Who falls and who notices is random. */
+/* Scroll too fast and somebody trips, shouts and gets left behind. The page comes to rest at the next
+   site and waits: Blip the butterfly tells you off, one of the others notices, and the lost one comes
+   running back. Who falls and who notices is random. */
 import { $, clamp, ease, follow, mix, span, still } from './util.js';
 
 const TOO_FAST = 2.4; // screens of scroll a second
-const FALL = 0.8; // how long the tumble stays in view
+const FALL = 0.55; // how long the tumble stays in view
 const SHOUT = 2.6;
 const PAUSE = 0.7; // standing still before anyone notices
-const ASK = 3;
+const SCOLD = 2.5;
+const ASK = 2.2;
+const BRAKING = 1.7; // from the fall to standing still
 const RUN = 85;
-const REST = 4; // before anyone can trip again
+const REST = 20; // before anyone can trip again: funny once, annoying every time
 const LYING = 7.4; // half a head, so nobody sinks into the floor
 
 const anyOf = (list) => list[Math.floor(Math.random() * list.length)];
 
-export function createStumble(size, floorZ) {
+/** `blip` is the butterfly's position. `brake(way)` stops the page at the next site, `letGo` frees it. */
+export function createStumble(size, floorZ, { blip, brake, letGo, stopped }) {
   const bubble = $('#bubble');
   const words = bubble.firstElementChild;
+  const [name, line] = words.children;
   const spot = new window.THREE.Vector3();
   let lost = null; // whoever fell
   let last = null;
@@ -34,7 +39,8 @@ export function createStumble(size, floorZ) {
   };
   const say = (one, text) => {
     speaker = one;
-    if (text) words.textContent = text;
+    if (text) line.textContent = text;
+    if (text) name.hidden = one !== blip;
     bubble.classList.toggle('on', !!one);
   };
 
@@ -47,13 +53,17 @@ export function createStumble(size, floorZ) {
     lost.me.pose = 'fall';
     say(lost, 'Wait for me!');
     go('fall');
+    brake(way, BRAKING);
   }
 
   return {
     away: (one) => one === lost,
     /** While they wonder where somebody is, they look around instead of at the screen. */
     get searching() {
-      return phase === 'ask' || phase === 'run';
+      return phase === 'scold' || phase === 'ask' || phase === 'run';
+    },
+    get blipTalking() {
+      return phase === 'scold';
     },
     /** Which way the lost one is. */
     get side() {
@@ -77,23 +87,33 @@ export function createStumble(size, floorZ) {
       const behind = way > 0 ? 'left' : 'right';
       const before = lost.x;
 
+      if (phase === 'left' || phase === 'scold') {
+        // skid the rest of the way out of sight, or "missing somebody" makes no sense
+        const gone = place - way * (edge[behind] + 8);
+        if ((lost.x - gone) * way > 0) lost.x = mix(lost.x, gone, follow(3.4, dt));
+      }
       if (phase === 'fall') {
         // tumble towards the back of the group, then stay where they land
         lost.x = place + mix(from, -way * keep[behind], ease(clamp(since / FALL)));
         if (since > FALL) go('left');
       } else if (phase === 'left') {
+        const waiting = stopped();
         if (speaker && since > SHOUT - FALL) say(null);
-        if (since > SHOUT - FALL && quietFor > PAUSE) {
-          say(anyOf(group.filter((one) => one !== lost)), 'Aren’t we missing somebody?');
-          go('ask');
+        if (waiting || (since > SHOUT - FALL && quietFor > PAUSE)) {
+          say(blip, 'Slow down, they have tiny legs!');
+          go('scold');
         }
-      } else if (phase === 'ask') {
-        if (Math.abs(rate) > 0.6) {
+      } else if (phase === 'scold' || phase === 'ask') {
+        if (Math.abs(rate) > 0.6 && !stopped()) {
           say(null); // off again: nobody waits
           go('left');
+        } else if (phase === 'scold') {
+          if (since > SCOLD) {
+            say(anyOf(group.filter((one) => one !== lost)), 'Aren’t we missing somebody?');
+            go('ask');
+          }
         } else if (since > ASK - 0.9) {
-          const line = place - way * edge[behind];
-          if (Math.abs(lost.x - place) > edge[behind]) lost.x = line;
+          if (Math.abs(lost.x - place) > edge[behind]) lost.x = place - way * edge[behind];
           go('run');
         }
       } else if (phase === 'run') {
@@ -109,6 +129,7 @@ export function createStumble(size, floorZ) {
           lost = null;
           ready = REST;
           go('');
+          letGo();
           return;
         }
       }
@@ -137,7 +158,7 @@ export function createStumble(size, floorZ) {
     /** Keeps the bubble over whoever is speaking, or at the edge nearest to them once they are gone. */
     follow(cam, { W, H, tall }) {
       if (!speaker) return;
-      const height = speaker === lost ? mix(37, 19, down) : 36;
+      const height = speaker === blip ? blip.y + 3 : speaker === lost ? mix(37, 19, down) : 36;
       spot.set(speaker.x, height, speaker.z).project(cam);
       const at = ((spot.x + 1) / 2) * W;
       const half = words.offsetWidth / 2;

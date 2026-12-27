@@ -1,6 +1,6 @@
 /* Atelier director: scrolling walks him along the showroom, one client site at a time. */
 import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
-import { setupPage } from './page.js';
+import { scroll, setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SPACING } from './gallery.js';
 import { createRishav } from './rishav.js';
@@ -34,8 +34,18 @@ function direct({ scene, cam, weak }) {
   const me = createRishav();
   me.root.scale.setScalar(SIZE);
   const crew = createCrew(scene, SIZE, WALK_Z);
-  const stumble = createStumble(SIZE, WALK_Z);
   const butterfly = createButterfly();
+  const stumble = createStumble(SIZE, WALK_Z, {
+    blip: butterfly.group.position,
+    stopped: () => scroll.arrived,
+    letGo: scroll.release,
+    brake(way, seconds) {
+      // the nearest site ahead, far enough on that whoever fell is really left behind
+      const ahead = (el) => Math.abs(middleOf(el) - way * stage.H * 0.95);
+      const site = stops.reduce((best, el) => (ahead(el) < ahead(best) ? el : best));
+      scroll.hold(scrollY + middleOf(site), seconds);
+    },
+  });
   scene.add(me.root, butterfly.group);
 
   const hemi = new T.HemisphereLight('#8f9be0', '#2a1c3c', 1.1);
@@ -175,7 +185,7 @@ function direct({ scene, cam, weak }) {
       place,
       edge,
       keep: { left: tall ? halfView - 9 : 40, right: edge.right - 24 },
-      allowed: at > 0.2 && outside < 0.2,
+      allowed: at > 0.2 && outside < 0.2 && scroll.byHand && now > scroll.jumpingUntil,
     });
     gallery.pool.position.set(homeX, 0.15, WALK_Z);
 
@@ -212,6 +222,7 @@ function direct({ scene, cam, weak }) {
       });
     } else if (tall) Object.assign(spot, { x: 0.9 + sway * 0.02, y: 0.555 - opening * 0.35 + bob * 0.012 });
     else Object.assign(spot, { x: 0.94 + sway * 0.012, y: 0.44 + bob * 0.02 });
+    if (stumble.blipTalking) Object.assign(spot, tall ? { x: 0.72, y: 0.27 } : { x: 0.83, y: 0.47, size: 0.9 });
     butterfly.update(t, dt, cam, spot);
 
     /* long text gets a calmer picture behind it */
