@@ -383,7 +383,7 @@
     busy = pieces.some(w => w.p > 0 && w.p < 1) || tag.p < 1;
     lastY = y;
     Cloth.draw({
-      word: wordTex, wordRect, fronts, calm: b[0] + sections[0].clientHeight, roll: roll(), fringe: Math.sin(Math.PI * clamp(u[1])) * H * .62,
+      word: wordTex, wordRect, fronts, calm: b[0] + sections[0].clientHeight, roll: roll(), fringe: Math.max(0, Math.min(Math.sin(Math.PI * clamp(u[1])) * H * .62, stage[1].bottom + H * .09 - fronts[1])),
       name: nameTex, tag: tagTex, motif: motifTex, slots, scroll: y, time: still ? 4 : now / 1000, intro: ease, cell, band,
       light: [ptr.lx, ptr.ly, still ? .6 : 1], nameRect: [nameRect[0], -y, nameRect[2], nameRect[3]],
       tagRect: tr.top < H && tr.bottom > 0 ? [tr.left, tr.top, tr.width, tr.height] : [0, 0, 0, 0], tagP: tag.p, bounds: b.slice(1).map(t => t - band * 2)

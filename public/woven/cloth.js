@@ -180,6 +180,8 @@ void main(){
   vec3 sheen=mix(thread,vec3(1.,.96,.88),.45);
   c+=sheen*(s1*.30+s2*.42)*prof;
 
+  if(g==0&&fig<.5&&!beam) c=mix(c,uWarp[0],.42*exp(-cy*cy));
+
   // the beam throws a shadow on the cloth below it
   if(!beam&&s.y>uF[0]) c*=1.-.72*exp(-(s.y-uF[0]-uRoll)/(uRoll*.62))*smoothstep(-uRoll-34.,uRoll*.5,uF[0]);
   if(beam){ c*=mix(1.,.30,smoothstep(.1,1.,bd))*mix(1.,.72,smoothstep(-.72,-1.,bd)); c+=vec3(1.,.86,.55)*exp(-pow((bd+.40)/.17,2.))*.24*prof; }
