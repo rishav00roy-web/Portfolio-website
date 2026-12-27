@@ -1,14 +1,20 @@
-/* Headings: Bespoke Stencil on the portfolio, Ambon on Atelier. Everything else: Supreme. */
+/* Headings: Moonscape on the portfolio, Ambon on Atelier. Everything else: Supreme.
+   The Moonscape demo has letters only, so Desk Figures (condensed from Bodoni Moda, SIL OFL)
+   supplies the numbers and punctuation. With the full Moonscape, Desk Figures can go. */
 @font-face {
-  font-family: 'Bespoke Stencil';
-  src: url(../fonts/bespoke-stencil.woff2) format('woff2');
-  font-weight: 300 800;
+  font-family: 'Moonscape';
+  src: url(../fonts/moonscape-demo.woff2) format('woff2');
   font-display: swap;
+}
+@font-face {
+  font-family: 'Desk Figures';
+  src: url(../fonts/desk-figures.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+21-3F, U+2013-201D;
 }
 @font-face {
   font-family: 'Ambon';
   src: url(../fonts/ambon.woff2) format('woff2');
-  font-weight: 400;
   font-display: swap;
 }
 @font-face {

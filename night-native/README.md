@@ -40,3 +40,11 @@ cp target/wasm32-unknown-unknown/release/blocks.wasm ../../public/night/wasm/
 cd night-native/blood-butterfly
 blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o ../../public/night/wasm/butterfly.wasm
 ```
+
+## Fonts
+
+- Portfolio headings use Moonscape (Sohel Studio). `moonscape-demo.woff2` is the **demo, for personal use**.
+  Before this goes live on a site that sells services, buy the web licence and replace the file.
+- The demo has letters only. `desk-figures.woff2` supplies numbers and punctuation. It is condensed from
+  Bodoni Moda (SIL Open Font License) by `desk-figures.py`. Remove it if the full Moonscape covers them.
+- Atelier uses Ambon and sets all its own sizes in `atelier.css`. Body text is Supreme on both pages.

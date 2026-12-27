@@ -121,7 +121,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 /** Resolves when the display face is ready to paint on the screens, or after 1.5 seconds. */
 export const fontsReady = (display) =>
   Promise.race([
-    Promise.all([document.fonts.load(`700 100px '${display}'`), document.fonts.load("500 17px 'Supreme'")]),
+    Promise.all([document.fonts.load(`100px '${display}'`), document.fonts.load("500 17px 'Supreme'")]),
     new Promise((done) => setTimeout(done, 1500)),
   ]);
 

@@ -9,6 +9,8 @@ const H = 576;
 const COLS = 16;
 const ROWS = 9;
 const CORAL = '#ff4a3d';
+/** Moonscape's capitals: how tall they are, and how far their middle sits above the line (per 1px of size). */
+const CAPITALS = { height: 0.815, middle: 0.286 };
 /** The title card is a word typed on coral; every other id is a picture in img/. */
 export const TITLE = 'title';
 
@@ -51,15 +53,18 @@ export function createMonitor(detail = 1.5) {
     g.fillStyle = CORAL;
     g.fillRect(0, 0, W, H);
     g.fillStyle = '#180403';
-    g.font = "700 100px 'Bespoke Stencil'";
-    const size = (100 * fit * W) / (g.measureText('Work').width + 26);
-    const left = (W * (1 - fit)) / 2;
-    g.font = `700 ${size}px 'Bespoke Stencil'`;
+    g.font = "100px 'Moonscape'";
+    const wide = g.measureText('Work').width / 100;
+    // as big as the glass allows: limited by height here, by width on a phone
+    const size = Math.min((fit * W) / wide, (0.78 * H) / CAPITALS.height);
+    const left = (W - wide * size) / 2;
+    g.font = `${size}px 'Moonscape'`;
     const word = 'Work'.slice(0, letters);
-    g.fillText(word, left, H / 2 + size * 0.33);
+    g.fillText(word, left, H / 2 + size * CAPITALS.middle);
     if (t % 1.1 < 0.6 || letters % 4) {
-      const caret = word ? g.measureText(word).width + size * 0.07 : 0;
-      g.fillRect(left + caret, H / 2 - size * 0.36, size * 0.08, size * 0.72);
+      const caret = word ? g.measureText(word).width + size * 0.03 : 0;
+      const tall = size * CAPITALS.height;
+      g.fillRect(left + caret, (H - tall) / 2, size * 0.05, tall);
     }
   }
   function paint(id, t) {

@@ -147,7 +147,7 @@ function direct({ scene, cam, weak }) {
     cam.fov = shot.fov;
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    const lift = tall ? shot.sy + (H < 700 && mode === 'hero' ? 0.05 * loose : 0) : shot.up;
+    const lift = tall ? shot.sy + (mode === 'hero' ? (H < 700 ? 0.075 : 0.03) * loose : 0) : shot.up;
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
   }
 
@@ -488,5 +488,5 @@ function direct({ scene, cam, weak }) {
   }
 
   window.__desk = { me, room, cam, him };
-  fontsReady('Bespoke Stencil').then(() => loop(draw));
+  fontsReady('Moonscape').then(() => loop(draw));
 }
