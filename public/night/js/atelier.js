@@ -128,7 +128,7 @@ function direct({ scene, cam, weak }) {
     /* light */
     const flicker = boot < 0.35 ? 0 : boot < 0.45 ? 0.7 : boot < 0.62 ? 0.1 : boot < 0.7 ? 0.9 : boot < 0.78 ? 0.3 : 1;
     gallery.sign.level(flicker * (0.95 + Math.sin(t * 21) * 0.02 + Math.sin(t * 1.3) * 0.03));
-    gallery.light(place, t, dt);
+    gallery.light(place, dt);
     gallery.town.visible = place > gallery.wallEnd - 200;
     const nearest = Math.round(at);
     if (outside > 0.5) lightNext.set('#ffb09c');

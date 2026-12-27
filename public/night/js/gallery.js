@@ -103,16 +103,20 @@ function createScreen(x, site, halo) {
       picture.color.setScalar(level);
       spill.opacity = level * 0.42;
     },
-    /** Only the screen he is standing at plays its film. */
-    roll(on, t, rate) {
+    /** Only the screen he is standing at plays its film; it rewinds once the screen is dark again. */
+    roll(on, light) {
       if (on && stillPicture) {
-        film ||= filmOf(site.show);
-        film?.play();
-        film?.update(t, rate);
-        if (film?.ready) picture.map = film.texture;
-      } else if (film && !on) {
+        film ||= filmOf(site.show, light);
+        if (!film) return;
+        film.play();
+        film.update();
+        if (film.shown) picture.map = film.texture;
+      } else if (film) {
         film.pause();
-        if (level < 0.05) picture.map = stillPicture;
+        if (level < 0.03 && film.shown) {
+          picture.map = stillPicture;
+          film.rewind();
+        }
       }
     },
   };
@@ -229,12 +233,12 @@ export function createGallery(scene, sites, weak) {
     pool,
     town,
     /** Wake the screens near x; load the pictures a little ahead. */
-    light(x, t, dt) {
+    light(x, dt) {
       for (const screen of screens) {
         const away = Math.abs(screen.x - x) / SPACING;
         if (away < 2.6) screen.load();
         screen.wake(clamp(1.4 - away * 1.7), dt);
-        screen.roll(away < 0.5, t, weak ? 12 : 30);
+        screen.roll(away < 0.5, weak);
         screen.group.visible = away < 4;
       }
     },

@@ -45,8 +45,7 @@ export function createMonitor(detail = 1.5) {
   let letters = 0;
   let fit = 0.8; // how much of the screen's width the word fills
   let caretState = -1;
-  let frames = 0;
-  let rolling = null; // the film that is playing
+  let film = null; // the film on the glass
 
   function paintTitle(t) {
     g.fillStyle = CORAL;
@@ -68,8 +67,21 @@ export function createMonitor(detail = 1.5) {
     else if (loaded(id)) g.drawImage(pictures[id], 0, 0, W, H);
   }
 
-  function paintFlip(t) {
-    paint(now, t);
+  /** Freeze whatever is on the glass, so the next flip starts from what you were looking at. */
+  const before = document.createElement('canvas');
+  before.width = canvas.width;
+  before.height = canvas.height;
+  const beforeInk = before.getContext('2d');
+  function freeze() {
+    const source = film?.shown ? film.video : canvas;
+    beforeInk.drawImage(source, 0, 0, before.width, before.height);
+    film?.rewind();
+    film = null;
+    glass.material.map = texture;
+  }
+
+  function paintFlip() {
+    g.drawImage(before, 0, 0, W, H);
     const w = W / COLS;
     const h = H / ROWS;
     for (let y = 0; y < ROWS; y++) {
@@ -100,18 +112,21 @@ export function createMonitor(detail = 1.5) {
     },
     show(id) {
       if (id === (next || now)) return;
-      if (next && flip > 0.5) now = next;
+      freeze();
+      now = null;
       next = id;
       flip = 0;
       if (id !== TITLE) preload(id);
     },
     /** Change without the flip, for hidden cuts. */
     cutTo(id, t = 0) {
+      film?.rewind();
+      film = null;
       now = id;
       next = null;
       flip = 1;
-      glass.material.map = texture;
       paint(id, t);
+      glass.material.map = texture;
       texture.needsUpdate = true;
     },
     /** How many letters of the word are typed, and the window's shape so it always fits. */
@@ -125,22 +140,11 @@ export function createMonitor(detail = 1.5) {
     },
     /** `watched` is false when the glass faces away from us. */
     update(t, dt, watched) {
-      const settled = !next || next === now;
-      const film = settled && watched && now !== TITLE ? filmOf(now) : null;
-      if (film !== rolling) {
-        rolling?.pause();
-        rolling = film;
-        film?.play();
-      }
-      film?.update(t, detail < 1.5 ? 12 : 30);
-      glass.material.map = film?.ready ? film.texture : texture;
-      if (next && next !== now) {
+      if (next) {
         if (!loaded(next)) return;
-        flip += dt * (next === TITLE ? 3 : 1.5);
-        // a flip redraws the whole picture, so light machines do it every third frame
-        if (detail < 1.5 && flip < 1 && frames++ % 3) return;
-        paintFlip(t);
-        if (flip >= 1) {
+        flip += dt * (next === TITLE ? 3 : 2);
+        if (flip < 1) paintFlip();
+        else {
           now = next;
           next = null;
           paint(now, t);
@@ -152,6 +156,13 @@ export function createMonitor(detail = 1.5) {
         caretState = state;
         paint(TITLE, t);
         texture.needsUpdate = true;
+      } else {
+        film ||= filmOf(now, detail < 1.5);
+        if (!film) return;
+        if (watched) film.play();
+        else film.pause();
+        film.update();
+        if (film.shown) glass.material.map = film.texture;
       }
     },
   };

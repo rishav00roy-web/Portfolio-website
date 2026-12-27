@@ -25,8 +25,9 @@ No build step. Edit a file and reload.
 
 - Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1024x576 picture to `img/`,
   and set `data-show` (picture name) and `data-light` (room colour).
-- Add a film for a site: put a 960x540 mp4 in `films/` with the same name as its picture, and add that name to
-  `FILMED` in `film.js`.
+- Add a film for a site: put a 960x540 mp4 in `films/` and a 640x360 copy in `films/small/`, both named like its
+  picture, and add that name to `FILMED` in `film.js`. The picture in `img/` must be the film's first frame, and the
+  film should end where it begins, or you will see a jump.
 - Sites on their own domain go first, `vercel.app` ones last.
 - Change the character: colours are at the top of `rishav.js`.
 
