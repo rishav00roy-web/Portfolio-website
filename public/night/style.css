@@ -8,8 +8,8 @@ body{background:var(--night);color:var(--ink);font:450 clamp(17px,.35vw + 12px,2
 .flat3 #view,.flat3 #shade,.flat3 .turn{display:none}
 h1,h2,h3,h4{text-wrap:balance}
 h1,h2{font-family:var(--display);font-weight:850;font-stretch:125%;line-height:.92;letter-spacing:-.035em}
-h2{font-size:clamp(38px,5.4vw,104px)}
-h3{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(28px,3.3vw,64px);line-height:.98;letter-spacing:-.025em}
+h2{line-height:1.02;font-size:clamp(38px,5.4vw,104px)}
+h3{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(28px,3.3vw,64px);line-height:1.1;letter-spacing:-.025em}
 h4{font:700 clamp(19px,1.5vw,26px)/1.2 var(--text)}
 h1:focus,h2:focus{outline:0}
 p{text-wrap:pretty;max-width:58ch}a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px}
