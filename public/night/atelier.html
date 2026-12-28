@@ -24,12 +24,27 @@
         root.classList.add('js');
         try {
           var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (next && !calm) {
             root.style.setProperty('--veil', next.veil);
             root.style.setProperty('--veil-ink', next.ink);
             root.style.setProperty('--veil-name', JSON.stringify(next.name));
             root.style.setProperty('--veil-face', next.face || 'Moonscape');
             root.classList.add('arriving');
+          } else if (!sessionStorage.getItem('desk:dive') && !calm) {
+            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
+            root.classList.add('booting');
+            var blocks = 0;
+            var tick = setInterval(function () {
+              var here = performance.getEntriesByType('resource').length;
+              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 45) * 12)));
+              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
+              if (!root.classList.contains('booting')) clearInterval(tick);
+            }, 60);
+            // whatever happens, nobody is kept waiting longer than this
+            setTimeout(function () {
+              root.classList.remove('booting');
+            }, 12000);
           }
         } catch (e) {}
       })(document.documentElement);
@@ -101,7 +116,7 @@
               customers, and there’s an Android app.
             </p>
             <p class="links">
-              <a class="visit" href="case-abondhu.html">Read the case study<span class="sr">, Abondhu</span></a>
+              <a class="visit" href="case-abondhu.html">Case study<span class="sr">, Abondhu</span></a>
               <a class="visit" href="https://abondhu.com"
                 >Visit abondhu.com<span class="sr">, Abondhu</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -109,7 +124,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/abondhu.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/abondhu.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="arcaven" data-light="#86c5ff" style="--light: #86c5ff">
           <div class="copy">
@@ -120,9 +135,7 @@
               help new clients find it.
             </p>
             <p class="links">
-              <a class="visit" href="case-arcaven.html"
-                >Read the case study<span class="sr">, Arcaven Solutions</span></a
-              >
+              <a class="visit" href="case-arcaven.html">Case study<span class="sr">, Arcaven Solutions</span></a>
               <a class="visit" href="https://arcaven.solutions"
                 >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -130,7 +143,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/arcaven.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/arcaven.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="lios" data-light="#e4e6ee" style="--light: #e4e6ee">
           <div class="copy">
@@ -138,7 +151,7 @@
             <p class="kind">Studio portfolio</p>
             <p>The studio’s own site: a short film for each project, its services and the four steps it works in.</p>
             <p class="links">
-              <a class="visit" href="work/lios-lab.html">Read the case study<span class="sr">, LIOS Lab</span></a>
+              <a class="visit" href="work/lios-lab.html">Case study<span class="sr">, LIOS Lab</span></a>
               <a class="visit" href="https://lioslab.org"
                 >Visit lioslab.org<span class="sr">, LIOS Lab</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -146,7 +159,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/lios.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/lios.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="sj24" data-light="#ff5a48" style="--light: #ff5a48">
           <div class="copy">
@@ -156,7 +169,7 @@
               News in two languages, with a signed-in newsroom where reporters file stories and editors publish them.
             </p>
             <p class="links">
-              <a class="visit" href="case-sj24.html">Read the case study<span class="sr">, Satyamev Jayate 24</span></a>
+              <a class="visit" href="case-sj24.html">Case study<span class="sr">, Satyamev Jayate 24</span></a>
               <a class="visit" href="https://sj24.in"
                 >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -164,7 +177,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/sj24.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/sj24.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="spects" data-light="#5c86ff" style="--light: #5c86ff">
           <div class="copy">
@@ -172,7 +185,7 @@
             <p class="kind">Events and talent platform</p>
             <p>A talent search in Hindi and English, with registrations, payments and live scores.</p>
             <p class="links">
-              <a class="visit" href="work/spects.html">Read the case study<span class="sr">, SPECTS</span></a>
+              <a class="visit" href="work/spects.html">Case study<span class="sr">, SPECTS</span></a>
               <a class="visit" href="https://spects.in"
                 >Visit spects.in<span class="sr">, SPECTS</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -180,7 +193,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/spects.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/spects.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
           <div class="copy">
@@ -189,7 +202,7 @@
             <p>The home of a proposed temple, in three languages.</p>
             <p class="links">
               <a class="visit" href="work/radha-krishna-prem-mandir.html"
-                >Read the case study<span class="sr">, Shri Shri Radha Krishna</span></a
+                >Case study<span class="sr">, Shri Shri Radha Krishna</span></a
               >
               <a class="visit" href="https://rkpm.org"
                 >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
@@ -198,7 +211,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/rkpm.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/rkpm.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="iskul" data-light="#7fa6ff" style="--light: #7fa6ff">
           <div class="copy">
@@ -206,7 +219,7 @@
             <p class="kind">Education showcase</p>
             <p>Schools, skills labs and smart farming in one place, with sign-up for students and institutions.</p>
             <p class="links">
-              <a class="visit" href="work/iskul-india.html">Read the case study<span class="sr">, Iskul India</span></a>
+              <a class="visit" href="work/iskul-india.html">Case study<span class="sr">, Iskul India</span></a>
               <a class="visit" href="https://iskulindia.org"
                 >Visit iskulindia.org<span class="sr">, Iskul India</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -214,7 +227,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/iskul.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/iskul.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="vamshaa" data-light="#6fdc7c" style="--light: #6fdc7c">
           <div class="copy">
@@ -222,7 +235,7 @@
             <p class="kind">Agrotech foundation</p>
             <p>Ten pages for a foundation whose bamboo and waste work gives villages a living.</p>
             <p class="links">
-              <a class="visit" href="work/vamshaa.html">Read the case study<span class="sr">, Vamshaa</span></a>
+              <a class="visit" href="work/vamshaa.html">Case study<span class="sr">, Vamshaa</span></a>
               <a class="visit" href="https://vamshaa.org"
                 >Visit vamshaa.org<span class="sr">, Vamshaa</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -230,7 +243,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/vamshaa.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/vamshaa.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="gramya" data-light="#7bd48e" style="--light: #7bd48e">
           <div class="copy">
@@ -239,7 +252,7 @@
             <p>The foundation’s programmes, its approach and the ways to get involved.</p>
             <p class="links">
               <a class="visit" href="work/gramya-sarvodaya.html"
-                >Read the case study<span class="sr">, Gramya Sarvodaya</span></a
+                >Case study<span class="sr">, Gramya Sarvodaya</span></a
               >
               <a class="visit" href="https://gramyasarvodaya.org"
                 >Visit gramyasarvodaya.org<span class="sr">, Gramya Sarvodaya</span
@@ -248,7 +261,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/gramya.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/gramya.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="jdu" data-light="#59c98c" style="--light: #59c98c">
           <div class="copy">
@@ -256,7 +269,7 @@
             <p class="kind">Political party site</p>
             <p>The party’s history, sourced figures, a district map to explore and a membership form.</p>
             <p class="links">
-              <a class="visit" href="work/jdu-assam.html">Read the case study<span class="sr">, JD(U) Assam</span></a>
+              <a class="visit" href="work/jdu-assam.html">Case study<span class="sr">, JD(U) Assam</span></a>
               <a class="visit" href="https://jduassam.org"
                 >Visit jduassam.org<span class="sr">, JD(U) Assam</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -264,7 +277,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/jdu.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/jdu.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="pheonix" data-light="#ff8a5c" style="--light: #ff8a5c">
           <div class="copy">
@@ -275,7 +288,7 @@
               the shop is in progress.
             </p>
             <p class="links">
-              <a class="visit" href="work/pheonix.html">Read the case study<span class="sr">, Pheonix</span></a>
+              <a class="visit" href="work/pheonix.html">Case study<span class="sr">, Pheonix</span></a>
               <a class="visit" href="https://pheonix-ashy.vercel.app"
                 >Visit the live site<span class="sr">, Pheonix</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -283,7 +296,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/pheonix.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/pheonix.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="tea" data-light="#35c9cf" style="--light: #35c9cf">
           <div class="copy">
@@ -294,9 +307,7 @@
               herself.
             </p>
             <p class="links">
-              <a class="visit" href="case-tea.html"
-                >Read the case study<span class="sr">, Tea Country Holidays</span></a
-              >
+              <a class="visit" href="case-tea.html">Case study<span class="sr">, Tea Country Holidays</span></a>
               <a class="visit" href="https://tea-country-holidays.vercel.app"
                 >Visit the live site<span class="sr">, Tea Country Holidays</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -304,7 +315,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/tea.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/tea.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="iq" data-light="#c9a45c" style="--light: #c9a45c">
           <div class="copy">
@@ -315,10 +326,10 @@
               old laptop with no internet and no monthly fee.
             </p>
             <p class="links">
-              <a class="visit" href="case-iq.html">Read the case study<span class="sr">, IQ Iron Fitness</span></a>
+              <a class="visit" href="case-iq.html">Case study<span class="sr">, IQ Iron Fitness</span></a>
             </p>
           </div>
-          <img class="flat" src="img/iq.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/iq.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="ggf" data-light="#ffb052" style="--light: #ffb052">
           <div class="copy">
@@ -329,7 +340,7 @@
               you scroll.
             </p>
             <p class="links">
-              <a class="visit" href="work/ggf-studios.html">Read the case study<span class="sr">, GGF Studios</span></a>
+              <a class="visit" href="work/ggf-studios.html">Case study<span class="sr">, GGF Studios</span></a>
               <a class="visit" href="https://ggfsite.vercel.app"
                 >Visit the live site<span class="sr">, GGF Studios</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -337,7 +348,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/ggf.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/ggf.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="greens" data-light="#5fd46a" style="--light: #5fd46a">
           <div class="copy">
@@ -345,9 +356,7 @@
             <p class="kind">Microgreens farm</p>
             <p>A vertical farm’s products, recipes and story, with gentle motion throughout.</p>
             <p class="links">
-              <a class="visit" href="work/infinity-greens.html"
-                >Read the case study<span class="sr">, Infinity Greens</span></a
-              >
+              <a class="visit" href="work/infinity-greens.html">Case study<span class="sr">, Infinity Greens</span></a>
               <a class="visit" href="https://microgreens-site.vercel.app"
                 >Visit the live site<span class="sr">, Infinity Greens</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -355,7 +364,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/greens.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/greens.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="truwest" data-light="#ffe3b8" style="--light: #ffe3b8">
           <div class="copy">
@@ -366,7 +375,7 @@
             </p>
             <p class="links">
               <a class="visit" href="work/truwest-mortgage.html"
-                >Read the case study<span class="sr">, TruWest Mortgage</span></a
+                >Case study<span class="sr">, TruWest Mortgage</span></a
               >
               <a class="visit" href="https://truwest-company-page.vercel.app"
                 >Visit the live site<span class="sr">, TruWest Mortgage</span
@@ -375,7 +384,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/truwest.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/truwest.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="clash" data-light="#ffc94a" style="--light: #ffc94a">
           <div class="copy">
@@ -393,7 +402,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/clash.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/clash.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="roy" data-light="#ff3048" style="--light: #ff3048">
           <div class="copy">
@@ -401,9 +410,7 @@
             <p class="kind">Showcase build, weddings and events</p>
             <p>Smooth scrolling and a header that changes colour as you move down the page.</p>
             <p class="links">
-              <a class="visit" href="work/roy-group.html"
-                >Read the case study<span class="sr">, Roy Group &amp; Co</span></a
-              >
+              <a class="visit" href="work/roy-group.html">Case study<span class="sr">, Roy Group &amp; Co</span></a>
               <a class="visit" href="https://roy-and-co-website.vercel.app"
                 >Visit the live site<span class="sr">, Roy Group &amp; Co</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -411,7 +418,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/roy.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/roy.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="stop" data-show="willchris" data-light="#ffd58c" style="--light: #ffd58c">
           <div class="copy">
@@ -420,7 +427,7 @@
             <p>Boarding, daycare and grooming, with a page for each service and for trail walks.</p>
             <p class="links">
               <a class="visit" href="work/willchris-kennels.html"
-                >Read the case study<span class="sr">, Willchris Kennels</span></a
+                >Case study<span class="sr">, Willchris Kennels</span></a
               >
               <a class="visit" href="https://chriskennel-ruddy.vercel.app"
                 >Visit the live site<span class="sr">, Willchris Kennels</span
@@ -429,7 +436,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/willchris.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/willchris.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
       </section>
       <section class="studio" id="studio">
@@ -673,6 +680,8 @@
       </section>
     </main>
     <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="vendor/three.min.js"></script>
     <script
       type="module"

@@ -14,10 +14,12 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `gallery.js` | The Atelier wall, screens, sign and balcony |
 | `setup.js` | What he works on: desk, mat, keyboard, mouse and the PC |
 | `psunk-bot.js`, `psunk.js`, `face.js` | Psunk, the AI: the robot, the chat and the pixel face they share |
-| `passage.js` | The tiles that turn over between pages |
+| `passage.js` | The tiles that turn over between pages, and the end of the loading screen |
 | `captions.js` | The Atelier words that travel with the wall |
 | `ruler.js` | Where things are on the page, measured once |
 | `monitor.js` | The monitor and its tile flip |
+| `frame.js` | Fits the 3D scene between the words on a phone |
+| `career.js` | The career line that fills in as you scroll (GSAP) |
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
 | `butterfly.js` | The butterfly (Blood, with a JavaScript fallback) |
 | `town.js` | The city at night |
@@ -30,11 +32,19 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `stage.js` | Renderer, plus the lighter mode for PCs without a graphics chip |
 | `voxel.js`, `page.js`, `util.js` | Cube tools, page behaviour, small helpers |
 
+## Loading, scrolling and motion
+
+- The loading screen is in the page itself (a short script in `<head>`, looks in `styles/psunk.css` and
+  `styles/atelier.css`), so it shows before anything has downloaded. When the scene is ready `passage.js` sends
+  `desk:open`, and `home.js` or `atelier.js` carries the same picture into the 3D.
+- Lenis scrolls every page, phones too. GSAP and ScrollTrigger run the opening and the career line. All of them and
+  the 3D share GSAP's ticker, so nothing is a frame behind.
+
 ## Common edits
 
 - Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1920x1080 picture to `img/`,
   and set `data-show` (picture name) and `data-light` (room colour).
-- Add a film for a site: put a 1920x1080 mp4 in `films/` and a 1152x648 copy in `films/small/`, both named like its
+- Add a film for a site: put a 1920x1080 mp4 in `films/` and a 1280x720 copy in `films/small/`, both named like its
   picture. The pictures (`img/`, and 1280 wide in `img/small/`) must be the film's first frame, and the film should end
   where it begins, or you will see a jump. When you replace one, raise `EDITION` in `util.js`, `cases.py` and
   `build.mjs` so nobody is shown the old one.
@@ -67,18 +77,18 @@ blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o .
 
 ## The team on the Atelier page
 
-`js/crew.js` walks them in one after another. To add someone: copy `js/alim.js`, change the looks, add the
+`scripts/crew.js` walks them in one after another. To add someone: copy `scripts/alim.js`, change the looks, add the
 new `create...` to `CREW`, and add their name and role to the `.crew` list in `atelier.html`, in the same order.
-All of them share the skeleton in `js/person.js`.
+All of them share the skeleton in `scripts/person.js`.
 
-`js/stumble.js` is the joke: scroll faster than `TOO_FAST` screens a second and someone random trips. The page
-comes to rest at the next site and holds there (`scroll.hold` in `js/page.js`) while Blip the butterfly tells you
+`scripts/stumble.js` is the joke: scroll faster than `TOO_FAST` screens a second and someone random trips. The page
+comes to rest at the next site and holds there (`scroll.hold` in `scripts/page.js`) while Blip the butterfly tells you
 off and the lost one runs back. Links and Escape always let go, and so does an 11 second limit. `REST` is how long
 before it can happen again. The lines they say are in that file.
 
 ## Case studies
 
 The words are in `cases.py`. Run `python3 night-native/cases.py public/night` to write `case-*.html` again.
-`js/case.js` runs the page, `js/models.js` holds each model, `js/demos.js` the working parts (rules copied from
+`scripts/case.js` runs the page, `scripts/models.js` holds each model, `scripts/demos.js` the working parts (rules copied from
 each project's own code, with made-up data). A link with `data-case` on the home page dives into the monitor
-first; `js/cover.js` carries the picture across to the next page.
+first; `scripts/cover.js` carries the picture across to the next page.

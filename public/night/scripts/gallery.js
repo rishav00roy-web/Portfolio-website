@@ -3,13 +3,14 @@ import { box, flat, rnd, sculpt, slab } from './voxel.js';
 import { clamp, follow, mix, pictureOf } from './util.js';
 import { createTown, fade } from './town.js';
 import { filmOf } from './film.js';
+import { crisp } from './frame.js';
 import { createPlant } from './props.js';
 
 const T = window.THREE;
 
 export const SPACING = 172; // from one screen to the next
 export const SCREEN = { w: 74, h: 41.6, y: 58.5 };
-const WALL_Z = -14;
+export const WALL_Z = -14;
 const PANELS = 62; // where the panelling starts, just out of sight of the sign
 const EDGE = 74; // how far the wall runs past the last screen
 
@@ -119,12 +120,14 @@ function createScreen(x, site, halo, blank, loadPicture) {
   const { w, h, y } = SCREEN;
   const frame = createFrame(w, h);
   frame.position.set(0, y, WALL_Z + 1);
-  const picture = new T.MeshBasicMaterial({
-    map: blank,
-    color: '#000000',
-    toneMapped: false,
-    fog: false,
-  });
+  const picture = crisp(
+    new T.MeshBasicMaterial({
+      map: blank,
+      color: '#000000',
+      toneMapped: false,
+      fog: false,
+    }),
+  );
   const light = new T.Color(site.light);
   const face = new T.Mesh(new T.PlaneGeometry(w, h), picture);
   face.position.set(0, y, WALL_Z + 2.3);

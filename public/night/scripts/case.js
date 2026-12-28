@@ -8,6 +8,7 @@ import { createButterfly } from './butterfly.js';
 import { sculpt } from './voxel.js';
 import { setupDemo } from './demos.js';
 import { openCover } from './cover.js';
+import { fitBetween, restingTop } from './frame.js';
 import { setupInlineFilms } from './inline-films.js';
 
 const T = window.THREE;
@@ -117,6 +118,25 @@ function direct({ scene, cam, weak }) {
 
   const shade = $('#shade');
   const hero = $('.hero');
+  const title = $('h1', hero);
+  const phone = { key: '', far: 236, lift: 0.26 };
+  /** On a phone the model stands between the bar and its name, whatever the screen's height. */
+  function fitPhone() {
+    const { W, H } = stage;
+    const key = `${W} ${H} ${hero.offsetHeight} ${title.offsetTop}`;
+    if (key === phone.key) return;
+    phone.key = key;
+    const fit = fitBetween({ from: [12, 58, 236], at: [0, 17, 0], fov: 30 }, stage, {
+      high: [0, 44, 0],
+      low: [0, -4, 30],
+      top: 72,
+      bottom: restingTop(title) + 6,
+    });
+    phone.far = 236 * Math.max(0.94, fit.pull); // no closer than the stand is wide
+    phone.lift = fit.lift;
+    scene.fog.near = 210 + phone.far - 236;
+    scene.fog.far = 460 + phone.far - 236;
+  }
   let boot = still ? 9 : 0;
   let progress = 0;
   let cheer = -9;
@@ -146,10 +166,15 @@ function direct({ scene, cam, weak }) {
     me.update(t, still ? 1 : dt);
 
     const rise = ease(span(boot, 0.1, 1.3));
-    const far = (tall ? 236 : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
-    cam.position.set((touch ? 0 : pointer.lx * 7) + 12, 58 - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26, far);
+    if (tall) fitPhone();
+    const far = (tall ? phone.far : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
+    cam.position.set(
+      (touch ? 0 : pointer.lx * 7) + 12,
+      (tall ? 17 + (41 * phone.far) / 236 : 58) - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26,
+      far,
+    );
     cam.lookAt(0, tall ? 17 : 19, 0);
-    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.225, 0.26, gone), tall ? H * (H < 700 ? 0.31 : 0.26) : 0, W, H);
+    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.225, 0.26, gone), tall ? H * phone.lift : 0, W, H);
     cam.updateProjectionMatrix();
 
     butterfly.update(t, dt, cam, {

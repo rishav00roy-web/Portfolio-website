@@ -33,6 +33,24 @@ export const bio = [
 
 export const experience = [
   {
+    role: "Chief Technical Officer",
+    company: "LIOS Lab Pvt. Ltd., Jorhat",
+    period: "Dec 2026 to now",
+    bullets: ["The go-to person for everything technical and for computing in the company.", "Designs and builds the company's websites and web platforms."],
+  },
+  {
+    role: "Website, CRM and marketing",
+    company: "Arcaven Solutions",
+    period: "2026 to now",
+    bullets: ["Built the site, the AI chat on it and the CRM its enquiries land in.", "Runs the marketing and the search for clients."],
+  },
+  {
+    role: "Website and digital",
+    company: "Janata Dal (United), Assam",
+    period: "2026 to now",
+    bullets: ["Works for the party and builds its Assam website in English, Hindi and Assamese, with a source shown for every figure."],
+  },
+  {
     role: "FOIA Specialist",
     company: "SSB Media Pvt. Ltd.",
     period: "Jan 2025 to Jul 2026",
@@ -67,12 +85,12 @@ export const experience = [
     ],
   },
   {
-    role: "Founder & COO",
+    role: "Chief Coordinating Officer",
     company: "Shangrila Enterprise",
     period: "Jan 2020 to Jan 2021",
     bullets: [
-      "Established and operated an independent commodity trading business, bringing on laborers on an as-needed basis (typically 5 to 6 concurrently).",
-      "Grew the business to achieve INR 3.5 Cr in total cumulative turnover, securing individual transactions valued up to INR 1.4 Cr.",
+      "Coordinated a commodity trading business, bringing on laborers as needed (typically 5 to 6 at a time).",
+      "Helped the business reach INR 3.5 Cr in total turnover, with single deals of up to INR 1.4 Cr.",
       "Managed all aspects of compliance, procurement, and logistics from start to finish across 95+ locations throughout India.",
       "Cultivated and sustained strong business relationships with international clients located in Japan, China, and Russia.",
     ],

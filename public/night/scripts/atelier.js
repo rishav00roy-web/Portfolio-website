@@ -2,17 +2,19 @@
 import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch } from './util.js';
 import { scroll, setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
-import { createGallery, SPACING } from './gallery.js';
+import { createGallery, SCREEN, SPACING, WALL_Z } from './gallery.js';
 import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
 import { createStumble } from './stumble.js';
 import { createButterfly } from './butterfly.js';
 import { createRuler } from './ruler.js';
 import { createCaptions } from './captions.js';
+import { fitBetween, liftTo, restingTop } from './frame.js';
 
 const T = window.THREE;
 const SIZE = 0.62; // he is small in here, the screens are the show
 const WALK_Z = 16;
+const OPENING = 2100;
 
 const tickPage = setupPage();
 const stage = createStage({ shadows: false, fov: 32 });
@@ -100,6 +102,16 @@ function direct({ scene, cam, weak }) {
   let rate = 0; // scroll speed, in screens a second
   let place = null; // the camera's spot along the wall
   let boot = still ? 9 : 0;
+  /* the opening: the loading screen is the sign itself, and the camera steps back from it */
+  const root = document.documentElement;
+  const start = { left: root.classList.contains('booting') ? 1 : 0, at: 0 };
+  if (start.left) {
+    root.dataset.intro = 'yes';
+    root.classList.add('intro');
+    addEventListener('desk:open', () => (start.at = performance.now()), { once: true });
+  }
+  const nearSign = new T.Vector3();
+  const lookAt = new T.Vector3();
   let hopAt = -9; // he jumps for joy when you send a message
   addEventListener('desk:cheer', () => (hopAt = performance.now() / 1000));
   let dim = 0;
@@ -135,12 +147,49 @@ function direct({ scene, cam, weak }) {
     else me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
   }
 
+  /* ---------- a phone's framing ---------- */
+  const title = $('.hero h1');
+  const first = $('.hero');
+  const phone = { key: '', far: 284, lift: 0.21, signFar: 296, signLift: 0.22 };
+  /** The sign and the team stand above the title; each screen fills the width, near the top. */
+  function fitPhone() {
+    const { W, H } = stage;
+    const V = first.offsetHeight;
+    const key = `${W} ${H} ${V} ${title.offsetTop}`;
+    if (key === phone.key) return;
+    const near = Math.tan((cam.fov * Math.PI) / 360) * (W / H);
+    phone.key = key;
+    // full width if there is room for the team above the words, a little less if not
+    const stand = fitBetween({ from: [0, 44, 200], at: [0, 37, 0], fov: cam.fov }, stage, {
+      high: [0, SCREEN.y + SCREEN.h / 2 + 6, 0],
+      low: [0, 0, WALK_Z],
+      top: 20,
+      bottom: V * 0.55,
+    });
+    phone.far = Math.max(190, 41.5 / near, 200 * stand.pull);
+    const from = (distance) => ({ from: [0, 44, distance], at: [0, 37, 0], fov: cam.fov });
+    phone.lift = liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 22 + Math.max(0, V - 640) * 0.24);
+    const fit = fitBetween(from(200), stage, {
+      high: [0, 69, 0],
+      low: [0, 0, WALK_Z],
+      top: 78,
+      bottom: restingTop(title) + 2,
+    });
+    phone.signFar = 200 * fit.pull;
+    phone.signLift = fit.lift;
+  }
+
   function draw(now, dt, seconds) {
     const t = still ? 3 : now / 1000;
     tickPage(now);
     easePointer(dt);
     boot += Math.min(0.5, seconds);
-    if (boot > 0.7) document.documentElement.classList.add('lit');
+    if (start.left) {
+      if (start.at) start.left = 1 - clamp((now - start.at) / OPENING);
+      boot = Math.max(1, boot - (start.left > 0.3 ? seconds : 0)); // already lit, and nobody walks in yet
+      if (start.left < 0.34) root.classList.remove('intro');
+    }
+    if (boot > 0.7 && start.left < 0.34) root.classList.add('lit');
 
     const { W, H, tall } = stage;
     const at = stopAt();
@@ -157,21 +206,31 @@ function direct({ scene, cam, weak }) {
     /* camera: straight on to the wall, easing back between screens */
     const opening = 1 - ease(clamp(at)); // 1 at the sign
     const between = Math.sin((rest(at) % 1) * Math.PI) * (1 - outside);
+    if (tall) fitPhone();
     const far =
       (tall
-        ? (H < 700 ? 336 : 284) + opening * 12 + atEnd * 60
+        ? mix(mix(phone.far, phone.signFar, opening), 300, Math.max(outside, atEnd)) + atEnd * 60
         : (cam.aspect < 1.35 ? 214 : H < 480 ? 182 : 163) + atEnd * 20) +
       between * 16;
     const drift = touch ? 0 : pointer.lx * 5;
     cam.position.set(place + drift - heading * 9, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
-    cam.lookAt(place + drift * 0.3 + heading * 5, 37 + outside * 3, 0);
+    lookAt.set(place + drift * 0.3 + heading * 5, 37 + outside * 3, 0);
+    const back = 1 - glide(start.left); // 0 at the sign, 1 where the camera belongs
+    if (start.left) {
+      const across = Math.min(W * 0.58, innerHeight * 0.52); // the mark's width on the loading screen
+      const away = (43 * H) / (2 * Math.tan((cam.fov * Math.PI) / 360) * across);
+      cam.position.lerp(nearSign.set(place, 52, WALL_Z + 2 + away), 1 - back);
+      lookAt.lerp(nearSign.set(place, 52, WALL_Z + 2), 1 - back);
+    }
+    cam.lookAt(lookAt);
     cam.rotateZ(heading * -0.006);
     // a wide screen sits a little higher at the start, to leave room for names; a phone rises again
     // at the end, to clear the questions
     const lift = tall
-      ? (H < 700 ? 0.27 : 0.21) + opening * 0.012 + outside * 0.17 + atEnd * 0.17
+      ? mix(mix(phone.lift, phone.signLift, opening), 0.38, outside) + atEnd * 0.17
       : opening * 0.055 + atEnd * 0.05;
-    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19, lift * H, W, H);
+    const centred = (H - innerHeight) / 2 / H;
+    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19 * back, mix(centred, lift, back) * H, W, H);
 
     /* him */
     const facing = at < 0.4 || outside > 0.9;
@@ -194,7 +253,7 @@ function direct({ scene, cam, weak }) {
       edge,
       facing,
       hopAt,
-      open: boot > 0.7,
+      open: boot > 0.7 && start.left < 0.3,
       stumble,
     });
     rate = mix(rate, (scrollY - scrolled) / H / Math.max(seconds, 0.001), follow(9, dt));

@@ -64,8 +64,8 @@
   opacity: 0;
   transform: translate(-50%, 6px);
   transition:
-    opacity 0.2s var(--ease, ease-out),
-    transform 0.2s var(--ease, ease-out);
+    opacity 0.2s var(--out),
+    transform 0.2s var(--out);
 }
 .crew b {
   display: block;
@@ -110,7 +110,7 @@
   background: #f3f4fa;
   color: #14131f;
   font-size: clamp(17px, 1.35vw, 23px);
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
   opacity: 0;
@@ -231,7 +231,7 @@ html.js:not(.flat3) .stop .copy {
   padding: 5px 10px;
   background: var(--ink);
   color: #14131f;
-  font: 700 15px/1.2 var(--text);
+  font: 650 15px/1.2 var(--text);
   white-space: nowrap;
   opacity: 0;
   transform: translateY(4px);
@@ -278,7 +278,7 @@ html.js:not(.flat3) .stop .copy {
 }
 .services dt,
 .studio h4 {
-  font: 700 clamp(20px, 1.5vw, 27px) / 1.2 var(--text);
+  font: 650 clamp(20px, 1.5vw, 27px) / 1.2 var(--text);
 }
 .services dd,
 .steps p,
@@ -317,11 +317,10 @@ html.js:not(.flat3) .stop .copy {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 7px;
+  border-radius: 6px;
 }
 .faq {
   width: 100%;
-  border-top: 1px solid rgb(201 205 226 / 0.28);
 }
 .faq details {
   border-bottom: 1px solid rgb(201 205 226 / 0.28);
@@ -333,7 +332,7 @@ html.js:not(.flat3) .stop .copy {
   gap: 24px;
   min-height: 64px;
   padding: 14px 0;
-  font: 700 clamp(19px, 1.4vw, 25px) / 1.25 var(--text);
+  font: 650 clamp(19px, 1.4vw, 25px) / 1.25 var(--text);
   list-style: none;
   cursor: pointer;
 }
@@ -432,5 +431,27 @@ html.js:not(.flat3) .stop .copy {
 /* the studio's own mark in the bar */
 .atelier .mark::before {
   background: #1a0f24 url('../img/atelier-icon.svg') center / 78% no-repeat;
-  box-shadow: 0 4px 0 #07040f;
+}
+@media (max-width: 700px) {
+  .atelier .bar .mark {
+    gap: 10px;
+    font-size: 22px;
+  }
+}
+
+/* the loading screen: the studio's sign fills with light from the bottom */
+html:has(.atelier) {
+  --boot: #0b0d1f;
+}
+html.booting:has(.atelier):not(.flat3)::before {
+  background: var(--boot);
+}
+html.booting:has(.atelier):not(.flat3)::after {
+  --wide: min(58vw, 52vh);
+  top: calc(50% - var(--wide) * 0.407);
+  left: calc(50% - var(--wide) / 2);
+  width: var(--wide);
+  height: calc(var(--wide) * 0.814);
+  background: linear-gradient(0deg, #ff6a55 calc(var(--loaded, 0) / 12 * 100%), #2b2344 0);
+  mask: url('../img/atelier-mark.webp') center / 100% 100% no-repeat;
 }

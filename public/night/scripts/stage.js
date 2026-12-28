@@ -74,12 +74,12 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(fov, 1, 1, 900);
-  const stage = { gl, scene, cam, weak, W: 1, H: 1, tall: false };
+  const stage = { gl, scene, cam, weak, W: 1, H: 1, V: 1, tall: false };
 
-  let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, 2);
-  const sharpest = ratio;
-  // the picture is never drawn below the screen's own sharpness (or 1.5 dots a point on a phone): shadows give way first
-  const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.5 : 1);
+  let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, touch ? 2.5 : 2);
+  const sharpest = weak ? ratio : Math.min(devicePixelRatio || 1, touch ? 3 : 2);
+  // the picture is never drawn below the screen's own sharpness (or 1.9 dots a point on a phone): shadows give way first
+  const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.9 : 1);
   let shadowEvery = 1; // redraw the shadows every so many frames
   let slow = 0; // frames that came late, out of the last hundred or so
   let settling = 90; // frames to wait before judging the speed
@@ -195,16 +195,25 @@ export const fontsReady = (display) =>
     new Promise((done) => setTimeout(done, 1500)),
   ]);
 
-/** Run `draw(t, dt, seconds)` every frame while the tab is visible. The first frame announces itself. */
+/**
+ * Run `draw(t, dt, seconds)` every frame while the tab is visible. GSAP's ticker keeps the time, so the
+ * scroll, the tweens and the room all move in the same frame. The third frame announces itself.
+ */
 export function loop(draw) {
   let last = 0;
   let frames = 0;
-  requestAnimationFrame(function frame(now) {
-    requestAnimationFrame(frame);
+  const frame = () => {
+    const now = performance.now();
     const seconds = (now - last) / 1000 || 0.016;
     last = now;
     if (document.hidden) return;
     draw(now, Math.min(0.05, seconds), seconds);
     if (++frames === 3) dispatchEvent(new Event('desk:ready'));
-  });
+  };
+  if (window.gsap) gsap.ticker.add(frame);
+  else
+    requestAnimationFrame(function again() {
+      requestAnimationFrame(again);
+      frame();
+    });
 }

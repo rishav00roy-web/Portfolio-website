@@ -17,7 +17,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 700 17px/1 var(--text);
+  font: 650 17px/1 var(--text);
   cursor: pointer;
   transition: transform 0.16s var(--out);
 }
@@ -96,6 +96,13 @@
   --t: #ffffff;
   --b: #8279a6;
 }
+.glass {
+  --f: #10132a;
+  --l: #10132a;
+  --r: #0a0c1d;
+  --t: #0a0c1d;
+  --b: #0a0c1d;
+}
 .coral {
   --f: #ff5a45;
   --l: #e24a39;
@@ -123,9 +130,8 @@
   height: calc(var(--u) * 8.125);
   margin: calc(var(--u) * -4.0625) 0 0 calc(var(--u) * -6.5);
   border: 0;
-  box-shadow: 0 0 0 var(--u) #10132a;
   image-rendering: pixelated;
-  transform: translateZ(calc(var(--u) * 5.62));
+  transform: translateZ(calc(var(--u) * 5.5));
 }
 /* a hop when you point at him */
 .psunk-button .psunk-turn {
@@ -137,7 +143,6 @@
   margin-right: 20px;
   padding: 13px 16px;
   background: var(--lime);
-  box-shadow: 0 4px 0 #8f9c22;
   color: #17190a;
   transition:
     opacity 0.2s ease,
@@ -179,11 +184,11 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(410px, calc(100vw - 28px));
   height: min(560px, calc(100dvh - 180px));
-  border: 3px solid var(--shell);
+  overflow: hidden;
+  border: 1px solid rgb(201 205 226 / 0.28);
+  border-radius: 10px;
   background: #12152e;
-  box-shadow:
-    0 8px 0 #0a0c1b,
-    0 30px 60px rgb(3 4 14 / 0.6);
+  box-shadow: 0 30px 60px rgb(3 4 14 / 0.6);
   opacity: 0;
   visibility: hidden;
   transform: translateY(14px) scale(0.97);
@@ -260,6 +265,7 @@
 }
 .psunk-log p {
   max-width: 88%;
+  border-radius: 6px;
   padding: 11px 14px;
   font-size: 16.5px;
   line-height: 1.45;
@@ -280,7 +286,7 @@
   align-self: flex-end;
   background: var(--lime);
   color: #17190a;
-  font-weight: 560;
+  font-weight: 650;
 }
 .psunk-asks,
 .psunk-doors {
@@ -294,7 +300,8 @@
   align-items: center;
   min-height: 44px;
   padding: 0 14px;
-  border: 2px solid #59619f;
+  border: 1px solid #6a73b8;
+  border-radius: 6px;
   background: none;
   color: var(--ink);
   font: 650 16px/1.2 var(--text);
@@ -407,11 +414,12 @@ html.arriving::before {
   background: var(--veil);
   color: var(--veil-ink);
   content: var(--veil-name);
+  letter-spacing: normal;
   font:
     400 clamp(64px, 13vw, 250px) / 0.88 var(--veil-face),
     serif;
   text-align: center;
-  text-wrap: balance;
+  white-space: pre;
 }
 #veil {
   position: fixed;
@@ -429,12 +437,13 @@ html.arriving::before {
 }
 #veil p {
   position: relative;
-  max-width: 88vw;
+  max-width: none;
+  letter-spacing: normal;
   font:
     400 clamp(64px, 13vw, 250px) / 0.88 'Moonscape',
     serif;
   text-align: center;
-  text-wrap: balance;
+  white-space: pre;
   opacity: 0;
   transform: translateY(26px);
   transition:
@@ -450,6 +459,50 @@ html.arriving::before {
 }
 #veil.set p {
   transition: none;
+}
+
+/* ---------- the first load: his face, and twelve blocks that fill as the parts arrive ---------- */
+:root {
+  --boot: #0d1022;
+}
+html.booting:not(.flat3) {
+  overflow: hidden;
+}
+html.booting:not(.flat3)::before,
+html.booting:not(.flat3)::after {
+  position: fixed;
+  z-index: 60;
+  content: '';
+}
+html.booting:not(.flat3)::before {
+  inset: 0;
+  background: var(--boot) var(--boot-mark, url('../img/face.svg')) center calc(50% - 30px) / 96px 96px no-repeat;
+}
+html.booting:not(.flat3)::after {
+  top: calc(50% + 42px);
+  left: calc(50% - 94px);
+  width: 188px;
+  height: 12px;
+  background: linear-gradient(90deg, #ff4a3d calc(var(--loaded, 0) * 16px - 2px), #2a3160 0);
+  mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 16px);
+}
+
+html.opening:not(.flat3)::before,
+html.opening:not(.flat3)::after {
+  opacity: 0;
+  transition: opacity 0.26s linear;
+}
+/* the bar and Psunk join once the camera has settled */
+:is(.bar, #psunk) {
+  transition: opacity 0.5s ease;
+}
+.bar {
+  transition:
+    opacity 0.5s ease,
+    transform 0.32s var(--out);
+}
+html.intro :is(.bar, #psunk) {
+  opacity: 0;
 }
 
 /* the robot on the desk is a button too */

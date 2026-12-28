@@ -6,12 +6,11 @@ import { follow, mix, still } from './util.js';
 const SIDES = ['front', 'left', 'right', 'top', 'under'];
 const PARTS = [
   // paint, x, y, z, width, height, depth
-  ['shell', 0, 0, 0, 17, 10, 9],
-  ['shell', 0, 0, 0, 15, 12, 9],
-  ['shell', 0, 0, 0, 15, 10, 11],
-  ['coral', -9.3, 0, -0.5, 1.6, 4, 4],
-  ['coral', 9.3, 0, -0.5, 1.6, 4, 4],
-  ['steel', 3.5, 7.2, 0, 1, 2.6, 1],
+  ['shell', 0, 0, 0, 17, 12, 10],
+  ['glass', 0, 0, 5.05, 14.4, 9.4, 0.5],
+  ['coral', -9.4, 0, -0.5, 1.8, 4.6, 4.6],
+  ['coral', 9.4, 0, -0.5, 1.8, 4.6, 4.6],
+  ['steel', 3.5, 7.3, 0, 1, 2.6, 1],
   ['lime', 3.5, 9.4, 0, 2, 2, 2],
 ];
 const px = (n) => `calc(var(--u) * ${n})`;

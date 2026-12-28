@@ -31,12 +31,27 @@
         root.classList.add('js');
         try {
           var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (next && !calm) {
             root.style.setProperty('--veil', next.veil);
             root.style.setProperty('--veil-ink', next.ink);
             root.style.setProperty('--veil-name', JSON.stringify(next.name));
             root.style.setProperty('--veil-face', next.face || 'Moonscape');
             root.classList.add('arriving');
+          } else if (!sessionStorage.getItem('desk:dive') && !calm) {
+            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
+            root.classList.add('booting');
+            var blocks = 0;
+            var tick = setInterval(function () {
+              var here = performance.getEntriesByType('resource').length;
+              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 46) * 12)));
+              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
+              if (!root.classList.contains('booting')) clearInterval(tick);
+            }, 60);
+            // whatever happens, nobody is kept waiting longer than this
+            setTimeout(function () {
+              root.classList.remove('booting');
+            }, 12000);
           }
         } catch (e) {}
       })(document.documentElement);
@@ -73,7 +88,7 @@
       <section class="hero" id="top">
         <h1>Rishav <br />Roy</h1>
         <div class="hero-foot">
-          <p class="tag">I get shit done.</p>
+          <p class="tag">I get shit done</p>
           <p class="intro">
             Ex-ops guy who got tired of manual work. Now I design and build tools so nobody else has to.
           </p>
@@ -98,23 +113,9 @@
               A verified dealer comes to your door, weighs your scrap and pays on the spot. It’s live, with real
               customers. I did all of it: the site, the dealer sign-up, the admin, the SEO and the Android app.
             </p>
-            <dl class="tally">
-              <div>
-                <dt>automated tests</dt>
-                <dd>88</dd>
-              </div>
-              <div>
-                <dt>languages</dt>
-                <dd>2</dd>
-              </div>
-              <div>
-                <dt>weeks to build</dt>
-                <dd>7</dd>
-              </div>
-            </dl>
             <p class="links">
               <a class="visit" href="case-abondhu.html" data-case="abondhu"
-                >Read the case study<span class="sr">, Abondhu</span></a
+                >Case study<span class="sr">, Abondhu</span></a
               >
               <a class="visit" href="https://abondhu.com"
                 >Visit abondhu.com<span class="sr">, Abondhu</span
@@ -123,7 +124,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/abondhu.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/abondhu.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="arcaven" data-light="#86c5ff" style="--light: #86c5ff">
           <div class="copy">
@@ -133,23 +134,9 @@
               They answer customers for companies in any English-speaking country, day and night. Slide to a price,
               question the AI, and your enquiry lands in a CRM I built for the team.
             </p>
-            <dl class="tally">
-              <div>
-                <dt>support, every day</dt>
-                <dd>24/7</dd>
-              </div>
-              <div>
-                <dt>service pages</dt>
-                <dd>8</dd>
-              </div>
-              <div>
-                <dt>tests in the CRM</dt>
-                <dd>47</dd>
-              </div>
-            </dl>
             <p class="links">
               <a class="visit" href="case-arcaven.html" data-case="arcaven"
-                >Read the case study<span class="sr">, Arcaven Solutions</span></a
+                >Case study<span class="sr">, Arcaven Solutions</span></a
               >
               <a class="visit" href="https://arcaven.solutions"
                 >Visit arcaven.solutions<span class="sr">, Arcaven Solutions</span
@@ -158,7 +145,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/arcaven.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/arcaven.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="lios" data-light="#e4e6ee" style="--light: #e4e6ee">
           <div class="copy">
@@ -169,7 +156,7 @@
               you click.
             </p>
             <p class="links">
-              <a class="visit" href="work/lios-lab.html">Read the case study<span class="sr">, LIOS Lab</span></a>
+              <a class="visit" href="work/lios-lab.html">Case study<span class="sr">, LIOS Lab</span></a>
               <a class="visit" href="https://lioslab.org"
                 >Visit lioslab.org<span class="sr">, LIOS Lab</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -177,7 +164,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/lios.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/lios.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="sj24" data-light="#ff5a48" style="--light: #ff5a48">
           <div class="copy">
@@ -187,23 +174,9 @@
               A news site, and behind it a signed-in newsroom where reporters file their stories and editors publish
               them.
             </p>
-            <dl class="tally">
-              <div>
-                <dt>districts</dt>
-                <dd>35</dd>
-              </div>
-              <div>
-                <dt>sections</dt>
-                <dd>18</dd>
-              </div>
-              <div>
-                <dt>languages</dt>
-                <dd>2</dd>
-              </div>
-            </dl>
             <p class="links">
               <a class="visit" href="case-sj24.html" data-case="sj24"
-                >Read the case study<span class="sr">, Satyamev Jayate 24</span></a
+                >Case study<span class="sr">, Satyamev Jayate 24</span></a
               >
               <a class="visit" href="https://sj24.in"
                 >Visit sj24.in<span class="sr">, Satyamev Jayate 24</span
@@ -212,7 +185,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/sj24.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/sj24.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="spects" data-light="#5c86ff" style="--light: #5c86ff">
           <div class="copy">
@@ -220,7 +193,7 @@
             <p class="kind">Events and talent platform</p>
             <p>A talent search in Hindi and English, with registrations, payments and live scores.</p>
             <p class="links">
-              <a class="visit" href="work/spects.html">Read the case study<span class="sr">, SPECTS</span></a>
+              <a class="visit" href="work/spects.html">Case study<span class="sr">, SPECTS</span></a>
               <a class="visit" href="https://spects.in"
                 >Visit spects.in<span class="sr">, SPECTS</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -228,7 +201,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/spects.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/spects.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
           <div class="copy">
@@ -237,7 +210,7 @@
             <p>The home of a proposed temple, in three languages. Light moves through the page as you scroll.</p>
             <p class="links">
               <a class="visit" href="work/radha-krishna-prem-mandir.html"
-                >Read the case study<span class="sr">, Shri Shri Radha Krishna</span></a
+                >Case study<span class="sr">, Shri Shri Radha Krishna</span></a
               >
               <a class="visit" href="https://rkpm.org"
                 >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
@@ -246,7 +219,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/rkpm.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/rkpm.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <article class="piece" data-show="pheonix" data-light="#ff8a5c" style="--light: #ff8a5c">
           <div class="copy">
@@ -256,18 +229,8 @@
               A shop for rapper AJ Shield. The design is ready and the shop is still in progress. Flick through her
               lookbook and press play on a cassette deck that really plays her songs.
             </p>
-            <dl class="tally">
-              <div>
-                <dt>songs on the tape</dt>
-                <dd>6</dd>
-              </div>
-              <div>
-                <dt>looks</dt>
-                <dd>10</dd>
-              </div>
-            </dl>
             <p class="links">
-              <a class="visit" href="work/pheonix.html">Read the case study<span class="sr">, Pheonix</span></a>
+              <a class="visit" href="work/pheonix.html">Case study<span class="sr">, Pheonix</span></a>
               <a class="visit" href="https://pheonix-ashy.vercel.app"
                 >Visit the shop<span class="sr">, Pheonix</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
@@ -275,7 +238,7 @@
               ></a>
             </p>
           </div>
-          <img class="flat" src="img/pheonix.webp?v=2" alt="" width="1920" height="1080" loading="lazy" />
+          <img class="flat" src="img/pheonix.webp?v=3" alt="" width="1920" height="1080" loading="lazy" />
         </article>
         <div class="more">
           <div class="copy">
@@ -368,40 +331,101 @@
             prices, run their own bookings and read their own numbers. I build with AI every day, and I check what it
             writes before it ships.
           </p>
-          <h3>The studio</h3>
-          <p>
-            Client work goes through Atelier Systems, the studio I run with a team of three. Our sites are up on its
-            walls.
-          </p>
-          <p class="acts">
-            <a class="key" href="atelier.html">Walk through Atelier</a>
-          </p>
-          <h3>How I got to this chair</h3>
-          <ol class="jobs">
+          <h3 id="career">How I got to this chair</h3>
+          <p>Four things keep me busy today. Before them came six years of doing by hand what I now automate.</p>
+          <ol class="career" id="career-list">
             <li>
-              <h4>Chief Technical Officer</h4>
-              <p class="when">LIOS Lab, now</p>
-              <p>The person every technical question in the company ends up with.</p>
+              <p class="years">Now</p>
+              <div>
+                <h4>Chief Technical Officer</h4>
+                <p class="where">LIOS Lab, Jorhat, since December 2026</p>
+                <p>
+                  Everything technical in the company ends up with me. I design and build its websites and platforms,
+                  and I keep the computers running too.
+                </p>
+              </div>
             </li>
             <li>
-              <h4>FOIA Specialist</h4>
-              <p class="when">SSB Media, 2025 to 2026, remote</p>
-              <p>Sent 1,500+ records requests to US agencies and brought back about 55 files a month.</p>
+              <p class="years"></p>
+              <div>
+                <h4>Website, CRM and marketing</h4>
+                <p class="where">Arcaven Solutions, customer support company</p>
+                <p>
+                  I built the site, the AI chat on it, and the CRM every enquiry lands in. I also run the marketing and
+                  the search for clients.
+                </p>
+              </div>
             </li>
             <li>
-              <h4>HR, Administration and Purchase</h4>
-              <p class="when">3RM Management, 2023 to 2024</p>
-              <p>Looked after 30 to 40 field staff, their budgets and the quotations.</p>
+              <p class="years"></p>
+              <div>
+                <h4>Website and digital</h4>
+                <p class="where">Janata Dal (United), Assam</p>
+                <p>
+                  I work for the party and build its Assam site. It reads in English, Hindi and Assamese, and every
+                  figure on it shows its source.
+                </p>
+              </div>
             </li>
             <li>
-              <h4>Assistant Manager</h4>
-              <p class="when">Yogesh Commercial, 2021 to 2023</p>
-              <p>Turned decades of paper account files into digital ones. The first manual job I made disappear.</p>
+              <p class="years"></p>
+              <div>
+                <h4>My own studio</h4>
+                <p class="where">Atelier Systems, with a team of three</p>
+                <p>
+                  Client sites, booking platforms and CRMs, from the first call to the day the owner runs it alone.
+                  <a href="atelier.html">Walk through Atelier</a>
+                </p>
+              </div>
             </li>
             <li>
-              <h4>Chief Coordinating Officer</h4>
-              <p class="when">Shangrila Enterprise, 2020 to 2021</p>
-              <p>Ran purchasing, compliance and transport across 95+ locations.</p>
+              <p class="years">2025</p>
+              <div>
+                <h4>FOIA Specialist</h4>
+                <p class="where">SSB Media, remote, until July 2026</p>
+                <p>
+                  I got police body camera footage out of US agencies. That took 1,500+ records requests, 100+ agencies
+                  and 300 to 400 emails a week. A normal month brought in 55 files. My best was 110.
+                </p>
+              </div>
+            </li>
+            <li>
+              <p class="years">2023</p>
+              <div>
+                <h4>HR, Administration and Purchase</h4>
+                <p class="where">3RM Management, until January 2024</p>
+                <p>
+                  Looked after 30 to 40 people in the field and up to 10 in the office. I ran budgets of ₹4 to 5 lakh
+                  every two weeks, and wrote quotations for rural power projects.
+                </p>
+              </div>
+            </li>
+            <li>
+              <p class="years">2021</p>
+              <div>
+                <h4>Assistant Manager</h4>
+                <p class="where">Yogesh Commercial, until January 2023</p>
+                <p>
+                  Moved ₹8 to 10 lakh a month in sourcing and logistics for rural power projects, and hired 15 sales
+                  reps in under three weeks.
+                </p>
+                <p>
+                  Then I turned decades of paper account files into digital ones. It was the first manual job I made
+                  disappear, and the reason I write software.
+                </p>
+              </div>
+            </li>
+            <li>
+              <p class="years">2020</p>
+              <div>
+                <h4>Chief Coordinating Officer</h4>
+                <p class="where">Shangrila Enterprise, until January 2021</p>
+                <p>
+                  Commodity trading across 95+ locations in India, with clients in Japan, China and Russia. We turned
+                  over ₹3.5 crore in total, and the largest single deal was ₹1.4 crore. I handled compliance, purchasing
+                  and transport.
+                </p>
+              </div>
             </li>
           </ol>
           <h3>What’s on the desk</h3>
@@ -520,6 +544,8 @@
       </section>
     </main>
     <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="vendor/three.min.js"></script>
     <script
       type="module"

@@ -147,8 +147,9 @@ export function createRoom(scene, weak) {
   const desk = createDesk();
   scene.add(front, rear, desk);
 
-  const floor = new T.Mesh(new T.PlaneGeometry(700, 500), flat('#1a1e3d', { roughness: 0.8 }));
+  const floor = new T.Mesh(new T.PlaneGeometry(1000, 1100), flat('#1a1e3d', { roughness: 0.8 }));
   floor.rotation.x = -Math.PI / 2;
+  floor.position.z = 300; // a phone's camera stands far back, and the floor has to reach past it
   floor.receiveShadow = true;
   scene.add(floor);
 

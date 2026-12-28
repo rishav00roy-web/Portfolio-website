@@ -1,5 +1,4 @@
-/* The top bar: a row of keys. The key for the part you're reading stays down and lit, and the light under
-   the row fills up as you read. On a phone the row folds into one Menu key that opens a full page of links. */
+/* The top bar: a row of keys. The key for the part you're reading stays down and lit. On a phone the row folds into one Menu key that opens a full page of links. */
 import { $, $$, clamp } from './util.js';
 
 const COLUMNS = 6; // the menu's wall comes down in this many pieces
@@ -42,9 +41,6 @@ export function setupBar(freeze = () => {}) {
   matchMedia('(max-width: 700px)').addEventListener('change', (e) => e.matches || toggle(false));
 
   /* ---------- where you are ---------- */
-  const glow = document.createElement('b');
-  glow.className = 'bar-glow';
-  nav.append(glow);
   const stops = $$('a[href^="#"]', nav).map((link) => ({ link, part: $(link.getAttribute('href')) }));
   let lit = null;
   let lastY = 0;
@@ -60,7 +56,6 @@ export function setupBar(freeze = () => {}) {
     root.classList.toggle('reading', away);
     lastY = y;
 
-    glow.style.transform = `scaleX(${clamp(y / Math.max(1, end)).toFixed(3)})`;
     let now = null;
     for (const { link, part } of stops) if (part?.getBoundingClientRect().top < innerHeight * 0.5) now = link;
     if (now === lit) return;

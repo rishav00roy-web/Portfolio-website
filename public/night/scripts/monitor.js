@@ -2,6 +2,7 @@
 import { flat, rnd, slab } from './voxel.js';
 import { clamp, pictureOf } from './util.js';
 import { filmOf } from './film.js';
+import { crisp } from './frame.js';
 import { createMonitorBack } from './props.js';
 
 const T = window.THREE;
@@ -14,6 +15,7 @@ const CORAL = '#ff4a3d';
 const CAPITALS = { height: 0.815, middle: 0.286 };
 /** The title card is a word typed on coral; every other id is a picture in img/. */
 export const TITLE = 'title';
+const CARD = 'card';
 
 /** A raised edge round the glass, a chin with a maker's mark and a light, and a lamp bar on top. */
 function createBezel(black) {
@@ -51,12 +53,14 @@ export function createMonitor(detail = 1.875) {
   const g = canvas.getContext('2d');
   g.scale(detail, detail);
   g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#0d1022';
+  g.fillRect(0, 0, W, H);
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 16;
   const glass = new T.Mesh(
     new T.PlaneGeometry(44, 24.75),
-    new T.MeshBasicMaterial({ map: texture, toneMapped: false }),
+    crisp(new T.MeshBasicMaterial({ map: texture, toneMapped: false })),
   );
   glass.rotation.y = Math.PI;
   glass.position.set(0, 19.5, -0.86);
@@ -66,7 +70,7 @@ export function createMonitor(detail = 1.875) {
   const preload = (id) => (pictures[id] ||= Object.assign(new Image(), { src: pictureOf(id) }));
   const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
 
-  let now = TITLE;
+  let now = null; // dark until its first picture is ready
   let next = null;
   let flip = 1;
   let letters = 0;
@@ -140,6 +144,22 @@ export function createMonitor(detail = 1.875) {
     group,
     glass,
     preload,
+    /** Paint something of your own on the glass; it stays until the next `show`. */
+    card(paintCard) {
+      film?.rewind();
+      film = null;
+      now = CARD;
+      next = null;
+      flip = 1;
+      paintCard(g, W, H);
+      glass.material.map = texture;
+      texture.needsUpdate = true;
+    },
+    /** Settles once a picture is ready to show. */
+    ready: (id) =>
+      preload(id)
+        .decode()
+        .catch(() => {}),
     get showing() {
       return next || now;
     },
@@ -197,7 +217,7 @@ export function createMonitor(detail = 1.875) {
         caretState = state;
         paint(TITLE, t);
         texture.needsUpdate = true;
-      } else {
+      } else if (now && now !== CARD) {
         film ||= filmOf(now, detail < 1.5);
         if (!film) return;
         if (watched) film.play();

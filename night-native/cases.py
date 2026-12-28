@@ -2,7 +2,7 @@
 import html, sys
 
 ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
-EDITION = 2  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
+EDITION = 3  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 CASES = [
     {
@@ -233,12 +233,27 @@ def page(c, nxt):
         root.classList.add('js');
         try {{
           var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {{
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (next && !calm) {{
             root.style.setProperty('--veil', next.veil);
             root.style.setProperty('--veil-ink', next.ink);
             root.style.setProperty('--veil-name', JSON.stringify(next.name));
             root.style.setProperty('--veil-face', next.face || 'Moonscape');
             root.classList.add('arriving');
+          }} else if (!sessionStorage.getItem('desk:dive') && !calm) {{
+            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
+            root.classList.add('booting');
+            var blocks = 0;
+            var tick = setInterval(function () {{
+              var here = performance.getEntriesByType('resource').length;
+              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 34) * 12)));
+              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
+              if (!root.classList.contains('booting')) clearInterval(tick);
+            }}, 60);
+            // whatever happens, nobody is kept waiting longer than this
+            setTimeout(function () {{
+              root.classList.remove('booting');
+            }}, 12000);
           }}
         }} catch (e) {{}}
       }})(document.documentElement);
@@ -330,6 +345,8 @@ def page(c, nxt):
       <a href="#top">Back to the top</a>
     </footer>
     <script src="vendor/lenis.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="vendor/three.min.js"></script>
     <script
       type="module"

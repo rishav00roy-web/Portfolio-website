@@ -76,7 +76,7 @@ ${body}
 </html>
 `;
 
-const EDITION = 2; // the same number as in public/night/scripts/util.js: raise both when films or pictures change
+const EDITION = 3; // the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 const picture = (one, sizes, eager) =>
   `<img src="img/${one.image}.webp?v=${EDITION}" srcset="img/${one.image}-sm.webp?v=${EDITION} 720w, img/${one.image}.webp?v=${EDITION} 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;

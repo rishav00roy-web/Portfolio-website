@@ -21,6 +21,7 @@ export const scroll = {
   jump: () => {}, // glide to a height on the page
   release: () => {},
 };
+const GLIDE = 40; // how far a flick of the thumb carries on
 const LONGEST_HOLD = 11000;
 const SHORTEST_STOP = 900; // once the page has stopped, a new swipe or turn of the wheel counts from here on
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
@@ -36,7 +37,7 @@ function setupHold(smooth) {
       arrived: false,
     };
     smooth?.stop();
-    if (touch) root.style.overflow = 'hidden'; // also stops a flick that is still rolling
+    if (touch && !smooth) root.style.overflow = 'hidden'; // also stops a flick that is still rolling
   };
   scroll.release = () => {
     if (!scroll.held) return;
@@ -76,10 +77,42 @@ function setupHold(smooth) {
   };
 }
 
+/** Each word of the page's name gets its own line to rise from. Screen readers still get it whole. */
+function splitName() {
+  const title = $('.hero h1');
+  if (!title) return;
+  let i = 0;
+  for (const node of [...title.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const parts = node.textContent.split(/(\s+)/).map((part) => {
+      if (!part.trim()) return part ? ' ' : '';
+      const word = document.createElement('span');
+      word.className = 'word';
+      const inner = document.createElement('i');
+      inner.style.setProperty('--i', i++);
+      inner.textContent = part;
+      word.append(inner);
+      return word;
+    });
+    node.replaceWith(...parts);
+  }
+}
+
 const inOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
 export function setupPage() {
-  const smooth = !still && !touch && window.Lenis ? new Lenis({ lerp: 0.1 }) : null;
+  // Fingers go through Lenis too. Left to the browser, a phone moves the page on one thread and the room is
+  // drawn on another, and the two arrive a moment apart: that is what a jumpy scroll is.
+  const smooth =
+    !still && window.Lenis
+      ? new Lenis(touch ? { syncTouch: true, syncTouchLerp: 0.09, touchInertiaMultiplier: GLIDE } : { lerp: 0.1 })
+      : null;
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true }); // the address bar sliding away is not a new layout
+    gsap.ticker.lagSmoothing(0);
+    smooth?.on('scroll', ScrollTrigger.update);
+  }
 
   const tickHold = setupHold(smooth);
 
@@ -114,17 +147,26 @@ export function setupPage() {
     goTo(target);
   });
 
+  splitName();
   setupPassage();
   setupPsunk();
   setupSocial();
   if ($('#ask')) setupQuestions();
 
   const tickBar = setupBar((stopped) => {
-    document.documentElement.style.overflow = stopped ? 'hidden' : '';
+    if (!smooth) document.documentElement.style.overflow = stopped ? 'hidden' : '';
     if (stopped) smooth?.stop();
     else smooth?.start();
   });
+  // Lenis measures a flick by the frame, so a 120 Hz phone would only glide half as far without this
+  let before = 0;
+  let pace = 16.7; // milliseconds a frame, averaged
   return function tick(now) {
+    if (touch && smooth) {
+      pace += (Math.min(50, Math.max(4, now - before)) - pace) * 0.05;
+      before = now;
+      smooth.options.touchInertiaMultiplier = (GLIDE * 16.7) / pace;
+    }
     tickHold(now);
     smooth?.raf(now);
     tickBar();

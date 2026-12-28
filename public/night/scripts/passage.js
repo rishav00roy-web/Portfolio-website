@@ -29,6 +29,19 @@ function describe(link, url) {
   };
 }
 
+/** Where the name breaks is settled once, here: the same on both sides of the loading, and the same as the title
+    it opens on, which fits more on a line on a phone. */
+function linesOf(name) {
+  const lines = [];
+  const room = innerWidth <= 700 ? 11 : 8;
+  for (const word of name.split(/\s+/)) {
+    const last = lines.at(-1);
+    if (last && last.length + word.length < room) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines.join('\n');
+}
+
 const shadeOf = (hex, by) => {
   const n = parseInt(hex.slice(1), 16);
   const part = (shift) => Math.round(clamp(((n >> shift) & 255) * by, 0, 255));
@@ -97,7 +110,9 @@ function createVeil({ name, veil, face }) {
   return {
     box,
     cover: () => {
-      setTimeout(() => box.classList.add('named'), COVERING * 0.45);
+      // the name waits for its typeface, so it never changes shape in front of you
+      const type = document.fonts.load(`64px '${face || 'Moonscape'}'`).catch(() => {});
+      setTimeout(() => type.then(() => box.classList.add('named')), COVERING * 0.45);
       return run(0, 1, COVERING, 1);
     },
     stand: () => {
@@ -111,6 +126,35 @@ function createVeil({ name, veil, face }) {
   };
 }
 
+const drawnOnce = () => new Promise((done) => addEventListener('desk:ready', done, { once: true }));
+const after = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/** The first page of a visit opens like a curtain too, once the room behind it is really there. */
+async function firstLoad(root) {
+  const flat = new Promise((done) => {
+    const check = () => root.classList.contains('flat3') && done();
+    new MutationObserver(check).observe(root, { attributes: true, attributeFilter: ['class'] });
+    check();
+  });
+  await Promise.race([drawnOnce(), flat, after(10000)]);
+  root.dataset.ready = '1';
+  await after(260); // long enough to see the last block land
+  if (!root.classList.contains('booting')) return;
+  if (root.dataset.intro && !root.classList.contains('flat3')) {
+    // the scene has the same picture waiting behind this one, so it only has to melt away
+    root.classList.add('opening');
+    dispatchEvent(new Event('desk:open'));
+    await after(320);
+    root.classList.remove('booting', 'opening');
+    return;
+  }
+  const veil = createVeil({ name: '', veil: getComputedStyle(root).getPropertyValue('--boot').trim() });
+  veil.stand();
+  root.classList.replace('booting', 'opened');
+  await veil.open();
+  veil.box.remove();
+}
+
 /** Pages come out ready to click from the start: the veil never catches a press. */
 async function arrive() {
   const root = document.documentElement;
@@ -121,6 +165,7 @@ async function arrive() {
   } catch {
     // private windows: no veil, the page simply opens
   }
+  if (root.classList.contains('booting')) return firstLoad(root);
   if (!place || still || !root.classList.contains('arriving')) {
     root.classList.remove('arriving');
     return;
@@ -129,10 +174,7 @@ async function arrive() {
   veil.stand();
   root.classList.remove('arriving');
   const drawn = $('#view') && !root.classList.contains('flat3');
-  await Promise.race([
-    drawn ? new Promise((done) => addEventListener('desk:ready', done, { once: true })) : document.fonts.ready,
-    new Promise((done) => setTimeout(done, PATIENCE)),
-  ]);
+  await Promise.race([drawn ? drawnOnce() : document.fonts.ready, after(PATIENCE)]);
   await veil.open();
   veil.box.remove();
 }
@@ -150,6 +192,7 @@ export function setupPassage() {
     if (url.origin !== location.origin || !page || url.pathname === location.pathname) return;
     e.preventDefault();
     const place = describe(link, url);
+    place.name = linesOf(place.name);
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ ...place, ink: inkOn(place.veil) }));
     } catch {
@@ -162,6 +205,7 @@ export function setupPassage() {
   const fetched = new Set();
   const warm = (e) => {
     const link = e.target.closest?.('a[href$=".html"]');
+    if (link?.pathname.endsWith('/atelier.html')) document.fonts.load("64px 'Ambon'").catch(() => {});
     if (!link || link.origin !== location.origin || fetched.has(link.pathname)) return;
     fetched.add(link.pathname);
     document.head.append(

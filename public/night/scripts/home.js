@@ -4,7 +4,7 @@
      hero   he walks about in front of the desk
      work   seen over his shoulder (swapped while the monitor fills the window)
      about  he turns to face us (swapped in the dark), then jumps the desk as the walls go */
-import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still, touch } from './util.js';
+import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch } from './util.js';
 import { setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
 import { createRoom } from './room.js';
@@ -14,6 +14,8 @@ import { createWalker } from './walker.js';
 import { TITLE } from './monitor.js';
 import { leaveThrough } from './cover.js';
 import { createRuler } from './ruler.js';
+import { setupCareer } from './career.js';
+import { fitBetween, liftTo, restingTop } from './frame.js';
 
 const T = window.THREE;
 
@@ -53,6 +55,8 @@ const VIEW = {
     up: 0.07,
   },
 };
+/** The same view on a phone: `sy` and the distance are worked out by `fitPhone`. */
+const HERO_TALL = { ...VIEW.hero };
 /** On a phone the monitor is seen nearly head on, so a site fills the width of the screen. */
 const WORK_TALL = { from: [13, 47, -52], at: [0.5, 40, 32], fov: 58, sx: 0, sy: 0.195, up: 0 };
 /** On a phone the camera stands further back. */
@@ -64,10 +68,12 @@ const PULL_TALL = {
   contact: 1.3,
 };
 const GLASS_FOV = 58;
+const OPENING = 2300; // from the glass back to the room
 const WARM = '#ff9d86';
 const WALK_Z = 56; // the strip of floor in front of the desk
 
 const tickPage = setupPage();
+setupCareer();
 const stage = createStage();
 if (stage) direct(stage);
 else
@@ -93,6 +99,7 @@ function direct({ scene, cam, weak }) {
 
   /* ---------- the page ---------- */
   const hero = $('.hero');
+  const title = $('.hero h1');
   const shade = $('#shade');
   const perch = $('#ask');
   const part = {
@@ -174,7 +181,33 @@ function direct({ scene, cam, weak }) {
   /** With reduced motion each transition is simply before or after. */
   const turn = (el, next) => (still ? +(top(next) < stage.H * 0.5) : through(el));
 
+  /** The first view ends where the window does, and a phone's canvas is taller than its window. */
+  function diveIn() {
+    const r = where(part.dive);
+    return clamp((stage.V - r.top) / (r.height + stage.V - stage.H + 1));
+  }
+
   /* ---------- camera ---------- */
+  let fitted = '';
+  /** On a phone he stands on his own name, below the bar, whatever the screen's height. */
+  function fitPhone() {
+    stage.V = hero.offsetHeight;
+    const { W, H, V, tall } = stage;
+    const key = `${W} ${H} ${V} ${title.offsetTop}`;
+    if (!tall || key === fitted) return;
+    fitted = key;
+    const fit = fitBetween(HERO_TALL, stage, {
+      high: [9, 47, WALK_Z],
+      low: [9, 0, WALK_Z],
+      top: 78,
+      bottom: restingTop(title) + title.offsetHeight * 0.12,
+    });
+    PULL_TALL.hero = fit.pull;
+    HERO_TALL.sy = fit.lift;
+    monitor.glass.updateWorldMatrix(true, false);
+    monitor.glass.getWorldPosition(glassAt);
+    WORK_TALL.sy = liftTo(WORK_TALL, stage, [glassAt.x, glassAt.y + 16, glassAt.z], 26 + Math.max(0, V - 700) * 0.3);
+  }
   const from = new T.Vector3();
   const at = new T.Vector3();
   const bend = new T.Vector3();
@@ -216,14 +249,59 @@ function direct({ scene, cam, weak }) {
     let pull = 1;
     // on a phone the questions end up over the picture, so the camera backs off until he fits above them
     const close = stage.tall && mode === 'contact' ? ease(clamp(1 - top(part.contact) / (stage.H * 0.5))) : 0;
-    if (stage.tall) pull = mix(1, PULL_TALL[mode] * (stage.H < 700 ? 1.16 : 1), loose) + close * 0.75;
+    const short = stage.V < 700 && mode !== 'hero' && act !== 'work' ? 1.16 : 1;
+    if (stage.tall) pull = mix(1, PULL_TALL[mode] * short, loose) + close * 0.75;
     else if (cam.aspect < 1.35) pull = 1.12;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = shot.fov;
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    const lift = tall ? shot.sy + close * 0.055 + (mode === 'hero' ? (H < 700 ? 0.075 : 0.03) * loose : 0) : shot.up;
+    const lift = tall ? shot.sy + close * 0.055 : shot.up;
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
+  }
+
+  let boot = still ? 9 : 0; // seconds since the lights came on
+
+  /* ---------- the opening: the loading screen turns out to be his monitor, and the camera backs out of it ---------- */
+  const root = document.documentElement;
+  const opening = { left: root.classList.contains('booting') ? 1 : 0, start: 0, face: null, size: '' };
+  if (opening.left) {
+    root.dataset.intro = 'yes';
+    root.classList.add('intro');
+    const back = () => {
+      opening.start = performance.now();
+      // out of the glass slowly, then a long, soft landing
+      if (window.gsap) gsap.to(opening, { left: 0, duration: OPENING / 1000, ease: 'power1.inOut' });
+    };
+    addEventListener('desk:open', back, { once: true });
+  }
+  const loadFace = () => {
+    if (!opening.left) return null;
+    opening.face = Object.assign(new Image(), { src: 'img/face.svg?v=3' });
+    return opening.face.decode().catch(() => {});
+  };
+  /** The loading screen again, dot for dot, on the monitor's glass. */
+  function paintLoading(g, w, h) {
+    const { W, H } = stage;
+    const dot = 1 / ((44 / w) * Math.max(H / 24.4, W / 43.4)); // one point of the window, on the canvas
+    const y = h / 2 + ((innerHeight - H) / 2) * dot;
+    g.fillStyle = '#0d1022';
+    g.fillRect(0, 0, w, h);
+    g.drawImage(opening.face, w / 2 - 48 * dot, y - 78 * dot, 96 * dot, 96 * dot);
+    g.fillStyle = '#ff4a3d';
+    for (let i = 0; i < 12; i++) g.fillRect(w / 2 + (i * 16 - 94) * dot, y + 42 * dot, 12 * dot, 12 * dot);
+  }
+  function tickOpening(now) {
+    if (!opening.left) return;
+    boot = Math.min(boot, opening.start ? boot : 1.1);
+    if (!opening.start) boot = 1.1; // the monitor is on, the room is still dark
+    const size = `${stage.W} ${stage.H} ${innerHeight}`;
+    if (opening.left > 0.42 && size !== opening.size && stage.H > 1) {
+      opening.size = size;
+      monitor.card(paintLoading);
+    }
+    if (opening.start && !window.gsap) opening.left = 1 - clamp((now - opening.start) / OPENING);
+    if (opening.left < 0.34) root.classList.remove('intro');
   }
 
   /* ---------- the three acts ---------- */
@@ -233,20 +311,23 @@ function direct({ scene, cam, weak }) {
 
   function playHero(t) {
     const { dive } = story;
-    const e = ease(span(dive, 0.04, 0.5));
-    frameOn(VIEW.hero);
+    // the opening runs the dive backwards
+    const deep = Math.max(dive, 0.5 * glide(opening.left));
+    const e = ease(span(deep, 0.04, 0.5));
+    frameOn(stage.tall ? HERO_TALL : VIEW.hero);
     findGlass();
     // a curve: out in front of the glass, then straight into it
     bend.set(6, 48, 104);
     a.copy(from).lerp(bend, e);
     b.copy(bend).lerp(glassFront, e);
     from.copy(a).lerp(b, e);
-    at.lerp(glassAt, ease(span(dive, 0.02, 0.36)));
+    at.lerp(glassAt, ease(span(deep, 0.02, 0.36)));
     shot.fov = mix(shot.fov, GLASS_FOV, e);
     shiftScale(1 - e);
 
     // the monitor runs his reel until you scroll, then types the word
-    if (dive < 0.012) {
+    if (opening.left > 0.5) wanted.set('#8fa4ff');
+    else if (dive < 0.012) {
       const reel = showreel[still ? 0 : Math.floor(t / 4.2) % showreel.length];
       const next = showreel[(Math.floor(t / 4.2) + 1) % showreel.length];
       monitor.show(reel.show);
@@ -385,9 +466,9 @@ function direct({ scene, cam, weak }) {
     seat.rotation.y = story.yaw + roll * 0.35;
 
     if (act === 'hero') {
-      const leaving = story.dive > 0.01;
+      const leaving = story.dive > 0.01 || opening.left > 0.05;
       him.roam(t, dt, lo, hi, leaving ? 'stand' : mood);
-      const out = span(story.dive, 0.015, 0.26);
+      const out = Math.max(span(story.dive, 0.015, 0.26), span(opening.left, 0.06, 0.72));
       const exit = out * (stage.tall ? 34 : 62 - him.x);
       if (out > 0) {
         me.walked(Math.abs(exit - exitedBy));
@@ -440,7 +521,6 @@ function direct({ scene, cam, weak }) {
   /* ---------- light ---------- */
   let dim = 0; // how far the picture is dimmed behind long text
   const hsl = {};
-  let boot = still ? 9 : 0; // seconds since the lights came on
 
   /** The room starts dark; the keyboard wakes, the lamps flicker, then everything comes up. */
   function lampLevel() {
@@ -517,13 +597,13 @@ function direct({ scene, cam, weak }) {
     } else if (act === 'work') {
       Object.assign(spot, {
         x: (tall ? 0.3 : 0.52) + sway * 0.03,
-        y: (tall ? 0.085 : 0.13) + bob * 0.012,
+        y: (tall ? 0.05 : 0.13) + bob * 0.012,
         far: 88,
       });
     } else if (mode === 'hero') {
       Object.assign(spot, {
-        x: (tall ? 0.84 : 0.93) + sway * 0.012,
-        y: (tall ? 0.135 : 0.2) + bob * 0.02,
+        x: (tall ? 0.86 : 0.93) + sway * 0.012,
+        y: (tall ? 0.2 : 0.2) + bob * 0.02,
       });
     } else {
       Object.assign(spot, {
@@ -545,7 +625,7 @@ function direct({ scene, cam, weak }) {
       spot.far = mix(spot.far, 62, near);
     }
     butterfly.update(t, dt, cam, spot);
-    butterfly.group.visible = story.dive < 0.06 || story.dive > 0.9;
+    butterfly.group.visible = (story.dive < 0.06 && opening.left < 0.4) || story.dive > 0.9;
   }
 
   /* ---------- text ---------- */
@@ -600,9 +680,11 @@ function direct({ scene, cam, weak }) {
     tickPage(now);
     easePointer(dt);
     boot += Math.min(0.5, seconds);
-    if (boot > 1.1) document.documentElement.classList.add('lit');
+    tickOpening(now);
+    if (boot > 1.1 && opening.left < 0.34) root.classList.add('lit');
 
-    story.dive = turn(part.dive, part.work);
+    fitPhone();
+    story.dive = still ? turn(part.dive, part.work) : diveIn();
     story.dark = turn(part.blackout, part.about);
     story.walls = turn(part.walls, part.contact);
     story.level = 1;
@@ -620,7 +702,7 @@ function direct({ scene, cam, weak }) {
     else mode = playAbout();
 
     let loose = 1;
-    if (story.dive < 0.5) loose = 1 - span(story.dive, 0, 0.4);
+    if (story.dive < 0.5) loose = 1 - span(Math.max(story.dive, 0.5 * glide(opening.left)), 0, 0.4);
     else if (story.dive < 1) loose = span(story.dive, 0.6, 1);
     const into = act === 'work' ? dive(now) : 0;
     if (into) {
@@ -657,5 +739,6 @@ function direct({ scene, cam, weak }) {
   }
 
   window.__desk = { me, room, cam, him };
-  Promise.all([fontsReady('Moonscape'), stage.warm()]).then(() => loop(draw));
+  const firstPicture = Promise.race([monitor.ready(showreel[0].show), new Promise((done) => setTimeout(done, 2500))]);
+  Promise.all([fontsReady('Moonscape'), stage.warm(), firstPicture, loadFace()]).then(() => loop(draw));
 }

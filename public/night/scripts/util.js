@@ -11,7 +11,7 @@ export const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 export const span = (v, a, b) => clamp((v - a) / (b - a));
 
 /** Raise this when the pictures or films change, so nobody is shown an old one from their browser's store. */
-export const EDITION = 2;
+export const EDITION = 3;
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const touch = matchMedia('(pointer: coarse)').matches;
 

@@ -14,6 +14,10 @@
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --display: 'Moonscape', 'Desk Figures', 'Bodoni 72', Didot, serif;
   --text: 'Supreme', system-ui, sans-serif;
+  /* text roles: body is set on <body>; two weights, 450 to read and 650 to act or name */
+  --t-meta: clamp(15.5px, 0.2vw + 14px, 18px);
+  --t-control: 17px;
+  --t-lead: clamp(20px, 1.7vw, 31px);
 }
 * {
   box-sizing: border-box;
@@ -21,6 +25,7 @@
   margin: 0;
 }
 html {
+  -webkit-tap-highlight-color: rgb(255 74 61 / 0.18);
   -webkit-text-size-adjust: 100%;
   scrollbar-color: #3a4278 var(--night);
 }
@@ -36,6 +41,7 @@ body {
   color: var(--ink);
   font: 450 clamp(17px, 0.46vw + 11.4px, 22.5px) / 1.55 var(--text);
   font-kerning: normal;
+  letter-spacing: 0.004em; /* light words on a dark ground need a little air */
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -70,7 +76,7 @@ h3 {
   letter-spacing: 0.01em;
 }
 h4 {
-  font: 700 clamp(19px, 1.5vw, 26px) / 1.2 var(--text);
+  font: 650 clamp(19px, 1.5vw, 26px) / 1.2 var(--text);
 }
 h1:focus,
 h2:focus {
@@ -195,57 +201,46 @@ section {
   content: '';
   width: 44px;
   height: 44px;
-  margin-bottom: 4px;
   border-radius: 6px;
-  background: url('../img/face.svg') center / cover;
-  box-shadow: 0 4px 0 var(--hot-edge);
-  transition:
-    transform 0.14s var(--out),
-    box-shadow 0.14s var(--out);
+  background: url('../img/face.svg?v=3') center / cover;
+  transition: transform 0.14s var(--out);
 }
 .mark:active::before {
-  box-shadow: 0 1px 0 var(--hot-edge);
-  transform: translateY(3px);
+  transform: scale(0.95);
 }
 /* the tray the keys sit in */
 .bar nav {
   position: relative;
   display: flex;
   gap: 5px;
-  padding: 6px 6px 12px;
-  border-radius: 10px;
+  padding: 6px;
+  border-radius: 12px;
   background: #12152f;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 4px 0 #080a18,
-    0 14px 30px rgb(4 5 16 / 0.45);
+    0 12px 28px -6px rgb(4 5 16 / 0.6);
   pointer-events: auto;
 }
 .bar nav a,
 .menu-key {
-  --drop: 4px;
+  --lip: 3px;
   --face: var(--key);
   --edge: #161a3d;
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 18px 2px;
   border: 0;
   border-radius: 6px;
   background: var(--face);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 var(--drop) 0 var(--edge);
+    inset 0 calc(-1 * var(--lip)) 0 var(--edge);
   color: var(--ink);
   cursor: pointer;
-  transform: translateY(calc(4px - var(--drop)));
-  margin: -4px 0 4px;
   transition:
     transform 0.14s var(--out),
     box-shadow 0.14s var(--out),
     background-color 0.16s ease,
     color 0.16s ease;
-}
-.bar nav a {
-  margin: 0;
 }
 .bar nav a:last-of-type {
   --face: var(--ink);
@@ -253,34 +248,27 @@ section {
   color: #17162b;
 }
 .bar nav a[aria-current] {
-  --drop: 1px;
+  --lip: 0px;
   --face: var(--hot);
   --edge: var(--hot-edge);
   color: var(--on-hot);
 }
 .bar nav a:active,
 .menu-key:active {
-  --drop: 0px;
+  --lip: 0px;
+  transform: translateY(2px);
 }
 .bar :is(a, button):focus-visible {
   outline-offset: 3px;
-}
-/* the light under the keys fills as you read */
-.bar-glow {
-  position: absolute;
-  inset: auto 10px 4px;
-  height: 2px;
-  background: var(--hot);
-  box-shadow: 0 0 10px var(--hot);
-  transform: scaleX(0);
-  transform-origin: left;
 }
 .bar .menu-key,
 .menu-wall {
   display: none;
 }
 
-/* ---------- buttons: keys from his keyboard ---------- */
+/* ---------- buttons: keys from his keyboard ----------
+   A key's thickness is a lip inside its own shape, and it rests on one soft shadow.
+   Only the keys have it: panels, labels and the logo stay flat, so a raised shape always means "press me". */
 .acts {
   display: flex;
   flex-wrap: wrap;
@@ -288,41 +276,33 @@ section {
   max-width: none;
 }
 .key {
-  --drop: 7px;
+  --lip: 5px;
   --face: var(--hot);
   --edge: var(--hot-edge);
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  min-height: 54px;
-  margin-bottom: 7px;
-  padding: 0 26px;
+  min-height: 58px;
+  padding: 0 26px 4px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--face);
   box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.24),
-    0 var(--drop) 0 var(--edge),
-    0 calc(var(--drop) + 9px) 20px rgb(4 5 16 / 0.5);
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 calc(-1 * var(--lip)) 0 var(--edge),
+    0 12px 24px -8px rgb(4 5 16 / 0.7);
   color: var(--on-hot);
-  font: 700 18px/1 var(--text);
+  font: 650 var(--t-control)/1 var(--text);
   text-decoration: none;
   text-shadow: none;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transform: translateY(calc(7px - var(--drop)));
   transition:
     transform 0.14s var(--out),
     box-shadow 0.14s var(--out),
     background-color 0.14s ease;
-}
-/* keeps the whole key clickable while its face moves down */
-.key::after {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
 }
 .key.dark {
   --face: var(--key);
@@ -336,11 +316,12 @@ section {
 }
 .key:active,
 .key:hover:active {
-  --drop: 1px;
+  --lip: 1px;
+  transform: translateY(3px);
 }
 .key:focus-visible {
   outline-offset: 5px;
-  border-radius: 7px;
+  border-radius: 6px;
 }
 
 /* ---------- hero ---------- */
@@ -367,12 +348,11 @@ section {
 .intro {
   max-width: 23em;
   font-size: clamp(18px, 1.4vw, 26px);
-  font-weight: 560;
+  font-weight: 650;
   line-height: 1.4;
   text-shadow: 0 1px 10px var(--night);
 }
 /* the words arrive with the lights, one line after another */
-.hero h1,
 .hero-foot > * {
   transition:
     opacity 0.7s ease,
@@ -387,7 +367,19 @@ section {
 .hero-foot > :nth-child(3) {
   transition-delay: 0.25s;
 }
-.js:not(.lit) .hero h1,
+/* each word of the name rises out of its own line */
+.word {
+  display: inline-block;
+  clip-path: inset(-12% -20% -16% -20%);
+}
+.word i {
+  display: inline-block;
+  font-style: inherit;
+  transition: transform 0.95s var(--out) calc(var(--i) * 90ms);
+}
+.js:not(.lit) .word i {
+  transform: translateY(125%);
+}
 .js:not(.lit) .hero-foot > * {
   opacity: 0;
   transform: translateY(18px);
@@ -435,7 +427,7 @@ section {
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font-weight: 700;
+  font-weight: 650;
 }
 .visit svg {
   width: 18px;
@@ -449,40 +441,26 @@ section {
   gap: 10px 26px;
   margin-top: 6px;
 }
-/* the way into a case study wears the project's own colour */
+/* the way into a case study is a key too, in the project's own colour */
 :is(.piece, .stop) .visit:first-child {
+  --lip: 3px;
   min-height: 48px;
-  padding: 0 20px;
-  border-radius: 5px;
+  padding: 0 20px 2px;
+  border-radius: 6px;
   background: var(--light);
+  box-shadow:
+    inset 0 calc(-1 * var(--lip)) 0 color-mix(in srgb, var(--light) 62%, #0b0d1f),
+    0 10px 20px -8px rgb(4 5 16 / 0.6);
   color: #14121f;
   text-decoration: none;
   text-shadow: none;
-  transition: transform 0.14s var(--out);
+  transition:
+    transform 0.14s var(--out),
+    box-shadow 0.14s var(--out);
 }
 :is(.piece, .stop) .visit:first-child:active {
-  transform: scale(0.97);
-}
-/* numbers worth a look */
-.tally {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 30px;
-  margin: 8px 0 6px;
-}
-.tally div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.tally dt {
-  color: var(--soft);
-  font-size: 0.88em;
-  line-height: 1.25;
-}
-.tally dd {
-  margin: 0;
-  color: var(--light);
-  font: 400 clamp(38px, 3.4vw, 66px) / 0.95 var(--display);
+  --lip: 0px;
+  transform: translateY(2px);
 }
 .flat {
   display: none;
@@ -510,8 +488,7 @@ section {
     transform 0.2s var(--out);
 }
 .more b {
-  font: 700 clamp(20px, 1.7vw, 32px) / 1.2 var(--text);
-  letter-spacing: -0.015em;
+  font: 650 clamp(20px, 1.7vw, 32px) / 1.2 var(--text);
 }
 .more span {
   color: var(--soft);
@@ -537,17 +514,60 @@ section {
   margin-top: 10px;
 }
 .first {
-  font-size: clamp(20px, 1.7vw, 31px);
+  font-size: var(--t-lead);
   font-weight: 540;
   line-height: 1.38;
 }
-.jobs {
+/* ---------- the career: years on the left, a line of blocks that fills as you read ---------- */
+.career {
+  position: relative;
   display: grid;
-  gap: 26px;
+  gap: clamp(34px, 5vh, 52px);
+  margin-top: 14px;
 }
-.when {
-  margin: 2px 0 6px;
+.career .line {
+  position: absolute;
+  inset: 8px auto 0 0;
+  display: block;
+  width: 12px;
+  padding: 0;
+  background: var(--hot);
+  mask: repeating-linear-gradient(#000 0 12px, transparent 12px 16px);
+}
+.still .career .line {
+  clip-path: none;
+}
+.career li {
+  display: grid;
+  grid-template-columns: clamp(78px, 7vw, 124px) minmax(0, 1fr);
+  gap: 0 clamp(14px, 1.6vw, 28px);
+  padding-left: 32px;
+}
+.years {
+  color: #7f88c4;
+  font: 400 clamp(44px, 3.9vw, 74px) / 0.8 var(--display);
+  letter-spacing: 0.02em;
+  transition: color 0.3s ease;
+}
+.read .years {
+  color: var(--peach);
+}
+.career h4 + .where {
+  margin: 4px 0 8px;
+}
+.where {
   color: var(--soft);
+  font-size: var(--t-meta);
+  line-height: 1.4;
+}
+.career p + p:not(.where) {
+  margin-top: 0.6em;
+}
+.career .where + p {
+  margin-top: 0;
+}
+.career a {
+  font-weight: 650;
 }
 
 /* ---------- contact and footer ---------- */
@@ -632,10 +652,10 @@ section {
   min-height: 46px;
   padding: 0 18px;
   border: 1.5px solid rgb(201 205 226 / 0.45);
-  border-radius: 7px;
+  border-radius: 6px;
   background: none;
   color: var(--ink);
-  font: 600 17px/1 var(--text);
+  font: 650 var(--t-control)/1 var(--text);
   cursor: pointer;
   transition:
     transform 0.14s var(--out),
@@ -660,14 +680,14 @@ section {
   display: block;
   margin-bottom: 6px;
   color: var(--soft);
-  font-weight: 560;
+  font-weight: 650;
 }
 .field :is(input, textarea) {
   display: block;
   width: 100%;
   padding: 12px 14px;
   border: 1.5px solid rgb(201 205 226 / 0.5);
-  border-radius: 7px;
+  border-radius: 6px;
   background: rgb(27 32 64 / 0.7);
   color: var(--ink);
   caret-color: var(--hot);
@@ -700,7 +720,7 @@ section {
   border: 0;
   background: none;
   color: var(--soft);
-  font: 600 17px/1 var(--text);
+  font: 650 var(--t-control)/1 var(--text);
   text-decoration: underline;
   text-underline-offset: 0.3em;
   cursor: pointer;
@@ -723,7 +743,7 @@ footer a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
 }
 
@@ -733,18 +753,16 @@ footer a {
     background-size: 100% 1.5px;
   }
   .bar nav a:not([aria-current]):hover {
-    --drop: 2px;
     --face: #3a4384;
   }
   .bar nav a:last-of-type:not([aria-current]):hover {
     --face: #fff;
   }
   .mark:hover::before {
-    box-shadow: 0 2px 0 var(--hot-edge);
-    transform: translateY(2px);
+    transform: translateY(-2px);
   }
   .key:hover {
-    --drop: 4px;
+    --lip: 4px;
     --face: #ff6052;
   }
   .key.dark:hover {
@@ -766,6 +784,15 @@ footer a {
 }
 
 /* ---------- smaller windows ---------- */
+@media (max-width: 620px) {
+  .career li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .years:empty {
+    display: none;
+  }
+}
 @media (max-width: 860px) {
   /* on a phone the name fits on one line, which leaves him the room above it */
   h1 {
@@ -844,7 +871,8 @@ footer a {
   }
   /* the room runs right up behind the name here, so the bar always brings some dark */
   .bar::before {
-    opacity: 0.8;
+    background: linear-gradient(var(--night) 48%, transparent);
+    opacity: 1;
   }
   .mark::before {
     width: 42px;
@@ -904,7 +932,7 @@ footer a {
     visibility: hidden;
     pointer-events: none;
     overflow: hidden;
-    transition: visibility 0s 0.42s;
+    transition: visibility 0s 0.32s;
   }
   .menu-open .bar nav {
     visibility: visible;
@@ -922,11 +950,11 @@ footer a {
     margin-right: -1px;
     background: #171b40;
     transform: translateY(-101%);
-    transition: transform 0.3s var(--out) calc((5 - var(--i)) * 22ms);
+    transition: transform 0.24s var(--out) calc((5 - var(--i)) * 14ms);
   }
   .menu-open .menu-wall i {
     transform: none;
-    transition: transform 0.42s var(--out) calc(var(--i) * 34ms);
+    transition: transform 0.36s var(--out) calc(var(--i) * 22ms);
   }
   .bar nav a,
   .bar nav a:last-of-type,
@@ -934,7 +962,7 @@ footer a {
     justify-content: space-between;
     min-height: 0;
     padding: 6px 0 10px;
-    border-bottom: 3px solid #2d3571;
+    border-bottom: 1px solid rgb(201 205 226 / 0.28);
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -970,31 +998,18 @@ footer a {
     opacity: 1;
     transform: none;
     transition:
-      opacity 0.24s ease calc(190ms + var(--i) * 45ms),
-      transform 0.46s var(--out) calc(190ms + var(--i) * 45ms),
+      opacity 0.24s ease calc(110ms + var(--i) * 36ms),
+      transform 0.46s var(--out) calc(110ms + var(--i) * 36ms),
       color 0.14s ease;
-  }
-  .bar-glow {
-    display: none;
   }
 }
 @media (max-width: 700px) and (scripting: none) {
+  .bar .mark {
+    font-size: 0;
+  }
   .bar nav a {
-    padding: 0 10px;
+    padding: 0 10px 2px;
     font-size: 15px;
-  }
-}
-@media (max-width: 480px) {
-  .tally {
-    gap: 10px 20px;
-  }
-  .tally dt {
-    font-size: 14.5px;
-  }
-}
-@media (max-width: 860px) and (max-height: 720px) {
-  .piece .tally {
-    display: none;
   }
 }
 @media (max-height: 480px) {
@@ -1045,10 +1060,14 @@ footer a {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    /* nothing moves, but fades and colour changes still say what happened */
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, visibility !important;
+    transition-duration: 0.16s !important;
+    transition-delay: 0s !important;
   }
-  .js .hero h1,
+  .js .word i,
   .js .hero-foot > * {
     transform: none !important;
   }

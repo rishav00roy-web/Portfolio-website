@@ -24,7 +24,7 @@
 .screen {
   margin: 0 var(--gut);
   padding: clamp(6px, 0.8vw, 14px);
-  border-radius: clamp(8px, 0.9vw, 16px);
+  border-radius: 10px;
   background: #05060d;
   box-shadow: 0 0 0 1px rgb(201 205 226 / 0.16);
 }
@@ -72,7 +72,7 @@
   gap: 20px;
 }
 .case dt {
-  font-weight: 700;
+  font-weight: 650;
 }
 .case dd {
   margin: 0;
@@ -167,7 +167,7 @@
 .thumb {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--light) 74%, var(--night));
 }
 .thumb img {
@@ -190,7 +190,7 @@
   gap: 3px;
 }
 .text b {
-  font: 700 clamp(19px, 1.45vw, 27px) / 1.2 var(--text);
+  font: 650 clamp(19px, 1.45vw, 27px) / 1.2 var(--text);
   letter-spacing: -0.01em;
 }
 .text span {
