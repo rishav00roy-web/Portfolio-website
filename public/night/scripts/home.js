@@ -199,8 +199,8 @@ function direct({ scene, cam, weak }) {
     const fit = fitBetween(HERO_TALL, stage, {
       high: [9, 47, WALK_Z],
       low: [9, 0, WALK_Z],
-      top: 90,
-      bottom: Math.min(restingTop(title) - 12, 90 + W * 0.86),
+      top: 104,
+      bottom: Math.min(restingTop(title) - 12, 104 + W * 0.82),
     });
     PULL_TALL.hero = fit.pull;
     HERO_TALL.sy = fit.lift;
@@ -259,17 +259,18 @@ function direct({ scene, cam, weak }) {
         : PULL_TALL[mode];
       pull = mix(1, distance * short, loose) + close * 0.75;
     } else if (cam.aspect < 1.35) pull = 1.12;
-    // A tap sends him up. Ease out just enough to leave space under the navigation.
-    if (act !== 'work' && !still) {
-      const age = t - hopAt;
-      if (age >= 0 && age < 0.72) pull += 0.15 * Math.sin(Math.PI * age / 0.72) ** 2;
-    }
+    // Leave headroom for the tap animation while the navigation is visible.
+    const age = t - hopAt;
+    const hop = act !== 'work' && !still && age >= 0 && age < 0.68
+      ? Math.sin((Math.PI * age) / 0.68) ** 2
+      : 0;
+    pull += hop * 0.15;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = shot.fov;
     cam.lookAt(at);
     const { W, H, tall } = stage;
     const space = act === 'about' ? 0.085 * span(story.walls, 0.28, 0.48) * (1 - close) : 0;
-    const lift = tall ? shot.sy + close * 0.055 - space : shot.up;
+    const lift = tall ? shot.sy + close * 0.055 - space - hop * 0.056 : shot.up - hop * 0.065;
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
   }
 
@@ -490,7 +491,7 @@ function direct({ scene, cam, weak }) {
       exitedBy = exit;
       body.visible = out < 1;
       body.userData.free = out === 0;
-      body.position.set(him.x + exit, 0.5 + me.hop(t - hopAt, 13), WALK_Z);
+      body.position.set(him.x + exit, 0.5 + me.hop(t - hopAt, stage.tall ? 8 : 11), WALK_Z);
       body.rotation.y = him.yaw;
       return;
     }
@@ -524,7 +525,7 @@ function direct({ scene, cam, weak }) {
     const reacting = t - hopAt >= 0 && t - hopAt < 0.6;
     him.roam(t, dt, lo, hi, reacting ? 'stand' : null);
     body.userData.free = true;
-    body.position.set(him.x, 0.5 + me.hop(t - hopAt, 13), WALK_Z);
+    body.position.set(him.x, 0.5 + me.hop(t - hopAt, stage.tall ? 8 : 11), WALK_Z);
     body.rotation.y = him.yaw;
   }
 
@@ -599,7 +600,7 @@ function direct({ scene, cam, weak }) {
     const bob = Math.sin(t * 1.3);
     const spot = {
       far: tall ? 84 : 92,
-      size: tall ? 0.72 : 0.9,
+      size: tall ? 0.52 : 0.84,
       facing: act === 'work' ? -1 : 1,
     };
     if (mode === 'contact' && story.walls > 0.8) {
@@ -620,7 +621,7 @@ function direct({ scene, cam, weak }) {
       });
     } else if (mode === 'hero') {
       Object.assign(spot, {
-        x: (tall ? 0.86 : 0.93) + sway * 0.012,
+        x: (tall ? 0.89 : 0.92) + sway * 0.012,
         y: (tall ? 0.2 : Math.max(0.2, 98 / H)) + bob * 0.02,
       });
     } else {
@@ -682,7 +683,7 @@ function direct({ scene, cam, weak }) {
       });
     dim = mix(dim, over, follow(8, dt));
     shade.style.opacity = (dim * (tall ? 1 : 0.98)).toFixed(3);
-    hero.style.opacity = (1 - span(story.dive, 0.05, 0.17)).toFixed(3);
+    hero.style.opacity = (1 - span(story.dive, 0.01, 0.085)).toFixed(3);
     hero.style.visibility = story.dive > 0.18 && story.dive < 1 ? 'hidden' : '';
   }
 
