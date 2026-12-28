@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { souvenir } from './souvenirs.mjs';
 import { cases, groups } from './cases.mjs';
 
 const night = join(dirname(fileURLToPath(import.meta.url)), '../../public/night');
@@ -90,6 +91,7 @@ const screen = (one) =>
 /* ---------- one page for each project ---------- */
 cases.forEach((one, i) => {
   if (one.page) return;
+  writeFileSync(join(night, 'work/img', `${one.slug}-object.svg`), souvenir(one));
   const after = cases[(i + 1) % cases.length];
   for (const file of [one.image, one.phone && `${one.image}-phone`].filter(Boolean))
     if (!existsSync(join(night, 'work/img', `${file}.webp`)))
@@ -113,6 +115,7 @@ cases.forEach((one, i) => {
       image: one.image,
       body: `      <article class="case" style="--light: ${one.light}">
         <header class="case-top">
+          <div class="edition"><img alt="" src="img/${one.slug}-object.svg" width="160" height="160" /><span>Case study ${String(i + 1).padStart(2, '0')} / ${cases.length}</span></div>
           <h1>${escape(one.name)}</h1>
           <p class="first">${escape(one.lead)}</p>
         </header>
@@ -150,7 +153,7 @@ ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt>
 /* ---------- the list ---------- */
 const row = (one) => `            <li>
               <a href="${pageOf(one)}" data-light="${one.light}" data-name="${escape(one.name)}" style="--light: ${one.light}">
-                <span class="thumb">${one.image ? picture(one, '(max-width: 860px) 38vw, 260px', false) : `<i aria-hidden="true">${escape(one.name)}</i>`}</span>
+                <span class="thumb">${one.image ? picture(one, '(max-width: 860px) 38vw, 260px', false) : `<img class="object" alt="" src="img/${one.slug}-object.svg" width="160" height="160" loading="lazy" />`}</span>
                 <span class="text"><b>${escape(one.name)}</b><span>${escape(one.kind)}</span></span>
               </a>
             </li>`;
@@ -163,7 +166,7 @@ writeFileSync(
     path: '',
     body: `      <div class="case-top">
         <h1>Case studies</h1>
-        <p class="first">Every website and web app I’ve built: what was wrong, what I made and the choices behind it.</p>
+        <p class="first">From newsrooms to booking desks, here’s how I built each project and why I made the choices I did.</p>
       </div>
 ${groups
   .map(

@@ -17,7 +17,7 @@ function reveal(film) {
     canvas.setAttribute('aria-hidden', 'true');
     const frame = film.parentElement;
     if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
-    canvas.style.cssText = 'position:absolute;pointer-events:none';
+    canvas.style.cssText = 'position:absolute;pointer-events:none;grid-area:auto';
     canvas.style.borderRadius = getComputedStyle(film).borderRadius;
     canvas.style.left = film.offsetLeft + 'px';
     canvas.style.top = film.offsetTop + 'px';
@@ -36,12 +36,41 @@ function reveal(film) {
 }
 
 export function setupInlineFilms() {
-  if (still || navigator.connection?.saveData) return; // the first picture stays up
+  const automatic = !still && !navigator.connection?.saveData;
   for (const film of $$('video')) {
-    film.addEventListener('playing', () => reveal(film), { once: true });
     if (touch) film.src = film.src.replace('/films/', '/films/small/');
-    new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause()), {
-      threshold: 0.3,
-    }).observe(film);
+    if (!automatic) {
+      film.controls = true;
+      film.loop = false;
+      continue;
+    }
+    film.addEventListener('playing', () => reveal(film), { once: true });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'film-control';
+    const sync = () => {
+      button.setAttribute('aria-label', film.paused ? 'Play project film' : 'Pause project film');
+      button.classList.toggle('paused', film.paused);
+    };
+    let held = false;
+    let visible = false;
+    const update = () => {
+      if (held || !visible || document.hidden) film.pause();
+      else film.play().catch(sync);
+    };
+    button.addEventListener('click', () => {
+      held = !film.paused;
+      if (!held) visible = true;
+      update();
+    });
+    film.addEventListener('play', sync);
+    film.addEventListener('pause', sync);
+    film.after(button);
+    sync();
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.3;
+      update();
+    }, { threshold: 0.3 }).observe(film);
   }
 }

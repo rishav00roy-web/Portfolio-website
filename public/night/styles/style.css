@@ -1265,3 +1265,39 @@ footer a {
   .links .visit svg { display: none; }
   .links .visit:first-child { min-height: 44px; padding-inline: 9px; }
 }
+
+/* Silent case films can be held on any frame, including by keyboard. */
+.screen:has(.film-control) { display: grid; position: relative; grid-template-columns: minmax(0, 1fr); }
+.screen:has(.film-control) video, .film-control { grid-area: 1 / 1; }
+.film-control {
+  position: relative;
+  place-self: end start;
+  margin: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: white;
+  background: #0d1022e8;
+  border: 1px solid #ffffff70;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.film-control::before {
+  content: '';
+  width: 14px;
+  height: 16px;
+  box-sizing: border-box;
+  border-inline: 5px solid;
+}
+.film-control.paused::before {
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  border-left: 14px solid;
+  border-right: 0;
+  margin-left: 3px;
+}
+.film-control:is(:hover, :focus-visible) { background: var(--key); }

@@ -175,16 +175,10 @@
   object-fit: cover;
   transition: transform 0.5s var(--out);
 }
-/* no picture to show: the name stands in for it */
-.thumb i {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 8px;
-  color: var(--night);
-  font: 400 clamp(30px, 2.9vw, 54px) / 0.86 var(--display);
-  text-align: center;
+.thumb:has(.object) {
+  background: color-mix(in srgb, var(--light) 15%, var(--night));
 }
+.thumb img.object { object-fit: contain; }
 .text {
   display: grid;
   gap: 3px;
@@ -238,7 +232,59 @@
 @media (max-width: 560px) {
   .shelf li a { grid-template-columns: 32% minmax(0, 1fr); gap: 14px; }
   .shelf ul { gap: 23px; }
-  .thumb i { padding: 3px; font-size: clamp(19px, 6vw, 28px); }
   .text b { font-size: 18px; }
   .text span { font-size: 16px; }
+}
+
+/* Each written project gets a tiny object from the desk. */
+.case .case-top {
+  position: relative;
+  gap: clamp(14px, 1.6vw, 26px);
+  padding-right: 33vw;
+}
+.case-top h1 { text-wrap: balance; }
+.case .case-top h1 { font-size: clamp(68px, 9.5vw, 176px); }
+.edition {
+  font: 650 17px/1.3 var(--text);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--light) 76%, white);
+}
+.edition img {
+  position: absolute;
+  width: min(22vw, 90%, 340px);
+  height: 88%;
+  right: var(--gut);
+  top: 6%;
+  object-fit: contain;
+}
+.case-top + .case-body { border-top: 1px solid #ffffff24; }
+.case-body .prose h2, .after-next span { color: color-mix(in srgb, var(--light) 68%, white); }
+.shelf + .shelf { border-top: 1px solid #ffffff24; }
+.shelf a:is(:hover, :focus-visible) .text b { color: color-mix(in srgb, var(--light) 65%, white); }
+@media (max-width: 860px) {
+  .case .case-top {
+    padding: 18px var(--gut) 28px;
+    gap: 14px;
+  }
+  .case .case-top h1 { font-size: clamp(52px, 16vw, 104px); }
+  .edition { display: flex; align-items: center; gap: 16px; }
+  .edition img {
+    position: static;
+    width: clamp(70px, 19vw, 104px);
+    height: auto;
+    margin-left: -5px;
+  }
+  .case-body { padding-top: 38px; gap: 30px; }
+  .case aside dl { gap: 14px; }
+  .case .prose h2 { font-size: clamp(40px, 10vw, 64px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edition img { animation: place-object 660ms var(--out) both; }
+  .case .screen { animation: lift-screen 540ms var(--out) both; }
+  @keyframes place-object {
+    from { transform: translateY(-15px) rotate(-6deg); }
+    72% { transform: translateY(2px) rotate(1deg); }
+    to { transform: none; }
+  }
+  @keyframes lift-screen { from { transform: translateY(14px); } }
 }

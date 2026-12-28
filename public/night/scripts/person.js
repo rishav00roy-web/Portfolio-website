@@ -222,7 +222,13 @@ export function createPerson(parts, beat = 0) {
       const phase = (waveTime % 3.8) / 1.55;
       const gesture = phase < 1 ? Math.sin(phase * Math.PI) ** 2 : 0;
       armR[2] = wave * gesture * Math.sin(phase * Math.PI * 5) * 0.32;
-      head[2] = -wave * gesture * 0.045;
+      // The salute ends with a small nod. Relax the shoulder during the pause.
+      const settle = ease(clamp((phase - 0.84) * 3)) * ease(clamp((2.45 - phase) * 3)) * wave;
+      armR[2] += settle * 1.98;
+      armR[0] += settle * 0.34;
+      back[2] += wave * gesture * 0.038;
+      head[2] = -wave * gesture * 0.085;
+      head[0] += wave * Math.sin(Math.PI * clamp((phase - 0.7) * 2)) * 0.105;
     } else if (pose === 'listen') {
       head[0] = Math.sin(t * 0.8) * 0.02;
       head[1] = Math.sin(t * 0.5) * 0.06;
@@ -237,6 +243,8 @@ export function createPerson(parts, beat = 0) {
     if (gait < 0.002) return;
     // arms trail the legs a little, shoulders turn against the hips and the head stays level
     const swing = Math.sin(stride) * gait;
+    // Shift the weight to the planted shoe before the opposite shoulder swings.
+    hips.position.x = 0.39 * Math.cos(stride - 0.18) * gait;
     const trail = Math.sin(stride - 0.35) * gait;
     legR[0] += swing * 0.49;
     legL[0] -= swing * 0.49;
@@ -324,15 +332,23 @@ export function createPerson(parts, beat = 0) {
         }
       }
       hipHeight = inFlight ? mix(SEAT, FEET, ease(vault)) : mix(hipHeight, target.y0, k);
+      const reach = inFlight ? Math.sin(vault * Math.PI) : 0;
       vault = null;
       gait = mix(gait, pose === 'walk' ? 1 : 0, k);
       wave = mix(wave, pose === 'wave' || pose === 'hello' ? 1 : 0, k);
-      waveTime += dt;
+      if (!still) waveTime += dt;
       landing = Math.min(1, landing + dt);
       const rebound = Math.sin(landing * 22) * Math.exp(-landing * 9);
       life(t);
       extra.spine[0] += crouch * 0.19 + rebound * 0.1;
-      extra.head[0] -= crouch * 0.12;
+      // Lead with one knee over the desk, then let the hands follow the landing.
+      extra.legR[0] -= reach * 0.32;
+      extra.legL[0] += reach * 0.18;
+      extra.armR[2] -= reach * 0.21;
+      extra.armL[2] -= reach * 0.16;
+      extra.head[0] += rebound * 0.18 - crouch * 0.12;
+      extra.armR[0] -= rebound * 0.34;
+      extra.armL[0] -= rebound * 0.34;
       extra.armR[0] += crouch * 0.32;
       extra.armL[0] += crouch * 0.32;
       for (const j of JOINTS) {
@@ -360,10 +376,10 @@ export function createPerson(parts, beat = 0) {
       neck.rotation.x -= gaze.y * 0.22;
 
       if (t > blinkAt + 0.13) blinkAt = t + 1.6 + Math.random() * 3.2;
-      const blinking = t > blinkAt;
+      const blink = still ? 0 : Math.sin(Math.PI * clamp((t - blinkAt) / 0.13));
       face.eyes.forEach((eye, i) => {
-        eye.scale.y = blinking ? 0.16 : 1;
-        eye.position.x = (i ? 3 : -3) * U + gaze.x * 0.5;
+        eye.scale.y = 1 - 0.9 * blink;
+        eye.position.x = (i ? 3 : -3) * U + mix(gaze.x, gaze.tx, 0.65) * 0.5;
         eye.position.y = 5.5 * U + gaze.y * 0.3;
       });
       face.smile.visible = HAPPY.has(pose);

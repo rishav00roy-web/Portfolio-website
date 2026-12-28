@@ -160,12 +160,15 @@ function direct({ scene, cam, weak }) {
     model.update(t, progress);
 
     // he stands at the edge of the stand, waves you in, then studies the thing with you
-    me.pose = gone < 0.3 && t % 9 < 5 ? 'wave' : 'stand';
+    // Greet once on arrival, then turn towards the exhibit as the story starts.
+    const present = still ? 0 : ease(span(boot, 2.3, 3.5)) * (1 - ease(span(boot, 5.5, 6.8)));
+    const attention = Math.max(ease(gone), present);
+    me.pose = gone < 0.3 && boot < 2.4 ? 'wave' : 'stand';
     const lift = me.hop(t - cheer, 9);
     me.root.scale.setScalar(tall ? 0.4 : 0.62);
     me.root.position.set(tall ? 20 : -29, -1 + lift, tall ? 38 : 27);
-    me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, ease(gone));
-    me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, gone), 0.1);
+    me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, attention);
+    me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, attention), 0.1 + attention * 0.28);
     me.update(t, still ? 1 : dt);
 
     const rise = ease(span(boot, 0.1, 1.3));
@@ -176,8 +179,9 @@ function direct({ scene, cam, weak }) {
       phone.key = '';
     }
     const far = (tall ? phone.far : Math.max(196, 296 / cam.aspect)) + gone * 10;
+    const arc = still ? 0 : (1 - rise) * (tall ? 13 : 29) + Math.sin(Math.PI * ease(gone)) * 9;
     cam.position.set(
-      (touch ? 0 : pointer.lx * 7) + 12,
+      (touch ? 0 : pointer.lx * 7) + 12 + arc,
       (tall ? 17 + (41 * phone.far) / 236 : 58) - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26,
       far,
     );

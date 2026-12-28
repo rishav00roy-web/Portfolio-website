@@ -86,7 +86,7 @@ function direct({ scene, cam, weak }) {
   scene.background = new T.Color('#0d1022');
   scene.fog = new T.Fog('#0d1022', 150, 380);
 
-  const room = createRoom(scene, weak);
+  const room = createRoom(scene, weak, stage.full);
   const { lights, monitor } = room;
   const me = createRishav();
   const him = createWalker(me, stage.tall ? 9 : 34);
@@ -95,6 +95,7 @@ function direct({ scene, cam, weak }) {
   seat.add(room.chair);
   scene.add(seat, me.root, butterfly.group);
   if (weak) lights.front.shadow.mapSize.set(512, 512);
+  else if (touch && !stage.full) lights.front.shadow.mapSize.set(1024, 1024);
   stage.ready([me.root]);
 
   /* ---------- the page ---------- */
@@ -274,6 +275,7 @@ function direct({ scene, cam, weak }) {
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
   }
 
+  const warmLight = new T.Color(WARM);
   let boot = still ? 9 : 0; // seconds since the lights came on
 
   /* ---------- the opening: the loading screen turns out to be his monitor, and the camera backs out of it ---------- */
@@ -331,7 +333,8 @@ function direct({ scene, cam, weak }) {
     frameOn(stage.tall ? HERO_TALL : VIEW.hero);
     findGlass();
     // a curve: out in front of the glass, then straight into it
-    bend.set(6, 48, 104);
+    // A short crane above the desk, with zero velocity at either end.
+    bend.set(stage.tall ? 5 : 14, stage.tall ? 51 : 55, 104);
     a.copy(from).lerp(bend, e);
     b.copy(bend).lerp(glassFront, e);
     from.copy(a).lerp(b, e);
@@ -345,8 +348,8 @@ function direct({ scene, cam, weak }) {
       const reel = showreel[still ? 0 : Math.floor(t / 10.5) % showreel.length];
       const next = showreel[(Math.floor(t / 10.5) + 1) % showreel.length];
       monitor.show(reel.show);
-      monitor.preload(next.show);
-      wanted.set(reel.light).lerp(light.clone().set(WARM), 0.45);
+      if (!touch || t % 10.5 > 8) monitor.preload(next.show);
+      wanted.set(reel.light).lerp(warmLight, 0.45);
     } else {
       monitor.show(TITLE);
       wanted.set(WARM);
@@ -371,7 +374,9 @@ function direct({ scene, cam, weak }) {
     blendTo(stage.tall ? WORK_TALL : VIEW.list, toList);
     const out = ease(span(dive, 0.54, 1));
     from.lerpVectors(glassFront, a.copy(from), out);
-    from.x += Math.sin(out * Math.PI) * (stage.tall ? 8 : 30);
+    const sweep = Math.sin(out * Math.PI);
+    from.x += sweep * (stage.tall ? 8 : 30);
+    from.y += sweep * (stage.tall ? 3 : 9);
     at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
     shot.fov = mix(GLASS_FOV, shot.fov, out);
     shiftScale(out);
@@ -410,6 +415,10 @@ function direct({ scene, cam, weak }) {
     // look up a little to keep him in the picture while he is in the air
     const phase = jumpPhase();
     const airborne = 4 * phase * (1 - phase);
+    // Arc around the vault. The curve is tied to scroll, including on the way back.
+    const track = Math.sin(Math.PI * glide(phase));
+    from.x += track * (stage.tall ? 5 : 16);
+    from.z += track * (stage.tall ? 6 : 10);
     if (stage.tall) shot.sy -= airborne * 0.33;
     else shot.up -= airborne * 0.37;
     const arriving = 1 - ease(span(dark, 0.5, 1));
@@ -531,6 +540,8 @@ function direct({ scene, cam, weak }) {
 
   function aimGaze(act) {
     if (act === 'work') me.look(0, 0);
+    else if (act === 'hero' && story.dive > 0.01) me.look(-0.85, 0.25);
+    else if (act === 'about' && jump === 'air') me.look(0, 0.38 - jumpPhase() * 1.15);
     else if (act === 'hero' && mood === 'point') me.look(-0.9, 0.2);
     else if (act === 'hero' || jump !== 'seated')
       me.look(-him.yaw * 0.55 + (touch ? 0 : pointer.lx * 0.35), touch ? 0 : -pointer.ly * 0.5);

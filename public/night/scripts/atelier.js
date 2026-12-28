@@ -136,14 +136,17 @@ function direct({ scene, cam, weak }) {
   function moveHim(t, dt, homeX, facing) {
     const { searching } = stumble;
     walkTo(homeX, dt, facing && !searching ? 'wave' : 'stand', facing || searching);
+    // Look into the turn before the feet catch up.
+    const lead = clamp((homeX - him.x) / 6, -1, 1);
     const lift = me.hop(t - hopAt, 9);
     him.z = mix(him.z, him.homeZ, follow(5, dt));
     me.root.position.set(him.x, lift, him.z);
     me.root.rotation.y = him.yaw;
-    me.update(t, still ? 1 : dt);
     const greet = facing && crew.arriving;
     if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + 4)), 0.1);
+    else if (!still && Math.abs(lead) > 0.08) me.look(lead * 0.56, 0.28);
     else me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
+    me.update(t, still ? 1 : dt);
   }
 
   /* ---------- a phone's framing ---------- */
@@ -213,7 +216,7 @@ function direct({ scene, cam, weak }) {
 
     /* camera: straight on to the wall, easing back between screens */
     const opening = 1 - ease(clamp(at)); // 1 at the sign
-    const between = Math.sin((rest(at) % 1) * Math.PI) * (1 - outside);
+    const between = still ? 0 : Math.sin((rest(at) % 1) * Math.PI) ** 2 * (1 - outside);
     if (tall) fitPhone();
     const far =
       (tall
@@ -221,7 +224,7 @@ function direct({ scene, cam, weak }) {
         : (cam.aspect < 1.35 ? 214 : H < 480 ? 182 : 163) + atEnd * 20) +
       between * 16;
     const drift = touch ? 0 : pointer.lx * 5;
-    cam.position.set(place + drift - heading * 9, 44 - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
+    cam.position.set(place + drift - heading * 9, 44 + between * (tall ? 2 : 6) - (touch ? 0 : pointer.ly * 3) + outside * 4, far);
     lookAt.set(place + drift * 0.3 + heading * 5, 37 + outside * 3, 0);
     const back = 1 - glide(start.left); // 0 at the sign, 1 where the camera belongs
     if (start.left) {
@@ -231,7 +234,7 @@ function direct({ scene, cam, weak }) {
       lookAt.lerp(nearSign.set(place, 52, WALL_Z + 2), 1 - back);
     }
     cam.lookAt(lookAt);
-    cam.rotateZ(heading * -0.006);
+    cam.rotateZ(heading * -0.012 * between);
     // a wide screen sits a little higher at the start, to leave room for names; a phone rises again
     // at the end, to clear the questions
     let lift = tall

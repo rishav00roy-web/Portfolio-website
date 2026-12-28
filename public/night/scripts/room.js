@@ -1,5 +1,6 @@
 /* His room: desk, walls, window, props and every light.
    It has a front side (he faces us) and a back side (we look over his shoulder). */
+import { touch } from './util.js';
 import { box, flat, sculpt, slab } from './voxel.js';
 import { createMonitor } from './monitor.js';
 import { createBot } from './psunk-bot.js';
@@ -141,7 +142,7 @@ function createLights(scene) {
 
 /* ---------- the whole room ---------- */
 
-export function createRoom(scene, weak) {
+export function createRoom(scene, weak, full) {
   const front = new T.Group();
   const rear = new T.Group();
   const desk = createDesk();
@@ -166,7 +167,7 @@ export function createRoom(scene, weak) {
   const { wall: backWall, strip } = createBackWall();
   rear.add(backWall);
 
-  const monitor = createMonitor(weak ? 1 : 1.875);
+  const monitor = createMonitor(weak ? 1 : touch && !full ? 1.25 : 1.875);
   const keyboard = createKeyboard();
   const mat = createMat();
   const mouse = createMouse();

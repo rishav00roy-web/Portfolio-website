@@ -74,12 +74,14 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(fov, 1, 1, 900);
-  const stage = { gl, scene, cam, weak, W: 1, H: 1, V: 1, tall: false };
+  const stage = { gl, scene, cam, weak, full: locked, W: 1, H: 1, V: 1, tall: false };
 
-  let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, touch ? 2.5 : 2);
-  const sharpest = weak ? ratio : Math.min(devicePixelRatio || 1, touch ? 3 : 2);
-  // the picture is never drawn below the screen's own sharpness (or 1.9 dots a point on a phone): shadows give way first
-  const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.9 : 1);
+  // Keep native text and UI. Limit only the 3D backing buffer on touch devices.
+  const mobile = touch && !locked && !weak;
+  let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, mobile ? 2 : touch ? 3 : 2);
+  const sharpest = weak ? ratio : Math.min(devicePixelRatio || 1, mobile ? 2.5 : touch ? 3 : 2);
+  // Shadows give way before sharpness. Large tablets also have a pixel budget below.
+  const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.5 : 1);
   let shadowEvery = 1; // redraw the shadows every so many frames
   let slow = 0; // frames that came late, out of the last hundred or so
   let settling = 90; // frames to wait before judging the speed
@@ -95,8 +97,8 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     if (w === stage.W && h === stage.H && drawnAt === ratio) return;
     Object.assign(stage, { W: w, H: h, tall: matchMedia('(max-aspect-ratio: 19/20)').matches });
     drawnAt = ratio;
-    gl.setPixelRatio(ratio);
-    gl.setSize(w, h, false);
+    const scale = mobile ? Math.min(ratio, Math.sqrt(1800000 / (w * h))) : ratio;
+    gl.setDrawingBufferSize(w, h, scale);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   };
