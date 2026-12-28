@@ -1,4 +1,4 @@
-/* Contact icons: keys like the rest, each with a small profile card above. */
+/* Contact icons: four outlined layers that tilt and fan out, with a profile card above. */
 .social {
   display: flex;
   flex-wrap: wrap;
@@ -22,39 +22,38 @@
   outline-offset: 6px;
 }
 .layers {
-  --lip: 3px;
-  display: grid;
-  place-items: center;
-  height: 50px;
-  border-radius: 6px;
-  background: var(--key);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 calc(-1 * var(--lip)) 0 var(--key-edge),
-    0 10px 20px -8px rgb(4 5 16 / 0.6);
+  display: block;
+  position: relative;
+  height: 100%;
+  transition: transform 0.3s var(--out);
+}
+.layers > * {
+  position: absolute;
+  inset: 0;
   transition:
-    transform 0.14s var(--out),
-    box-shadow 0.14s var(--out),
-    background-color 0.14s ease;
+    transform 0.3s var(--out),
+    opacity 0.3s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
 }
 .layers i {
-  display: none;
+  border: 1px solid rgb(243 244 250 / 0.5);
+  border-radius: 8px;
+  background: rgb(13 16 34 / 0.55);
 }
 .layers svg {
-  width: 22px;
-  height: 22px;
+  width: 100%;
+  height: 100%;
+  padding: max(0px, calc(50% - 11px));
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.social a:active .layers {
-  --lip: 0px;
-  transform: translateY(2px);
 }
 
 /* ---------- the profile card ---------- */
 .card {
   position: absolute;
-  bottom: calc(100% + 16px);
+  bottom: calc(100% + 30px);
   left: 50%;
   display: grid;
   grid-template-columns: 34px 1fr;
@@ -62,6 +61,7 @@
   width: min(288px, calc(100vw - 24px));
   padding: 14px;
   border: 1px solid rgb(255 255 255 / 0.14);
+  border-top: 2px solid var(--accent);
   border-radius: 6px;
   background: #0f1122;
   box-shadow: 0 12px 26px rgb(0 0 0 / 0.5);
@@ -95,7 +95,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 4px;
+  border-radius: 50%;
   background: var(--accent);
   color: #0a0a12;
   font-size: 13px;
@@ -122,27 +122,51 @@
     visibility: visible;
     transform: translate(calc(-50% + var(--shift, 0px)), 0);
   }
-  .social a:hover .layers {
-    --lip: 2px;
-    background: #3a4384;
+  .social a:is(:hover, :focus-visible) .layers {
+    transform: rotate(-35deg) skew(20deg);
   }
+  .social a:is(:hover, :focus-visible) i {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .social a:is(:hover, :focus-visible) i:nth-child(1) {
+    opacity: 0.2;
+  }
+  .social a:is(:hover, :focus-visible) i:nth-child(2) {
+    opacity: 0.4;
+    transform: translate(5px, -5px);
+  }
+  .social a:is(:hover, :focus-visible) i:nth-child(3) {
+    opacity: 0.6;
+    transform: translate(10px, -10px);
+  }
+  .social a:is(:hover, :focus-visible) i:nth-child(4) {
+    opacity: 0.85;
+    transform: translate(15px, -15px);
+  }
+  .social a:is(:hover, :focus-visible) svg {
+    color: #fff;
+    filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 8px var(--accent));
+    transform: translate(15px, -15px);
+  }
+}
+/* touch has no hover, so a press lights the icon instead */
+.social a:active i {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 @media (hover: none), (max-width: 620px) {
   .card {
     display: none;
   }
 }
-@media (max-width: 420px) {
-  .social {
-    gap: 12px;
-  }
-  .social a {
-    width: 47px;
-    height: 47px;
-  }
-}
-
 @media (max-width: 1000px) {
   .social { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 372px); gap: clamp(4px, 1.6vw, 12px); }
   .social a { width: 100%; height: auto; aspect-ratio: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social a:is(:hover, :focus-visible) :is(.layers, i, svg) {
+    transform: none;
+  }
 }
