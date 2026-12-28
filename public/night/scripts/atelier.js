@@ -1,5 +1,5 @@
 /* Atelier director: scrolling walks him along the showroom, one client site at a time. */
-import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch } from './util.js';
+import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch, turnTowards } from './util.js';
 import { scroll, setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SCREEN, SPACING, WALL_Z } from './gallery.js';
@@ -129,17 +129,16 @@ function direct({ scene, cam, weak }) {
     // he turns to look at a screen once he has stopped in front of it
     const idle = facingRoom ? 0 : 2.72;
     const wish = going ? Math.sign(him.speed) * 1.35 : idle;
-    him.yaw = mix(him.yaw, wish, follow(going ? 11 : 6, dt));
+    him.yaw = turnTowards(him.yaw, wish, follow(going ? 11 : 6, dt));
     me.pose = going ? 'walk' : busy;
   }
 
   function moveHim(t, dt, homeX, facing) {
     const { searching } = stumble;
     walkTo(homeX, dt, facing && !searching ? 'wave' : 'stand', facing || searching);
-    const hop = span(t, hopAt, hopAt + 0.62);
-    if (hop > 0 && hop < 1) me.pose = 'jump';
+    const lift = me.hop(t - hopAt, 9);
     him.z = mix(him.z, him.homeZ, follow(5, dt));
-    me.root.position.set(him.x, Math.sin(hop * Math.PI) * 9, him.z);
+    me.root.position.set(him.x, lift, him.z);
     me.root.rotation.y = him.yaw;
     me.update(t, still ? 1 : dt);
     const greet = facing && crew.arriving;

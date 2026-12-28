@@ -21,6 +21,12 @@ export const pictureOf = (id) => `img/${touch ? 'small/' : ''}${id}.webp?v=${EDI
 /** How far to move towards a target this frame; the same feel at any frame rate. */
 export const follow = (rate, dt) => (still ? 1 : 1 - Math.exp(-dt * rate));
 
+/** Interpolate over the shorter arc when someone turns away from the screen. */
+export function turnTowards(angle, target, amount) {
+  const delta = target - angle;
+  return angle + Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
+}
+
 /** Mouse position from -1 to 1, with a smoothed copy in lx and ly. */
 export const pointer = { x: 0, y: 0, lx: 0, ly: 0, movedAt: -9 };
 addEventListener(

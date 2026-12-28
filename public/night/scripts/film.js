@@ -30,6 +30,7 @@ function createFilm(id, small) {
   if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(watch);
   else video.addEventListener('timeupdate', () => (fresh = true));
 
+  let blocked = false;
   let shown = false; // the graphics card holds a frame from this showing
   const film = {
     video,
@@ -38,10 +39,15 @@ function createFilm(id, small) {
       return shown;
     },
     play() {
-      if (playing === film) return;
+      if (playing === film || blocked) return;
       playing?.pause();
       playing = film;
-      video.play().catch(() => (playing = null)); // blocked (battery saver): the still picture stays up
+      video.play().catch((error) => {
+        // A pause while changing screens cancels the old play request. Leave its successor alone.
+        if (playing !== film || error.name === 'AbortError') return;
+        playing = null;
+        blocked = true;
+      });
     },
     pause() {
       if (playing !== film) return;
@@ -51,7 +57,7 @@ function createFilm(id, small) {
     /** Back to the first frame, ready for the next showing. */
     rewind() {
       film.pause();
-      shown = false;
+      shown = blocked = false;
       if (video.currentTime) video.currentTime = 0;
     },
     /** Pass the newest frame to the graphics card. */

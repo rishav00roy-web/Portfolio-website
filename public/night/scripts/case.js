@@ -160,10 +160,10 @@ function direct({ scene, cam, weak }) {
     model.update(t, progress);
 
     // he stands at the edge of the stand, waves you in, then studies the thing with you
-    const hop = span(t, cheer, cheer + 0.6);
-    me.pose = hop > 0 && hop < 1 ? 'jump' : gone < 0.3 && t % 9 < 5 ? 'wave' : 'stand';
+    me.pose = gone < 0.3 && t % 9 < 5 ? 'wave' : 'stand';
+    const lift = me.hop(t - cheer, 9);
     me.root.scale.setScalar(tall ? 0.4 : 0.62);
-    me.root.position.set(tall ? 20 : -29, -1 + Math.sin(hop * Math.PI) * 9, tall ? 38 : 27);
+    me.root.position.set(tall ? 20 : -29, -1 + lift, tall ? 38 : 27);
     me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, ease(gone));
     me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, gone), 0.1);
     me.update(t, still ? 1 : dt);
@@ -175,7 +175,7 @@ function direct({ scene, cam, weak }) {
       scene.fog.far = 460;
       phone.key = '';
     }
-    const far = (tall ? phone.far : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
+    const far = (tall ? phone.far : Math.max(196, 296 / cam.aspect)) + gone * 10;
     cam.position.set(
       (touch ? 0 : pointer.lx * 7) + 12,
       (tall ? 17 + (41 * phone.far) / 236 : 58) - (touch ? 0 : pointer.ly * 4) + (1 - rise) * 26,

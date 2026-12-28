@@ -122,6 +122,15 @@ export function createButterfly() {
       left.rotation.z = beat;
       right.rotation.z = -beat;
       group.position.fromArray(pos);
+      // The flight has inertia in world space. A quick camera move can overtake it.
+      const projected = aim.copy(group.position).project(cam);
+      const limitX = 1 - side * 2;
+      const limitY = 1 - margin * 2;
+      if (Math.abs(projected.x) > limitX || Math.abs(projected.y) > limitY) {
+        projected.x = Math.min(limitX, Math.max(-limitX, projected.x));
+        projected.y = Math.min(limitY, Math.max(-limitY, projected.y));
+        group.position.copy(projected.unproject(cam));
+      }
       group.rotation.set(resting ? 1 : 0.9 * facing, Math.sin(t * 0.7) * (resting ? 0.2 : 0.8), 0);
       group.scale.setScalar(group.scale.x + (size - group.scale.x) * (1 - Math.exp(-dt * 3)));
     },

@@ -1,7 +1,7 @@
 /* The team. When the page opens they walk in one after another, stand by Rishav and go where he goes.
    To add someone: build them like geizel.js, add a line to CREW, and add their name to the .crew list
    in atelier.html (same order). */
-import { $, $$, clamp, follow, mix, still } from './util.js';
+import { $, $$, clamp, follow, mix, still, turnTowards } from './util.js';
 import { createGeizel } from './geizel.js';
 import { createAlim } from './alim.js';
 import { createAshutosh } from './ashutosh.js';
@@ -123,12 +123,11 @@ export function createCrew(scene, size, floorZ) {
         const going = Math.abs(one.speed) > 4;
         const idle = facing || searching ? 0 : -side * 2.72;
         const turn = going ? Math.sign(one.speed) * 1.35 : idle;
-        one.yaw = still ? idle : mix(one.yaw, turn, follow(going ? 11 : 6, dt));
+        one.yaw = still ? idle : turnTowards(one.yaw, turn, follow(going ? 11 : 6, dt));
         const greeting = facing && !searching && (one.since < GREETING || (t + i * 2.3) % 8 < 2.2);
         me.pose = going ? 'walk' : greeting ? 'wave' : 'stand';
-        const hop = clamp((t - hopAt - 0.14 * (i + 1)) / 0.62, 0, 1);
-        if (hop > 0 && hop < 1) me.pose = 'jump';
-        me.root.position.set(one.x, Math.sin(hop * Math.PI) * 9, one.z);
+        const lift = me.hop(t - hopAt - 0.05 * (i + 1), 9);
+        me.root.position.set(one.x, lift, one.z);
         me.root.rotation.y = one.yaw;
         me.update(t, still ? 1 : dt);
         // a glance at Rishav on arrival, then at the visitor or up at the screen

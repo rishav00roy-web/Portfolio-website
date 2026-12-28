@@ -1,7 +1,7 @@
 /* The skeleton everyone here shares: a big head, a small body, and the poses it can take.
    rishav.js and geizel.js each dress it differently. */
 import { flat, fuse, slab } from './voxel.js';
-import { clamp, mix } from './util.js';
+import { clamp, ease, mix, still } from './util.js';
 
 const T = window.THREE;
 /* One cube = U units. Few cubes, so every one has to matter. */
@@ -190,7 +190,12 @@ export function createPerson(parts, beat = 0) {
   let hipHeight = SEAT;
   let stride = 0; // how far through a step he is
   let gait = 0; // 0 standing, 1 walking
-  let squash = 0;
+  let landing = 1;
+  let crouch = 0;
+  let hopping = false;
+  let vault = null;
+  let wave = 0;
+  let waveTime = 0;
   let blinkAt = 2 + beat;
   const now = Object.fromEntries(JOINTS.map((j) => [j, [...POSES.type[j]]]));
   const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -212,9 +217,12 @@ export function createPerson(parts, beat = 0) {
       head[1] = Math.sin(t * 0.6) * 0.05;
       return;
     }
-    if (pose === 'hello' || pose === 'wave') {
-      armR[2] = Math.sin(t * 8) * 0.24;
-      head[2] = Math.sin(t * 2) * 0.03;
+    // Two waves, then a pause. Let the wrist settle before the arm comes down.
+    if (wave > 0.001) {
+      const phase = (waveTime % 3.8) / 1.55;
+      const gesture = phase < 1 ? Math.sin(phase * Math.PI) ** 2 : 0;
+      armR[2] = wave * gesture * Math.sin(phase * Math.PI * 5) * 0.32;
+      head[2] = -wave * gesture * 0.045;
     } else if (pose === 'listen') {
       head[0] = Math.sin(t * 0.8) * 0.02;
       head[1] = Math.sin(t * 0.5) * 0.06;
@@ -230,10 +238,10 @@ export function createPerson(parts, beat = 0) {
     // arms trail the legs a little, shoulders turn against the hips and the head stays level
     const swing = Math.sin(stride) * gait;
     const trail = Math.sin(stride - 0.35) * gait;
-    legR[0] += swing * 0.72;
-    legL[0] -= swing * 0.72;
-    armR[0] -= trail * 0.62;
-    armL[0] += trail * 0.62;
+    legR[0] += swing * 0.49;
+    legL[0] -= swing * 0.49;
+    armR[0] -= trail * 0.44;
+    armL[0] += trail * 0.44;
     back[0] += (0.06 + Math.cos(stride * 2) * 0.012) * gait;
     back[1] += trail * 0.13;
     back[2] += swing * 0.035;
@@ -249,6 +257,8 @@ export function createPerson(parts, beat = 0) {
       return pose;
     },
     set pose(name) {
+      const waving = name === 'wave' || name === 'hello';
+      if (waving && pose !== name) waveTime = 0;
       pose = name;
     },
     /** Jump straight to the current pose, for hidden cuts. */
@@ -256,13 +266,40 @@ export function createPerson(parts, beat = 0) {
       for (const j of JOINTS) now[j] = [...POSES[pose][j]];
       hipHeight = POSES[pose].y0;
       gait = pose === 'walk' ? 1 : 0;
+      hopping = false;
+      landing = 1;
+      wave = crouch = gaze.x = gaze.y = 0;
     },
     /** Move his feet to match the ground he covered. */
     walked(distance) {
-      stride += distance * 0.36;
+      // Limit the phase advance when a scroll jump moves the whole gallery in one frame.
+      stride = (stride + Math.min(distance * 0.33, 0.68)) % (Math.PI * 2);
     },
     land() {
-      squash = 1;
+      if (!still) landing = 0;
+    },
+    // A short wind-up, then a ballistic arc. Use the same motion on the desk and the gallery floor.
+    hop(age, height) {
+      if (still || age < 0) return 0;
+      const flight = clamp((age - 0.105) / 0.49);
+      if (flight >= 1) {
+        if (hopping) this.land();
+        hopping = false;
+        return 0;
+      }
+      hopping = true;
+      crouch = Math.sin(Math.PI * clamp(age / 0.14));
+      if (age > 0.065) pose = 'jump';
+      return height * 4 * flight * (1 - flight);
+    },
+    prepare(amount) {
+      crouch = amount;
+    },
+    // The scroll position controls the whole jump, so pausing or reversing never leaves him mid-pose.
+    vault(phase) {
+      pose = 'jump';
+      vault = phase;
+      crouch = 1 - ease(clamp(phase / 0.12));
     },
     /** -1 to 1 each way. */
     look(x, y) {
@@ -272,21 +309,49 @@ export function createPerson(parts, beat = 0) {
     update(seconds, dt) {
       const t = seconds + beat;
       const target = POSES[pose];
-      const k = 1 - Math.exp(-dt * 9);
-      for (const j of JOINTS) for (let i = 0; i < 3; i++) now[j][i] = mix(now[j][i], target[j][i], k);
-      hipHeight = mix(hipHeight, target.y0, k);
+      const inFlight = vault !== null;
+      const takeOff = inFlight ? ease(clamp(vault / 0.34)) : 0;
+      const touchDown = inFlight ? ease(clamp((vault - 0.66) / 0.34)) : 0;
+      const k = 1 - Math.exp(-dt * 11);
+      // The torso moves before the head. Legs settle sooner so a landing plants both feet.
+      for (const j of JOINTS) {
+        const rate = j.startsWith('leg') ? 17 : j === 'head' ? 8 : 11;
+        const weight = 1 - Math.exp(-dt * rate);
+        for (let i = 0; i < 3; i++) {
+          now[j][i] = inFlight
+            ? mix(mix(POSES.listen[j][i], POSES.jump[j][i], takeOff), STAND[j][i], touchDown)
+            : mix(now[j][i], target[j][i], weight);
+        }
+      }
+      hipHeight = inFlight ? mix(SEAT, FEET, ease(vault)) : mix(hipHeight, target.y0, k);
+      vault = null;
       gait = mix(gait, pose === 'walk' ? 1 : 0, k);
-      squash *= 1 - k;
-
+      wave = mix(wave, pose === 'wave' || pose === 'hello' ? 1 : 0, k);
+      waveTime += dt;
+      landing = Math.min(1, landing + dt);
+      const rebound = Math.sin(landing * 22) * Math.exp(-landing * 9);
       life(t);
+      extra.spine[0] += crouch * 0.19 + rebound * 0.1;
+      extra.head[0] -= crouch * 0.12;
+      extra.armR[0] += crouch * 0.32;
+      extra.armL[0] += crouch * 0.32;
       for (const j of JOINTS) {
         const [a, b, c] = now[j];
         const e = extra[j];
         joints[j].rotation.set(a + e[0], b + e[1], c + e[2]);
       }
-      hips.position.y = hipHeight + Math.abs(Math.cos(stride)) * gait * 1.1;
-      const breath = 1 + Math.sin(t * 2.1) * 0.008 - squash * 0.22;
-      body.scale.set(2 - breath, breath, 2 - breath);
+      // The shoe sticks out further at the toe. Plant the supporting foot and only lift the passing one.
+      const pass = Math.cos(stride);
+      const rise = pass * pass * gait * 1.15;
+      joints.legR.position.y = -0.6 * U + (pass < 0 ? rise : 0);
+      joints.legL.position.y = -0.6 * U + (pass > 0 ? rise : 0);
+      const angle = (pass < 0 ? -1 : 1) * Math.sin(stride) * gait * 0.49;
+      const sole = U * (5.5 * (Math.cos(angle) - 1) + (angle < 0 ? -1.5 : 2.5) * Math.sin(angle));
+      hips.position.y = hipHeight + sole + rise * 0.24;
+      const breath = clamp(1 + Math.sin(t * 2.1) * 0.006 - rebound * 0.07 - crouch * 0.045, 0.95, 1.05);
+      const width = 1 / Math.sqrt(breath);
+      body.scale.set(width, breath, width);
+      crouch = 0;
 
       const g = 1 - Math.exp(-dt * 7);
       gaze.x = mix(gaze.x, gaze.tx, g);

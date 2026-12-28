@@ -40,8 +40,9 @@ export function createWalker(me, x) {
     const wanted = Math.abs(gap) < 0.4 ? 0 : Math.sign(gap) * Math.min(TOP_SPEED, Math.abs(gap) * 3.2);
     him.speed = mix(him.speed, wanted, 1 - Math.exp(-dt * 9));
     if (!wanted && Math.abs(him.speed) < 0.5) him.speed = 0;
-    him.x += him.speed * dt;
-    me.walked(Math.abs(him.speed) * dt);
+    const before = him.x;
+    him.x = clamp(him.x + him.speed * dt, lo, hi);
+    me.walked(Math.abs(him.x - before));
 
     const going = Math.abs(him.speed) > 2.2;
     him.yaw = mix(him.yaw, going ? Math.sign(him.speed) * 1.12 : 0, 1 - Math.exp(-dt * 8));

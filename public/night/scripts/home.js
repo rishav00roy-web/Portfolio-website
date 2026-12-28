@@ -252,13 +252,24 @@ function direct({ scene, cam, weak }) {
     // on a phone the questions end up over the picture, so the camera backs off until he fits above them
     const close = stage.tall && mode === 'contact' ? ease(clamp(1 - top(part.contact) / (stage.H * 0.5))) : 0;
     const short = stage.V < 700 && mode !== 'hero' && act !== 'work' ? 1.16 : 1;
-    if (stage.tall) pull = mix(1, PULL_TALL[mode] * short, loose) + close * 0.75;
-    else if (cam.aspect < 1.35) pull = 1.12;
+    if (stage.tall) {
+      // The camera eases from the chair to the floor without a cut at the midpoint.
+      const distance = act === 'about'
+        ? mix(PULL_TALL.about, PULL_TALL.contact, ease(span(story.walls, 0.32, 0.78)))
+        : PULL_TALL[mode];
+      pull = mix(1, distance * short, loose) + close * 0.75;
+    } else if (cam.aspect < 1.35) pull = 1.12;
+    // A tap sends him up. Ease out just enough to leave space under the navigation.
+    if (act !== 'work' && !still) {
+      const age = t - hopAt;
+      if (age >= 0 && age < 0.72) pull += 0.15 * Math.sin(Math.PI * age / 0.72) ** 2;
+    }
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = shot.fov;
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    const lift = tall ? shot.sy + close * 0.055 : shot.up;
+    const space = act === 'about' ? 0.085 * span(story.walls, 0.28, 0.48) * (1 - close) : 0;
+    const lift = tall ? shot.sy + close * 0.055 - space : shot.up;
     cam.setViewOffset(W, H, tall ? 0 : -shot.sx * W, lift * H, W, H);
   }
 
@@ -388,14 +399,18 @@ function direct({ scene, cam, weak }) {
     return pieces.reduce((best, p) => (off(p) < off(best) ? p : best));
   }
 
+  const takeoff = () => (stage.tall ? 0.5 : 0.29);
+  const jumpPhase = () => still ? +(story.walls > 0) : span(story.walls, takeoff(), takeoff() + 0.32);
+
   function playAbout() {
     const { dark, walls } = story;
     frameOn(VIEW.about);
     blendTo(VIEW.contact, ease(span(walls, 0.05, 0.52)));
     // look up a little to keep him in the picture while he is in the air
-    const airborne = Math.sin(span(walls, 0.26, 0.56) * Math.PI);
-    if (stage.tall) shot.sy -= airborne * 0.2;
-    else shot.up -= airborne * 0.19;
+    const phase = jumpPhase();
+    const airborne = 4 * phase * (1 - phase);
+    if (stage.tall) shot.sy -= airborne * 0.33;
+    else shot.up -= airborne * 0.37;
     const arriving = 1 - ease(span(dark, 0.5, 1));
     from.add(a.set(-26, 10, -16).multiplyScalar(arriving));
     story.level = span(dark, 0.56, 0.74);
@@ -448,18 +463,6 @@ function direct({ scene, cam, weak }) {
     if (overBot(e)) dispatchEvent(new Event('psunk:toggle'));
     else if (overHim(e)) hopAt = performance.now() / 1000;
   });
-  function hop(t) {
-    const u = (t - hopAt) / 0.62;
-    if (u < 0 || u > 1.12) return 0;
-    if (u > 1) {
-      me.land();
-      hopAt = -9;
-      return 0;
-    }
-    me.pose = 'jump';
-    return Math.sin(u * Math.PI) * 13;
-  }
-
   function moveHim(t, dt, act) {
     const body = me.root;
     const [lo, hi] = strip();
@@ -475,10 +478,11 @@ function direct({ scene, cam, weak }) {
 
     if (act === 'hero') {
       const leaving = story.dive > 0.01 || opening.left > 0.05;
-      him.roam(t, dt, lo, hi, leaving ? 'stand' : mood);
-      const out = Math.max(span(story.dive, 0.015, 0.26), span(opening.left, 0.06, 0.72));
+      const reacting = t - hopAt >= 0 && t - hopAt < 0.6;
+      him.roam(t, dt, lo, hi, leaving || reacting ? 'stand' : mood);
+      const out = ease(Math.max(span(story.dive, 0.015, 0.26), span(opening.left, 0.06, 0.72)));
       const exit = out * (stage.tall ? 34 : 62 - him.x);
-      if (out > 0) {
+      if (out > 0 && Math.abs(exit - exitedBy) > 0.002) {
         me.walked(Math.abs(exit - exitedBy));
         me.pose = 'walk';
         him.yaw = mix(him.yaw, exit < exitedBy - 0.01 ? -1.2 : 1.2, follow(10, dt));
@@ -486,35 +490,41 @@ function direct({ scene, cam, weak }) {
       exitedBy = exit;
       body.visible = out < 1;
       body.userData.free = out === 0;
-      body.position.set(him.x + exit, 0.5 + hop(t), WALK_Z);
+      body.position.set(him.x + exit, 0.5 + me.hop(t - hopAt, 13), WALK_Z);
       body.rotation.y = him.yaw;
       return;
     }
 
-    const flight = still ? +(story.walls > 0) : span(story.walls, 0.26, 0.56);
+    const flight = jumpPhase();
     if (act === 'work' || flight === 0) {
+      if (act === 'about' && story.walls > takeoff() - 0.08 && !still) {
+        me.pose = 'listen';
+        me.prepare(ease(span(story.walls, takeoff() - 0.08, takeoff())));
+      }
       jump = 'seated';
       body.position.copy(seat.position);
       body.rotation.y = seat.rotation.y;
       return;
     }
     if (flight < 1) {
-      // up out of the chair, over the desk, and down on our side of it
+      // Follow the same arc in both scroll directions. Keep his feet above the desktop until he clears it.
       const landing = stage.tall ? 0 : 12;
-      const e = ease(flight);
+      if (jump === 'seated') him.placeAt(landing, 3.4);
+      const arc = 4 * flight * (1 - flight);
+      const travel = ease(flight);
       jump = 'air';
-      him.placeAt(landing, 3.4);
-      me.pose = 'jump';
-      body.position.set(landing * e, Math.sin(flight * Math.PI) * 31 + (1 - e) * 11, mix(3, WALK_Z, e));
-      body.rotation.y = mix(0.28, 0, e);
-      body.rotation.x = Math.sin(flight * Math.PI) * -0.12;
+      me.vault(flight);
+      body.position.set(him.x * travel, 0.5 * travel + arc * 36, mix(3, WALK_Z, travel));
+      body.rotation.y = mix(0.28, him.yaw, travel);
+      body.rotation.x = arc * (flight - 0.5) * 0.42;
       return;
     }
     if (jump === 'air') me.land();
     jump = 'landed';
-    him.roam(t, dt, lo, hi);
+    const reacting = t - hopAt >= 0 && t - hopAt < 0.6;
+    him.roam(t, dt, lo, hi, reacting ? 'stand' : null);
     body.userData.free = true;
-    body.position.set(him.x, 0.5 + hop(t), WALK_Z);
+    body.position.set(him.x, 0.5 + me.hop(t - hopAt, 13), WALK_Z);
     body.rotation.y = him.yaw;
   }
 
@@ -619,6 +629,11 @@ function direct({ scene, cam, weak }) {
         y: (tall ? 0.125 : 0.22) + bob * 0.02,
       });
     }
+    if (tall && act === 'about' && !spot.resting) {
+      spot.size = 0.52;
+      spot.x = 0.9;
+      spot.y = 0.16;
+    }
     if (story.dark > 0.2 && story.dark < 0.98 && !still) {
       // down from the monitor, right up to us, round behind his head and out to its usual place
       const u = span(story.dark, 0.2, 0.92);
@@ -650,7 +665,7 @@ function direct({ scene, cam, weak }) {
     }
     if (tall) {
       const onList = span(-list.top, -H * 0.3, H * 0.1) * (1 - span(H - list.bottom, H * 0.55, H * 0.95));
-      over = Math.max(over, onList);
+      over = Math.max(over * (1 - span(story.walls, 0.34, 0.53)), onList);
     }
     // each project's words come up as they reach the middle and go as they leave it
     if (!still)
@@ -739,8 +754,8 @@ function direct({ scene, cam, weak }) {
       me.snap();
       butterfly.jump(); // the camera moved, so it moves with it
     }
-    me.update(t, still ? 1 : dt);
     aimGaze(act);
+    me.update(t, still ? 1 : dt);
     setLights(t, dt, act, mode);
     moveButterfly(t, dt, act, mode);
     shadeText(dt);

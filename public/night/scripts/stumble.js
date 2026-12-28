@@ -1,7 +1,7 @@
 /* Scroll too fast and somebody trips, shouts and gets left behind. The page comes to rest at the next
    site and waits: Blip the butterfly tells you off, one of the others notices, and the lost one comes
    running back. Who falls and who notices is random. */
-import { $, clamp, ease, follow, mix, span, still, touch } from './util.js';
+import { $, clamp, ease, follow, mix, span, still, touch, turnTowards } from './util.js';
 
 const TOO_FAST = touch ? 6 : 2.4; // screens of scroll a second; an ordinary flick of the thumb is 3 or 4
 const FALL = 0.55; // how long the tumble stays in view
@@ -160,7 +160,7 @@ export function createStumble(size, floorZ, { blip, brake, letGo, stopped }) {
       const moved = running ? Math.abs(lost.x - before) : 0;
       me.walked(moved / size);
       me.pose = running && down < 0.35 ? 'walk' : 'fall';
-      lost.yaw = mix(lost.yaw, heading * 1.3, follow(12, dt));
+      lost.yaw = turnTowards(lost.yaw, heading * 1.3, follow(12, dt));
       lost.z = mix(lost.z, crossing ? floorZ - 16 : lost.homeZ, follow(5, dt));
       me.root.position.set(lost.x, down * LYING + bounce, lost.z);
       me.root.rotation.set(down * 1.45, lost.yaw, 0);
