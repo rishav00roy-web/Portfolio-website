@@ -517,9 +517,16 @@ footer {
   #psunk { right: 13px; bottom: calc(13px + env(safe-area-inset-bottom)); }
   .psunk-button .psunk-head { --u: 2.75px; }
   .psunk-label { display: none; }
-  .psunk-button { transition: opacity 0.2s ease; }
-  .reading #psunk:not(.open) { pointer-events: none; }
-  .reading #psunk:not(.open) .psunk-button:not(:focus-visible),
+  .psunk-button { transition: opacity 0.2s ease, translate 0.32s var(--out); }
+  .reading body:not(.paper) #psunk:not(.open) .psunk-button:not(:focus-visible, :active) {
+    translate: 0 calc(21px + env(safe-area-inset-bottom));
+  }
+  .reading body:not(.paper) #psunk:not(.open) .psunk-button::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0 0;
+  }
+  .reading .paper #psunk:not(.open) .psunk-button:not(:focus-visible),
   .menu-open #psunk .psunk-button { opacity: 0; pointer-events: none; }
 }
 

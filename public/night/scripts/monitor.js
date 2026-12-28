@@ -1,6 +1,7 @@
-/* His monitor. The picture dissolves when it changes, then its film plays if it has one. */
+/* His monitor. The outgoing picture turns away in tiles, then its film plays if it has one. */
 import { flat, slab } from './voxel.js';
-import { pictureOf } from './util.js';
+import { drawTiles } from './tiles.js';
+import { pictureOf, still } from './util.js';
 import { filmOf } from './film.js';
 import { crisp } from './frame.js';
 import { createMonitorBack } from './props.js';
@@ -113,11 +114,8 @@ export function createMonitor(detail = 1.875) {
   }
 
   function paintFade(t) {
-    g.drawImage(before, 0, 0, W, H);
-    g.save();
-    g.globalAlpha = fade * fade * (3 - 2 * fade);
     paint(next, t);
-    g.restore();
+    drawTiles(g, before, W, H, fade);
   }
 
   return {
@@ -183,7 +181,7 @@ export function createMonitor(detail = 1.875) {
     update(t, dt, watched) {
       if (next) {
         if (!loaded(next)) return;
-        fade += dt * (next === TITLE ? 3 : 2);
+        fade += still ? 1 : dt * (next === TITLE ? 3 : 2);
         if (fade < 1) paintFade(t);
         else {
           now = next;

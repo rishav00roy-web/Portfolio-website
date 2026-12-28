@@ -1,7 +1,8 @@
 /* Psunk's head, built from real blocks in CSS: the same shape as the robot on the desk, sharp at any size.
    Sizes are in his own pixels (--u); y counts up from the middle of the head. */
 import { FACE, paintFace } from './face.js';
-import { follow, mix, still } from './util.js';
+import { spring } from './spring.js';
+import { still } from './util.js';
 
 const SIDES = ['front', 'left', 'right', 'top', 'under'];
 const PARTS = [
@@ -50,8 +51,8 @@ export function createHead(feeling, rest = -0.42) {
 
   const ink = canvas.getContext('2d');
   let key = '';
-  let yaw = rest;
-  let pitch = 0.2;
+  const angles = [rest, 0.2];
+  const aim = still ? null : spring(angles, [0, 0], 'gaze');
   let before = 0;
   let onScreen = true;
   const draw = (now) => {
@@ -60,9 +61,16 @@ export function createHead(feeling, rest = -0.42) {
     before = t;
     const { mood, gaze } = feeling();
     const think = mood === 'think';
-    const k = follow(7, dt);
-    yaw = mix(yaw, think ? Math.sin(t * 2.6) * 0.5 : rest + gaze.x * 0.55 + Math.sin(t * 0.7) * 0.07, k);
-    pitch = mix(pitch, think ? 0.34 : 0.2 + gaze.y * 0.3, k);
+    const target = [
+      think ? Math.sin(t * 2.6) * 0.5 : rest + gaze.x * 0.55 + Math.sin(t * 0.7) * 0.07,
+      think ? 0.34 : 0.2 + gaze.y * 0.3,
+    ];
+    // Give the eyes a head start. Substep long frames so the head settles consistently.
+    if (aim) {
+      const steps = Math.ceil(dt / 0.016);
+      for (let i = 0; i < steps; i++) aim(target, (2 * dt) / steps);
+    }
+    const [yaw, pitch] = still ? target : angles;
     const nod = mood === 'talk' ? Math.sin(t * 9) * 0.05 : 0;
     const tilt = think ? Math.sin(t * 1.7) * 0.08 : 0;
     turn.style.transform = `rotateX(${(-pitch + nod).toFixed(3)}rad) rotateY(${yaw.toFixed(3)}rad) rotateZ(${tilt.toFixed(3)}rad)`;

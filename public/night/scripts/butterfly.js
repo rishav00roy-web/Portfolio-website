@@ -1,5 +1,6 @@
 /* The butterfly. Its flight is worked out by a small Blood program (native/blood-butterfly). */
 import { flat, sculpt, slab } from './voxel.js';
+import { spring } from './spring.js';
 import { still } from './util.js';
 
 const T = window.THREE;
@@ -16,40 +17,6 @@ const WING = [
   '1....11111..',
   '......111...',
 ];
-
-/** Move `pos` towards a target like a weight on a spring. JavaScript first, Blood once it has loaded. */
-function createFlight(pos, speed) {
-  let step = (target, dt) => {
-    for (let i = 0; i < 3; i++) {
-      speed[i] += ((target[i] - pos[i]) * 15 - speed[i] * 6.2) * dt;
-      pos[i] += speed[i] * dt;
-    }
-  };
-  (async () => {
-    try {
-      const file = await fetch('wasm/butterfly.wasm');
-      const { instance } = await WebAssembly.instantiate(await file.arrayBuffer(), {});
-      const blood = instance.exports;
-      blood.__wasm_call_ctors?.();
-      const at = blood.blood_alloc(16, 16) >>> 0;
-      if (!at) throw new Error('no memory');
-      // the program flies two axes at a time, so depth goes round with itself
-      const fly = (i, j, target, dt) => {
-        new Float32Array(blood.memory.buffer, at, 4).set([pos[i], pos[j], speed[i], speed[j]]);
-        blood.butterfly_fly(at, 4, target[i], target[j], dt);
-        [pos[i], pos[j], speed[i], speed[j]] = new Float32Array(blood.memory.buffer, at, 4);
-      };
-      step = (target, dt) => {
-        fly(0, 1, target, dt);
-        fly(2, 2, target, dt);
-      };
-      document.documentElement.dataset.butterfly = 'blood';
-    } catch {
-      document.documentElement.dataset.butterfly = 'js';
-    }
-  })();
-  return (target, dt) => step(target, dt);
-}
 
 export function createButterfly() {
   const paint = new T.MeshStandardMaterial({
@@ -82,7 +49,7 @@ export function createButterfly() {
 
   const pos = [0, 0, 0];
   const speed = [0, 0, 0];
-  const fly = createFlight(pos, speed);
+  const fly = spring(pos, speed, 'butterfly');
   const aim = new T.Vector3();
   let started = false;
 

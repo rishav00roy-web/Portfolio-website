@@ -1,4 +1,5 @@
-/* The top bar: a row of keys. The key for the part you're reading stays down and lit. On a phone the row folds into one Menu key that opens a full page of links. */
+/* The top bar: a row of keys. The key for the part you're reading stays down and lit, and the light under
+   the row fills up as you read. On a phone the row folds into one Menu key that opens a full page of links. */
 import { $, $$, clamp } from './util.js';
 
 const COLUMNS = 6; // the menu's wall comes down in this many pieces
@@ -41,14 +42,23 @@ export function setupBar(freeze = () => {}) {
   matchMedia('(max-width: 700px)').addEventListener('change', (e) => e.matches || toggle(false));
 
   /* ---------- where you are ---------- */
+  const glow = document.createElement('b');
+  glow.className = 'bar-glow';
+  nav.append(glow);
   const stops = $$('a[href^="#"]', nav).map((link) => ({ link, part: $(link.getAttribute('href')) }));
   let lit = null;
   let lastY = 0;
+  let progress = -1;
 
   return function tick() {
     const end = root.scrollHeight - innerHeight;
     const y = clamp(scrollY, 0, end); // an iPhone pulls past both ends, which is not reading on
     bar.classList.toggle('over', y > 40);
+    const fraction = clamp(y / Math.max(1, end));
+    if (fraction !== progress) {
+      progress = fraction;
+      glow.style.transform = 'scaleX(' + fraction.toFixed(4) + ')';
+    }
     if (Math.abs(y - lastY) < 8 || open) return;
     // the bar steps aside on the way down and comes back on the way up
     const away = y > lastY && y > innerHeight * 0.5;

@@ -17,11 +17,11 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `passage.js` | The tiles that turn over between pages, and the end of the loading screen |
 | `captions.js` | The Atelier words that travel with the wall |
 | `ruler.js` | Where things are on the page, measured once |
-| `monitor.js` | The monitor and its crossfade |
+| `monitor.js` | The monitor and its tile transitions |
 | `frame.js` | Fits the 3D scene between the words on a phone |
 | `career.js` | The career line that fills in as you scroll (GSAP) |
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
-| `butterfly.js` | The butterfly (Blood, with a JavaScript fallback) |
+| `butterfly.js` | The butterfly, sharing the Blood spring in spring.js with the Psunk heads (JavaScript fallback) |
 | `town.js` | The city at night |
 | `film.js` | The short films on the screens (files in `films/`) |
 | `questions.js` | The contact questionnaire that opens WhatsApp |

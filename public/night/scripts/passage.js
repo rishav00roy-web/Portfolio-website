@@ -1,5 +1,5 @@
 /* Going from one page to another. Tiles turn over until they cover the window, carrying the name of where
-   you are going; the next page opens on the same tiles and turns them back once it is ready to be seen. */
+   you are going; the next page wipes in from the right once it is ready to be seen. */
 import { $, clamp, ease, still } from './util.js';
 import { rnd } from './noise.js';
 
@@ -8,7 +8,7 @@ const HOME = { name: 'Rishav Roy', veil: '#2c3372' };
 const ATELIER = { name: 'Atelier Systems', veil: '#e8402f', face: 'Ambon' };
 const WORK = { name: 'Case studies', veil: '#ffcf8f' };
 const COVERING = 620;
-const OPENING = 760;
+const OPENING = 550;
 const PATIENCE = 2600; // longest wait for the next page's picture
 
 /** What the next page is called and its colour, from the link that leads there. */
@@ -72,15 +72,20 @@ function createVeil({ name, veil, face }) {
   const cols = Math.ceil(W / size);
   const rows = Math.ceil(H / size);
 
-  /** `k` runs from 0 (nothing) to 1 (all covered). `way` 1 sweeps in from the left, -1 sweeps away to the right. */
+  /** `k` runs from 0 (nothing) to 1 (all covered). `way` 1 sweeps in from the left, -1 reveals from the right. */
   function draw(k, way) {
+    if (way < 0) {
+      // The arrival starts on a solid veil. Reveal the page from the right.
+      box.style.clipPath = 'inset(0 ' + ((1 - ease(k)) * 100) + '% 0 0)';
+      return;
+    }
     g.clearRect(0, 0, W, H);
     // the tiles differ while they move and settle into one colour, which is what the next page opens on
     const mottled = 0.16 * clamp((1 - k) * 5);
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) {
         const order = (x + y * 0.55) / (cols + rows * 0.55);
-        const late = (way > 0 ? order : 1 - order) * 0.62 + rnd(x, y, 5) * 0.1;
+        const late = order * 0.62 + rnd(x, y, 5) * 0.1;
         const turn = ease(clamp((k * 1.72 - late) / 1));
         if (!turn) continue;
         const wide = size * turn;

@@ -9,7 +9,7 @@
   --hot-edge: #a3241f;
   --on-hot: #180403;
   --key: #2a3160;
-  --key-edge: #141835;
+  --key-edge: #10121c;
   --gut: clamp(18px, 4vw, 72px);
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --display: 'Moonscape', 'Desk Figures', 'Bodoni 72', Didot, serif;
@@ -203,10 +203,12 @@ section {
   height: 44px;
   border-radius: 6px;
   background: url('../img/face.svg?v=3') center / cover;
-  transition: transform 0.14s var(--out);
+  box-shadow: 0 4px 0 var(--hot-edge);
+  transition: transform 0.14s var(--out), box-shadow 0.14s var(--out);
 }
 .mark:active::before {
-  transform: scale(0.95);
+  box-shadow: 0 0 0 var(--hot-edge);
+  transform: translateY(4px);
 }
 /* the tray the keys sit in */
 .bar nav {
@@ -316,13 +318,69 @@ section {
 }
 .key:active,
 .key:hover:active {
-  --lip: 1px;
-  transform: translateY(3px);
+  --lip: 0px;
+  transform: translateY(6px);
 }
 .key:focus-visible {
   outline-offset: 5px;
   border-radius: 6px;
 }
+
+/* A thin reading light under the tray. The individual keys keep their own travel. */
+.bar-glow { display: none; }
+@media (min-width: 701px) {
+  .bar-glow {
+    position: absolute;
+    display: block;
+    inset: auto 9px -2px;
+    height: 2px;
+    background: var(--hot);
+    box-shadow: 0 1px 5px #ff4a3d66;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .bar nav a { position: relative; }
+  .bar nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 16px 8px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s var(--out);
+  }
+  .bar nav a:focus-visible::after { transform: scaleX(1); }
+  .bar nav a[aria-current] { transform: translateY(3px); }
+  .bar nav a:active { transform: translateY(4px); }
+}
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .bar nav a:hover::after { transform: scaleX(1); }
+  .bar nav a:hover:not([aria-current], :active) {
+    --lip: 1px;
+    transform: translateY(2px);
+  }
+}
+/* Keep the hit area under the pointer when a key moves. */
+.key::before, .bar nav a::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0 0;
+}
+@media (max-width: 700px) {
+  .bar nav a::before { display: none; }
+}
+.hero .key.dark {
+  --face: #20264b;
+  --edge: #10142e;
+  border: 1px solid #747da9;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .key.dark:hover { --face: #363f7a; }
+}
+.hero .intro { text-wrap: pretty; font-weight: 550; }
+footer a:focus-visible { background-size: 100% 1.5px; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -353,6 +411,7 @@ section {
   text-shadow: 0 1px 10px var(--night);
 }
 /* the words arrive with the lights, one line after another */
+.hero h1,
 .hero-foot > * {
   transition:
     opacity 0.7s ease,
@@ -378,8 +437,9 @@ section {
   transition: transform 0.95s var(--out) calc(var(--i) * 90ms);
 }
 .js:not(.lit) .word i {
-  transform: translateY(125%);
+  transform: translateY(42%);
 }
+.js:not(.lit) .hero h1,
 .js:not(.lit) .hero-foot > * {
   opacity: 0;
   transform: translateY(18px);
@@ -460,7 +520,7 @@ section {
 }
 :is(.piece, .stop) .visit:first-child:active {
   --lip: 0px;
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.97);
 }
 .flat {
   display: none;
@@ -740,6 +800,8 @@ footer ul {
   gap: 0 28px;
 }
 footer a {
+  background: linear-gradient(currentColor, currentColor) left calc(50% + 0.75em) / 0 1.5px no-repeat;
+  transition: background-size 0.22s var(--out);
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -758,11 +820,13 @@ footer a {
   .bar nav a:last-of-type:not([aria-current]):hover {
     --face: #fff;
   }
-  .mark:hover::before {
-    transform: translateY(-2px);
+  .mark:hover:not(:active)::before {
+    box-shadow: 0 2px 0 var(--hot-edge);
+    transform: translateY(2px);
   }
   .key:hover {
-    --lip: 4px;
+    --lip: 2px;
+    transform: translateY(3px);
     --face: #ff6052;
   }
   .key.dark:hover {
@@ -932,7 +996,7 @@ footer a {
     visibility: hidden;
     pointer-events: none;
     overflow: hidden;
-    transition: visibility 0s 0.32s;
+    transition: visibility 0s 0.42s;
   }
   .menu-open .bar nav {
     visibility: visible;
@@ -950,11 +1014,11 @@ footer a {
     margin-right: -1px;
     background: #171b40;
     transform: translateY(-101%);
-    transition: transform 0.24s var(--out) calc((5 - var(--i)) * 14ms);
+    transition: transform 0.3s var(--out) calc((5 - var(--i)) * 22ms);
   }
   .menu-open .menu-wall i {
     transform: none;
-    transition: transform 0.36s var(--out) calc(var(--i) * 22ms);
+    transition: transform 0.42s var(--out) calc(var(--i) * 34ms);
   }
   .bar nav a,
   .bar nav a:last-of-type,
@@ -998,8 +1062,8 @@ footer a {
     opacity: 1;
     transform: none;
     transition:
-      opacity 0.24s ease calc(110ms + var(--i) * 36ms),
-      transform 0.46s var(--out) calc(110ms + var(--i) * 36ms),
+      opacity 0.24s ease calc(190ms + var(--i) * 45ms),
+      transform 0.46s var(--out) calc(190ms + var(--i) * 45ms),
       color 0.14s ease;
   }
 }
@@ -1067,6 +1131,7 @@ footer a {
     transition-duration: 0.16s !important;
     transition-delay: 0s !important;
   }
+  .js .hero h1,
   .js .word i,
   .js .hero-foot > * {
     transform: none !important;
@@ -1140,7 +1205,7 @@ footer a {
   }
 }
 @media (max-width: 1000px), (max-height: 580px) {
-  .links { gap: 6px 14px; margin-top: 3px; }
+  .links { gap: 8px 16px; margin-top: 8px; }
   :is(.piece, .stop) .visit { gap: 5px; font-size: 16px; }
   :is(.piece, .stop) .visit:first-child { padding-inline: 13px; }
   .acts { gap: 10px; }
