@@ -58,6 +58,18 @@ export function createStumble(size, floorZ, { blip, brake, letGo, stopped }) {
 
   return {
     away: (one) => one === lost,
+    reset() {
+      if (!lost) return;
+      lost.x = lost.goal;
+      lost.speed = 0;
+      lost.me.root.rotation.x = 0;
+      lost.me.root.visible = true;
+      lost = null;
+      ready = REST;
+      say(null);
+      go('');
+      letGo();
+    },
     /** While they wonder where somebody is, they look around instead of at the screen. */
     get searching() {
       return phase === 'scold' || phase === 'ask' || phase === 'run';

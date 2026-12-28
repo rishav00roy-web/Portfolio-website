@@ -120,8 +120,8 @@ function direct({ scene, cam, weak }) {
 
   function walkTo(x, dt, busy, facingRoom) {
     const before = him.x;
-    if (still || Math.abs(x - him.x) > SPACING * 2.6) him.x = x;
-    else him.x = mix(him.x, x, follow(3.4, dt));
+    if (still) him.x = x;
+    else him.x = x + clamp((him.x - x) * (1 - follow(5, dt)), -6, 6);
     const moved = him.x - before;
     him.speed = mix(him.speed, moved / Math.max(dt, 0.001), follow(12, dt));
     me.walked(Math.abs(moved) / SIZE);
@@ -159,24 +159,26 @@ function direct({ scene, cam, weak }) {
     if (key === phone.key) return;
     const near = Math.tan((cam.fov * Math.PI) / 360) * (W / H);
     phone.key = key;
+    phone.height = V;
     // full width if there is room for the team above the words, a little less if not
+    const space = Math.max(160, V - Math.max(...stops.map((el) => el.querySelector('.copy').offsetHeight)) - V * 0.04 - 22);
     const stand = fitBetween({ from: [0, 44, 200], at: [0, 37, 0], fov: cam.fov }, stage, {
       high: [0, SCREEN.y + SCREEN.h / 2 + 6, 0],
       low: [0, 0, WALK_Z],
       top: 20,
-      bottom: V * 0.55,
+      bottom: Math.min(V * 0.61, space),
     });
     phone.far = Math.max(190, 41.5 / near, 200 * stand.pull);
     const from = (distance) => ({ from: [0, 44, distance], at: [0, 37, 0], fov: cam.fov });
-    phone.lift = liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 22 + Math.max(0, V - 640) * 0.24);
+    phone.lift = liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 20 + Math.max(0, space - V * 0.61) * 0.5);
     const fit = fitBetween(from(200), stage, {
       high: [0, 69, 0],
       low: [0, 0, WALK_Z],
       top: 78,
-      bottom: restingTop(title) + 2,
+      bottom: restingTop(title) - 18,
     });
-    phone.signFar = 200 * fit.pull;
-    phone.signLift = fit.lift;
+    phone.signFar = Math.max(200 * fit.pull, 41.5 / near);
+    phone.signLift = liftTo(from(phone.signFar), stage, [0, 0, WALK_Z], restingTop(title) - 18);
   }
 
   function draw(now, dt, seconds) {
@@ -198,6 +200,13 @@ function direct({ scene, cam, weak }) {
     const atEnd = clamp(1 - where(contact).top / (H * 0.8));
     const aim = mix(rest(at) * SPACING, gallery.endX, outside);
     if (place === null) him.x = place = aim;
+    const skip = Math.abs(aim - place) > SPACING * 2.5;
+    if (skip || at < 0.15 || outside > 0.3) stumble.reset();
+    if (skip) {
+      place = aim;
+      heading = 0;
+      butterfly.jump();
+    }
     const from = place;
     place = still ? aim : mix(place, aim, follow(7, dt));
     const pace = (place - from) / Math.max(dt, 0.001);
@@ -226,16 +235,21 @@ function direct({ scene, cam, weak }) {
     cam.rotateZ(heading * -0.006);
     // a wide screen sits a little higher at the start, to leave room for names; a phone rises again
     // at the end, to clear the questions
-    const lift = tall
-      ? mix(mix(phone.lift, phone.signLift, opening), 0.38, outside) + atEnd * 0.17
+    let lift = tall
+      ? mix(mix(phone.lift, phone.signLift, opening), 0.27, outside) + atEnd * 0.025
       : opening * 0.055 + atEnd * 0.05;
+    if (tall && atEnd > 0) {
+      // The form grows as answers wrap. Keep the team above the first line of the heading.
+      const gap = where(contact).top + phone.height * 0.42 - 22;
+      lift += atEnd * clamp(0.42 - gap / H, 0, 0.17);
+    }
     const centred = (H - innerHeight) / 2 / H;
     cam.setViewOffset(W, H, tall ? 0 : -W * 0.19 * back, mix(centred, lift, back) * H, W, H);
 
     /* him */
     const facing = at < 0.4 || outside > 0.9;
     // he shuffles over so the group stays centred
-    const lean = tall ? 0.85 : 1 - outside * 0.15;
+    const lean = tall ? 0.85 : Math.min(1, (0.68 * W) / H) - outside * 0.08;
     middle = mix(middle, crew.middle * lean, still ? 1 : follow(3, dt));
     const homeX = place - middle + (tall ? 0 : 2 + outside * 4);
     him.goal = homeX;
@@ -272,6 +286,12 @@ function direct({ scene, cam, weak }) {
       },
       allowed: at > 0.2 && outside < 0.2 && scroll.byHand && now > scroll.jumpingUntil,
     });
+    // A running or fallen teammate can pass behind the copy. Keep the reading column clear.
+    for (const one of [him, ...crew.people]) {
+      if (one.state === 'waiting') continue;
+      const clearance = W <= 1100 ? 0.42 : 0.55;
+      one.me.root.visible = tall || one.x - place > -halfView * clearance + 8;
+    }
     gallery.pool.position.set(homeX, 0.15, WALK_Z);
 
     /* light */
@@ -326,7 +346,7 @@ function direct({ scene, cam, weak }) {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     stumble.follow(cam, stage);
-    crew.label(t, cam, stage, at < 0.35);
+    crew.label(t, cam, stage, at < 0.15 && Math.abs(heading) < 0.15);
     stage.render(seconds);
   }
 

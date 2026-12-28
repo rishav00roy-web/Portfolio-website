@@ -17,7 +17,7 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `passage.js` | The tiles that turn over between pages, and the end of the loading screen |
 | `captions.js` | The Atelier words that travel with the wall |
 | `ruler.js` | Where things are on the page, measured once |
-| `monitor.js` | The monitor and its tile flip |
+| `monitor.js` | The monitor and its crossfade |
 | `frame.js` | Fits the 3D scene between the words on a phone |
 | `career.js` | The career line that fills in as you scroll (GSAP) |
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
@@ -42,10 +42,10 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 
 ## Common edits
 
-- Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1920x1080 picture to `img/`,
+- Add a site to Atelier: copy an `<article class="stop">` in `atelier.html`, add a 1440x810 picture to `img/`,
   and set `data-show` (picture name) and `data-light` (room colour).
-- Add a film for a site: put a 1920x1080 mp4 in `films/` and a 1280x720 copy in `films/small/`, both named like its
-  picture. The pictures (`img/`, and 1280 wide in `img/small/`) must be the film's first frame, and the film should end
+- Add a film for a site: put a 1440x810 mp4 in `films/` and a 832x468 copy in `films/small/`, both named like its
+  picture. The pictures (`img/`, and 832 wide in `img/small/`) must be the film's first frame, and the film should end
   where it begins, or you will see a jump. When you replace one, raise `EDITION` in `util.js`, `cases.py` and
   `build.mjs` so nobody is shown the old one.
 - Sites on their own domain go first, `vercel.app` ones last.

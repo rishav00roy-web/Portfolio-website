@@ -93,7 +93,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     const w = root.clientWidth;
     const h = canvas.clientHeight;
     if (w === stage.W && h === stage.H && drawnAt === ratio) return;
-    Object.assign(stage, { W: w, H: h, tall: w / h < 0.95 });
+    Object.assign(stage, { W: w, H: h, tall: matchMedia('(max-aspect-ratio: 19/20)').matches });
     drawnAt = ratio;
     gl.setPixelRatio(ratio);
     gl.setSize(w, h, false);

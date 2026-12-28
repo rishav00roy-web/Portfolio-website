@@ -141,3 +141,8 @@
     height: 47px;
   }
 }
+
+@media (max-width: 1000px) {
+  .social { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 372px); gap: clamp(4px, 1.6vw, 12px); }
+  .social a { width: 100%; height: auto; aspect-ratio: 1; }
+}

@@ -97,6 +97,11 @@ export function createButterfly() {
     update(t, dt, cam, { x, y, far, size, resting = false, facing = 1 }) {
       cam.updateMatrixWorld();
       cam.updateProjectionMatrix();
+      // Keep the full wingspan visible, including on tall screens and after rotation.
+      const margin = Math.min(0.16, (size * 6.5) / (far * Math.tan(cam.fov * Math.PI / 360) * 2));
+      const side = Math.min(0.28, margin / cam.aspect);
+      x = Math.min(1 - side, Math.max(side, x));
+      y = Math.min(1 - margin, Math.max(margin, y));
       aim
         .set(x * 2 - 1, 1 - y * 2, 0.5)
         .unproject(cam)

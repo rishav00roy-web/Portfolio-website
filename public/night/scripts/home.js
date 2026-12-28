@@ -15,7 +15,7 @@ import { TITLE } from './monitor.js';
 import { leaveThrough } from './cover.js';
 import { createRuler } from './ruler.js';
 import { setupCareer } from './career.js';
-import { fitBetween, liftTo, restingTop } from './frame.js';
+import { fitBetween, restingTop } from './frame.js';
 
 const T = window.THREE;
 
@@ -58,7 +58,7 @@ const VIEW = {
 /** The same view on a phone: `sy` and the distance are worked out by `fitPhone`. */
 const HERO_TALL = { ...VIEW.hero };
 /** On a phone the monitor is seen nearly head on, so a site fills the width of the screen. */
-const WORK_TALL = { from: [13, 47, -52], at: [0.5, 40, 32], fov: 58, sx: 0, sy: 0.195, up: 0 };
+const WORK_TALL = { from: [13, 47, -52], at: [0.5, 40, 32], fov: 48, sx: 0, sy: 0.195, up: 0 };
 /** On a phone the camera stands further back. */
 const PULL_TALL = {
   hero: 1.3,
@@ -191,7 +191,7 @@ function direct({ scene, cam, weak }) {
   let fitted = '';
   /** On a phone he stands on his own name, below the bar, whatever the screen's height. */
   function fitPhone() {
-    stage.V = hero.offsetHeight;
+    stage.V = Math.min(hero.offsetHeight, stage.H);
     const { W, H, V, tall } = stage;
     const key = `${W} ${H} ${V} ${title.offsetTop}`;
     if (!tall || key === fitted) return;
@@ -199,14 +199,16 @@ function direct({ scene, cam, weak }) {
     const fit = fitBetween(HERO_TALL, stage, {
       high: [9, 47, WALK_Z],
       low: [9, 0, WALK_Z],
-      top: 78,
-      bottom: restingTop(title) + title.offsetHeight * 0.12,
+      top: 90,
+      bottom: Math.min(restingTop(title) - 12, 90 + W * 0.86),
     });
     PULL_TALL.hero = fit.pull;
     HERO_TALL.sy = fit.lift;
-    monitor.glass.updateWorldMatrix(true, false);
-    monitor.glass.getWorldPosition(glassAt);
-    WORK_TALL.sy = liftTo(WORK_TALL, stage, [glassAt.x, glassAt.y + 16, glassAt.z], 26 + Math.max(0, V - 700) * 0.3);
+    // Reserve space for the tallest caption, even on short phones with wrapped links.
+    const room = Math.max(120, V - Math.max(...words.map((word) => word.offsetHeight)) - 22);
+    const scale = Math.min(W / 53, (room - 24) / 33);
+    WORK_TALL.sy = 0.5 - (room + 12) / (2 * H);
+    WORK_TALL.distance = H / (2 * scale * Math.tan((WORK_TALL.fov * Math.PI) / 360));
   }
   const from = new T.Vector3();
   const at = new T.Vector3();
@@ -328,8 +330,8 @@ function direct({ scene, cam, weak }) {
     // the monitor runs his reel until you scroll, then types the word
     if (opening.left > 0.5) wanted.set('#8fa4ff');
     else if (dive < 0.012) {
-      const reel = showreel[still ? 0 : Math.floor(t / 4.2) % showreel.length];
-      const next = showreel[(Math.floor(t / 4.2) + 1) % showreel.length];
+      const reel = showreel[still ? 0 : Math.floor(t / 10.5) % showreel.length];
+      const next = showreel[(Math.floor(t / 10.5) + 1) % showreel.length];
       monitor.show(reel.show);
       monitor.preload(next.show);
       wanted.set(reel.light).lerp(light.clone().set(WARM), 0.45);
@@ -346,9 +348,15 @@ function direct({ scene, cam, weak }) {
   function playWork(inList) {
     const { dive, dark } = story;
     const toList = still ? +inList : ease(span(stage.H - top(part.more), stage.H * 0.1, stage.H));
+    // The monitor changes position when the desk turns. Only measure it on this side.
+    findGlass();
+    if (stage.tall) {
+      const { x, y, z } = glassAt;
+      WORK_TALL.at = [x, y, z];
+      WORK_TALL.from = [x + 6, y + 4, z - WORK_TALL.distance];
+    }
     frameOn(stage.tall ? WORK_TALL : VIEW.work);
     blendTo(stage.tall ? WORK_TALL : VIEW.list, toList);
-    findGlass();
     const out = ease(span(dive, 0.54, 1));
     from.lerpVectors(glassFront, a.copy(from), out);
     from.x += Math.sin(out * Math.PI) * (stage.tall ? 8 : 30);
@@ -372,7 +380,7 @@ function direct({ scene, cam, weak }) {
   }
   const showing = (id) => [...pieces, ...listed].find((x) => x.dataset.show === id);
   function nearestPiece() {
-    const middle = stage.H * (stage.tall ? 0.72 : 0.5); // on a phone the words sit low
+    const middle = stage.tall ? stage.V * 0.68 : stage.H * 0.5; // on a phone the words sit low
     const off = (p) => {
       const r = where(p);
       return Math.abs(r.top + r.height / 2 - middle);
@@ -402,9 +410,9 @@ function direct({ scene, cam, weak }) {
   /* ---------- Rishav ---------- */
   // on a wide screen he keeps to the right, so the monitor and the PC stay in view
   const strip = () => {
-    if (stage.tall) return playing === 'hero' ? [4, 14] : [-7, 7];
+    if (stage.tall) return playing === 'hero' ? [8, 14] : [-5, 5];
     if (cam.aspect < 1.5) return playing === 'hero' ? [18, 26] : [6, 15];
-    return playing === 'hero' ? [34, 44] : [6, 26];
+    return playing === 'hero' ? [29, 36] : [6, 19];
   };
   let exitedBy = 0; // how far he has walked out of the hero
   let jump = 'seated';
@@ -603,7 +611,7 @@ function direct({ scene, cam, weak }) {
     } else if (mode === 'hero') {
       Object.assign(spot, {
         x: (tall ? 0.86 : 0.93) + sway * 0.012,
-        y: (tall ? 0.2 : 0.2) + bob * 0.02,
+        y: (tall ? 0.2 : Math.max(0.2, 98 / H)) + bob * 0.02,
       });
     } else {
       Object.assign(spot, {
@@ -631,11 +639,15 @@ function direct({ scene, cam, weak }) {
   /* ---------- text ---------- */
   /** Long text gets a calmer picture behind it. */
   function shadeText(dt) {
-    const { H, tall } = stage;
+    const { tall } = stage;
+    const H = tall ? stage.V : stage.H;
     const about = where(part.about);
     const list = where(part.more);
     let over = span(-about.top, -H * 0.15, H * 0.25);
     over *= 1 - span(H - about.bottom, H * (tall ? 0.5 : 0.15), H * (tall ? 0.95 : 0.7));
+    if (!tall && playing === 'work') {
+      over = Math.max(over, span(story.dive, 0.81, 1) * (1 - span(story.dark, 0, 0.3)) * 0.74);
+    }
     if (tall) {
       const onList = span(-list.top, -H * 0.3, H * 0.1) * (1 - span(H - list.bottom, H * 0.55, H * 0.95));
       over = Math.max(over, onList);
@@ -649,12 +661,12 @@ function direct({ scene, cam, weak }) {
         // on a phone they stay put under the monitor, then clear out before they would reach it
         const k = tall
           ? ease(Math.max(span(H - r.bottom, H * 0.01, H * 0.17), 1 - span(H - r.top, H * 0.16, H * 0.42)))
-          : ease(span(Math.abs(off), 0.2, 0.52));
+          : ease(span(Math.abs(off), 0.28, 0.55));
         words[i].style.opacity = (1 - k).toFixed(3);
         words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
       });
     dim = mix(dim, over, follow(8, dt));
-    shade.style.opacity = (dim * (tall ? 1 : 0.85)).toFixed(3);
+    shade.style.opacity = (dim * (tall ? 1 : 0.98)).toFixed(3);
     hero.style.opacity = (1 - span(story.dive, 0.05, 0.17)).toFixed(3);
     hero.style.visibility = story.dive > 0.18 && story.dive < 1 ? 'hidden' : '';
   }

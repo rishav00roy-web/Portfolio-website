@@ -357,13 +357,13 @@
   background: #3a4172;
   color: #aab0da;
 }
-@media (max-width: 860px) {
+@media (max-aspect-ratio: 19/20) {
   /* room for the button under the first view and the last one */
   .hero {
-    padding-bottom: 88px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
   .contact {
-    padding-bottom: 88px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
   footer {
     padding-right: 0;
@@ -391,13 +391,7 @@
   .paper .psunk-label {
     display: none;
   }
-  /* while you read he ducks, and only his eyes stay up */
-  .psunk-button {
-    transition: transform 0.36s var(--out);
-  }
-  .reading #psunk:not(.open) .psunk-button:not(:focus-visible) {
-    transform: translateY(calc(44px + env(safe-area-inset-bottom)));
-  }
+
 }
 .flat3 #psunk,
 .paper #psunk {
@@ -516,4 +510,32 @@ footer {
 }
 .case footer {
   padding-right: calc(var(--gut) + 96px);
+}
+
+/* Bring the whole robot back with the navigation. */
+@media (max-width: 1024px), (max-height: 580px), (pointer: coarse) {
+  #psunk { right: 13px; bottom: calc(13px + env(safe-area-inset-bottom)); }
+  .psunk-button .psunk-head { --u: 2.75px; }
+  .psunk-label { display: none; }
+  .psunk-button { transition: opacity 0.2s ease; }
+  .reading #psunk:not(.open) { pointer-events: none; }
+  .reading #psunk:not(.open) .psunk-button:not(:focus-visible),
+  .menu-open #psunk .psunk-button { opacity: 0; pointer-events: none; }
+}
+
+/* The article index has no empty corner for a floating button. Dock it beside the menu. */
+@media (max-width: 1024px) {
+  .paper #psunk:not(.open) { position: absolute; top: 14px; bottom: auto; right: 55%; }
+}
+@media (max-width: 700px) {
+  .paper #psunk:not(.open) { top: 11px; right: calc(var(--gut) + 116px); }
+  .paper .psunk-button .psunk-head { --u: 2.5px; }
+  .paper .psunk-button { min-height: 44px; }
+}
+@media (max-width: 374px) {
+  .paper .bar .mark { font-size: 0; }
+}
+@media (max-height: 520px) {
+  .open .psunk-button { visibility: hidden; }
+  .open .psunk-panel { bottom: 0; height: calc(100dvh - 28px - env(safe-area-inset-bottom)); }
 }

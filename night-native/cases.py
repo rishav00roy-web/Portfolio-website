@@ -2,7 +2,7 @@
 import html, sys
 
 ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
-EDITION = 3  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
+EDITION = 4  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 CASES = [
     {
@@ -24,16 +24,16 @@ CASES = [
              'So the button doesn’t decide. The database does, in a single step: give this pickup to this dealer only if it is still open and they’re allowed to see it. Everyone else is told it’s gone.',
              'Regular customers can also ask for the dealer who came last time. That dealer gets a 30 minute head start before the others can see it.'],
             'This is the real rule, with made-up dealers. Press Accept twice.'),
-        'more': [('Being found, and being on the phone',
+        'more': [('How people find a pickup',
             ['A pickup service nobody can find is a hobby. I did the search work myself: a page for rates, one for housing societies, a waste guide, and the facts laid out in the form Google and AI assistants read.',
-             'An app was next. I didn’t build a second product to look after. The Android app is a thin wrapper round Chrome that opens the same site full screen, so a fix on the site is a fix in the app the same minute.']),
+             'Someone looking up the price of old newspapers can start with the rates, estimate what their pile is worth and book a pickup from there.']),
            ('The most private number on the site',
             ['Dealers prove who they are with their Aadhaar number. I didn’t want it sitting in a normal table.',
              'It’s encrypted before it’s saved, in a separate vault that no browser can read. Each time an admin opens one, that gets logged. A second, one-way code stops the same number from signing up twice without anyone having to look at it.']),
            ('What I built and then took out',
             ['I made dealer payouts, with bank and UPI details. Then I deleted all of it. Dealers pay the customer at the door, so there was no reason to hold anyone’s bank account.',
              'I also greyed out phone login until text messages really work, and marked it “Coming soon”. A button that half works is worse than one that waits.'])],
-        'numbers': [('88', 'automated tests on its rules and sums'), ('1', 'Android app, wrapped round Chrome'), ('2', 'languages, down to the error messages'), ('7', 'weeks from the first mockup to here')],
+        'numbers': [('88', 'automated tests on its rules and sums'), ('30', 'minutes for a returning dealer to accept first'), ('2', 'languages, down to the error messages'), ('7', 'weeks from the first mockup to here')],
         'now': ('Where it stands', ['It’s live and has customers. Pickups are open in Jorhat only for now. Next is more dealers in each area, then phone login by text message.']),
         'try': 'Accept a pickup',
     },
@@ -201,7 +201,7 @@ def page(c, nxt):
     facts = '\n'.join(f'            <div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in c['facts'])
     visit = f'\n            <a class="key dark" href="{c["visit"][0]}">{c["visit"][1]}</a>' if c['visit'] else ''
     still = f'img/{c["id"]}.webp?v={EDITION}'
-    media = f'<video src="films/{c["id"]}.mp4?v={EDITION}" poster="{still}" width="1920" height="1080" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
+    media = f'<video src="films/{c["id"]}.mp4?v={EDITION}" poster="{still}" width="1440" height="810" muted loop playsinline preload="none" aria-label="The {e(full)} site, scrolling"></video>'
     caption = f'<figcaption>{c["caption"]}</figcaption>' if c.get('caption') else ''
     more = '\n'.join(f'''      <section class="chapter">
         <div class="copy">

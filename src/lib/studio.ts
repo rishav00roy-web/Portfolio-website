@@ -75,7 +75,7 @@ export const FEATURED_SITE: StudioSite = {
   title: "Abondhu",
   kind: "Scrap pickup platform",
   description:
-    "Doorstep scrap pickup, starting in Jorhat. A verified dealer comes to your door, weighs your scrap and pays on the spot. It is live and has customers. We built the site, the dealer sign-up in English and Assamese, the admin dashboard and the Android app, and did its SEO.",
+    "Doorstep scrap pickup, starting in Jorhat. A verified dealer comes to your door, weighs your scrap and pays on the spot. It is live and has customers. We built the site, the dealer sign-up in English and Assamese and the admin dashboard. We also handled SEO.",
   href: "https://abondhu.com",
   phone: true,
 };

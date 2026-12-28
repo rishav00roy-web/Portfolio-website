@@ -30,6 +30,8 @@ export function createWalker(me, x) {
       me.pose = 'wave';
       return;
     }
+    // A rotation can put the previous walking strip entirely outside the frame.
+    him.x = clamp(him.x, lo, hi);
     const led = mood ? false : chooseGoal(t, dt, lo, hi);
     if (mood) him.goal = him.x;
     him.goal = clamp(him.goal, lo, hi);

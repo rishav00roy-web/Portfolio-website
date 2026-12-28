@@ -88,7 +88,6 @@
   margin-top: 26px;
 }
 @media (max-width: 350px) {
-  .atelier .mark,
   html:not(.flat3) .crew {
     visibility: hidden;
   }
@@ -354,7 +353,7 @@ html.js:not(.flat3) .stop .copy {
   padding-bottom: 22px;
 }
 
-@media (max-width: 860px) {
+@media (max-aspect-ratio: 19/20) {
   .atelier h1 br {
     display: inline;
   }
@@ -454,4 +453,40 @@ html.booting:has(.atelier):not(.flat3)::after {
   height: calc(var(--wide) * 0.814);
   background: linear-gradient(0deg, #ff6a55 calc(var(--loaded, 0) / 12 * 100%), #2b2344 0);
   mask: url('../img/atelier-mark.webp') center / 100% 100% no-repeat;
+}
+
+@media (aspect-ratio > 19/20) and (max-width: 1100px) {
+  .atelier .stop .copy { width: 41vw; }
+  .atelier .intro { max-width: 43vw; }
+  .atelier .hero h1 { font-size: min(11vw, 15svh); }
+  .atelier .hero h1 br { display: inline; }
+  .atelier .hero-foot { margin-top: 16px; gap: 12px; }
+}
+@media (aspect-ratio > 19/20) and (max-height: 580px) {
+  .atelier .hero h1 { font-size: min(11vw, 14svh); }
+  .atelier .hero-foot { margin-top: 10px; gap: 10px; }
+  .atelier .intro { font-size: 16px; }
+  .atelier .stop h3 { font-size: min(5.5vw, 10svh); }
+}
+@media (max-aspect-ratio: 19/20) {
+  .atelier .hero-foot { gap: 14px; margin-top: 18px; }
+  .atelier .hero .intro { max-width: 32em; }
+  html.js:not(.flat3) .stop .copy { bottom: max(4svh, 20px); }
+  .stop .copy { gap: 8px; }
+}
+@media (max-width: 380px) {
+  .atelier .hero .key { padding-inline: 10px; }
+  .atelier .hero .intro { font-size: 16px; }
+  .atelier .hero-foot { gap: 12px; margin-top: 14px; }
+  .atelier .stop h3 { font-size: 36px; }
+  .atelier .hero h1 { font-size: 54px; }
+}
+
+@media (orientation: landscape) and (max-width: 740px) {
+  .atelier .hero .acts { gap: 7px; flex-wrap: nowrap; }
+  .atelier .hero .key { padding-inline: 9px; font-size: 15px; gap: 4px; }
+  .atelier .hero .key svg { display: none; }
+  .atelier .hero-foot { max-width: 46vw; }
+  .atelier .hero .intro { line-height: 1.26; }
+  .atelier .hero h1 { font-size: 12.5svh; }
 }

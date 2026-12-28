@@ -36,7 +36,7 @@ ${categoriesMarkdown}
 > Rishav Roy's studio. It designs and builds websites, automations and AI tools for small and growing businesses. Every project on this site was made under Atelier Systems.
 
 - [All case studies](${SITE_URL}/work/index.html): Every site and app, with the problem, what was built and why.
-- [Abondhu case study](${SITE_URL}/case-abondhu.html): A live scrap pickup service in Jorhat with customers, a dealer sign-up in two languages and an Android app.
+- [Abondhu case study](${SITE_URL}/case-abondhu.html): A live scrap pickup service in Jorhat with customers and dealer sign-up in two languages.
 - [Arcaven case study](${SITE_URL}/case-arcaven.html): A customer support company's site and CRM.
 - [SJ24 case study](${SITE_URL}/case-sj24.html): A bilingual news site and its newsroom.
 - [Atelier Systems](${SITE_URL}/atelier): Studio page with the work, services, clients and how a project runs.

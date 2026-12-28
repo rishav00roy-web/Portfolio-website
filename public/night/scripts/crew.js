@@ -71,7 +71,7 @@ export function createCrew(scene, size, floorZ) {
         one.since = 0;
         nextAt = clock + PAUSE;
       }
-    } else one.x += gap * follow(3.1, dt);
+    } else one.x = goal - clamp(gap * (1 - follow(5, dt)), -6, 6);
     const moved = one.x - before;
     one.speed = mix(one.speed, moved / Math.max(dt, 0.001), follow(12, dt));
     one.me.walked(Math.abs(moved) / size);
@@ -109,8 +109,12 @@ export function createCrew(scene, size, floorZ) {
         const goal = (one.goal = homeX + place.x * lean);
         if (stumble.away(one)) return;
         const { searching } = stumble;
-        // scrolled away while they were still walking in: just catch up
-        if (one.state === 'entering' && Math.abs(goal - one.x) > edge.right + 90) one.state = 'here';
+        if (one.state === 'entering' && (!facing || Math.abs(goal - one.x) > edge.right + 65)) {
+          one.state = 'here';
+          one.x = goal;
+          one.since = 0;
+          nextAt = clock + PAUSE;
+        }
         move(one, goal, dt);
 
         const passing = one.state === 'entering' && Math.abs(goal - one.x) > 15;
@@ -138,16 +142,17 @@ export function createCrew(scene, size, floorZ) {
      * other, one shows at a time: the newest arrival's first, then each in turn. A phone shows it beside
      * the title.
      */
-    label(t, cam, { W, H }, visible) {
-      const phone = W < 600 && W < H;
-      const here = people.filter((one) => one.state === 'here');
+    label(t, cam, { W, H, tall }, visible) {
+      const phone = tall;
+      const here = people.filter((one) => one.state === 'here' && one.me.root.visible && Math.abs(one.x - one.goal) < 2);
+      for (const one of people) if (!here.includes(one)) one.tag?.classList.remove('on');
       const across = (x) => ((spot.set(x, 0, floorZ + 6).project(cam).x + 1) / 2) * W;
-      const crowded = phone || across(centre.x + 20) - across(centre.x) < 150;
+      const crowded = phone || W < 1700 || across(centre.x + 20) - across(centre.x) < 188;
       const newest = here.at(-1);
       const turn = newest?.since < 5 ? newest : here[Math.floor(t / 5) % here.length];
       for (const one of here) {
         if (!one.tag) continue;
-        const shown = visible && (!crowded || one === turn);
+        const shown = visible && (!crowded || one === turn) && across(one.x) > 0 && across(one.x) < W;
         one.tag.classList.toggle('on', shown);
         if (!shown) continue;
         const reach = W - (phone ? 18 : 122) - one.tag.firstElementChild.offsetWidth / 2;

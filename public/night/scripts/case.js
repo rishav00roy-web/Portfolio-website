@@ -8,7 +8,7 @@ import { createButterfly } from './butterfly.js';
 import { sculpt } from './voxel.js';
 import { setupDemo } from './demos.js';
 import { openCover } from './cover.js';
-import { fitBetween, restingTop } from './frame.js';
+import { fitBetween, liftTo, restingTop } from './frame.js';
 import { setupInlineFilms } from './inline-films.js';
 
 const T = window.THREE;
@@ -130,10 +130,13 @@ function direct({ scene, cam, weak }) {
       high: [0, 44, 0],
       low: [0, -4, 30],
       top: 72,
-      bottom: restingTop(title) + 6,
+      bottom: restingTop(title) - 26,
     });
-    phone.far = 236 * Math.max(0.94, fit.pull); // no closer than the stand is wide
-    phone.lift = fit.lift;
+    const pull = Math.max(fit.pull * 1.06, (H / W) * 0.73);
+    phone.far = 236 * pull;
+    const view = { from: [12, 17 + 41 * pull, phone.far], at: [0, 17, 0], fov: 30 };
+    const middle = (restingTop(title) + 46) / 2;
+    phone.lift = liftTo(view, stage, [0, 18, 0], middle);
     scene.fog.near = 210 + phone.far - 236;
     scene.fog.far = 460 + phone.far - 236;
   }
@@ -167,6 +170,11 @@ function direct({ scene, cam, weak }) {
 
     const rise = ease(span(boot, 0.1, 1.3));
     if (tall) fitPhone();
+    else if (phone.key) {
+      scene.fog.near = 210;
+      scene.fog.far = 460;
+      phone.key = '';
+    }
     const far = (tall ? phone.far : cam.aspect < 1.35 ? 214 : 196) + gone * 10;
     cam.position.set(
       (touch ? 0 : pointer.lx * 7) + 12,
@@ -179,7 +187,7 @@ function direct({ scene, cam, weak }) {
 
     butterfly.update(t, dt, cam, {
       x: (tall ? 0.84 : 0.92) + Math.sin(t * 0.7) * 0.02,
-      y: (tall ? 0.13 : 0.22) + Math.sin(t * 1.3) * 0.02,
+      y: (tall ? Math.max(0.13, 98 / H) : Math.max(0.22, 95 / H)) + Math.sin(t * 1.3) * 0.02,
       far: 118,
       size: tall ? 0.62 : 0.85,
     });

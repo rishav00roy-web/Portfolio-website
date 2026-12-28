@@ -76,7 +76,7 @@ ${body}
 </html>
 `;
 
-const EDITION = 3; // the same number as in public/night/scripts/util.js: raise both when films or pictures change
+const EDITION = 4; // the same number as in public/night/scripts/util.js: raise both when films or pictures change
 
 const picture = (one, sizes, eager) =>
   `<img src="img/${one.image}.webp?v=${EDITION}" srcset="img/${one.image}-sm.webp?v=${EDITION} 720w, img/${one.image}.webp?v=${EDITION} 1600w" sizes="${sizes}" alt="${eager ? `The ${escape(one.name)} home page` : ''}" width="1600" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} />`;
@@ -84,7 +84,7 @@ const picture = (one, sizes, eager) =>
 /** The site's film if it has one, or else its picture. */
 const screen = (one) =>
   existsSync(join(night, 'films', `${one.image}.mp4`))
-    ? `<video src="../films/${one.image}.mp4?v=${EDITION}" poster="../img/${one.image}.webp?v=${EDITION}" width="1920" height="1080" muted loop playsinline preload="none" aria-label="A short film of the ${escape(one.name)} site"></video>`
+    ? `<video src="../films/${one.image}.mp4?v=${EDITION}" poster="../img/${one.image}.webp?v=${EDITION}" width="1440" height="810" muted loop playsinline preload="none" aria-label="A short film of the ${escape(one.name)} site"></video>`
     : picture(one, '(max-width: 860px) 100vw, 92vw', true);
 
 /* ---------- one page for each project ---------- */

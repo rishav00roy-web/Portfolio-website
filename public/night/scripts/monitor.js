@@ -1,6 +1,6 @@
-/* His monitor. The picture turns over tile by tile when it changes, then its film plays if it has one. */
-import { flat, rnd, slab } from './voxel.js';
-import { clamp, pictureOf } from './util.js';
+/* His monitor. The picture dissolves when it changes, then its film plays if it has one. */
+import { flat, slab } from './voxel.js';
+import { pictureOf } from './util.js';
 import { filmOf } from './film.js';
 import { crisp } from './frame.js';
 import { createMonitorBack } from './props.js';
@@ -8,8 +8,6 @@ import { createMonitorBack } from './props.js';
 const T = window.THREE;
 const W = 1024;
 const H = 576;
-const COLS = 16;
-const ROWS = 9;
 const CORAL = '#ff4a3d';
 /** Moonscape's capitals: how tall they are, and how far their middle sits above the line (per 1px of size). */
 const CAPITALS = { height: 0.815, middle: 0.286 };
@@ -72,7 +70,7 @@ export function createMonitor(detail = 1.875) {
 
   let now = null; // dark until its first picture is ready
   let next = null;
-  let flip = 1;
+  let fade = 1;
   let letters = 0;
   let fit = 0.8; // how much of the screen's width the word fills
   let caretState = -1;
@@ -101,7 +99,7 @@ export function createMonitor(detail = 1.875) {
     else if (loaded(id)) g.drawImage(pictures[id], 0, 0, W, H);
   }
 
-  /** Freeze whatever is on the glass, so the next flip starts from what you were looking at. */
+  /** Freeze whatever is on the glass, so the next fade starts from what you were looking at. */
   const before = document.createElement('canvas');
   before.width = canvas.width;
   before.height = canvas.height;
@@ -114,30 +112,12 @@ export function createMonitor(detail = 1.875) {
     glass.material.map = texture;
   }
 
-  function paintFlip() {
+  function paintFade(t) {
     g.drawImage(before, 0, 0, W, H);
-    const w = W / COLS;
-    const h = H / ROWS;
-    const picture = pictures[next]; // none for the title card
-    const sw = picture ? picture.naturalWidth / COLS : 0;
-    const sh = picture ? picture.naturalHeight / ROWS : 0;
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const turn = clamp(flip * 1.7 - ((x + y) / (COLS + ROWS)) * 0.7 - rnd(x, y, 3) * 0.15);
-        if (!turn) continue;
-        const open = Math.abs(turn * 2 - 1);
-        const left = x * w + (w - w * open) / 2;
-        g.fillStyle = '#0d1022';
-        g.fillRect(x * w, y * h, w + 1, h + 1);
-        if (turn < 0.5) continue;
-        if (next === TITLE) {
-          g.fillStyle = CORAL;
-          g.fillRect(left, y * h, w * open + 0.6, h + 0.6);
-        } else {
-          g.drawImage(picture, x * sw, y * sh, sw, sh, left, y * h, w * open + 0.6, h + 0.6);
-        }
-      }
-    }
+    g.save();
+    g.globalAlpha = fade * fade * (3 - 2 * fade);
+    paint(next, t);
+    g.restore();
   }
 
   return {
@@ -150,7 +130,7 @@ export function createMonitor(detail = 1.875) {
       film = null;
       now = CARD;
       next = null;
-      flip = 1;
+      fade = 1;
       paintCard(g, W, H);
       glass.material.map = texture;
       texture.needsUpdate = true;
@@ -168,24 +148,24 @@ export function createMonitor(detail = 1.875) {
       freeze();
       now = null;
       next = id;
-      flip = 0;
+      fade = 0;
       if (id !== TITLE) preload(id);
     },
-    /** Turn the tiles back to the still picture, so what follows can start from it. */
+    /** Fade back to the still picture, so what follows can start from it. */
     rewind(id) {
       if (!loaded(id)) return;
       freeze();
       now = null;
       next = id;
-      flip = 0;
+      fade = 0;
     },
-    /** Change without the flip, for hidden cuts. */
+    /** Change without the fade, for hidden cuts. */
     cutTo(id, t = 0) {
       film?.rewind();
       film = null;
       now = id;
       next = null;
-      flip = 1;
+      fade = 1;
       paint(id, t);
       glass.material.map = texture;
       texture.needsUpdate = true;
@@ -203,8 +183,8 @@ export function createMonitor(detail = 1.875) {
     update(t, dt, watched) {
       if (next) {
         if (!loaded(next)) return;
-        flip += dt * (next === TITLE ? 3 : 2);
-        if (flip < 1) paintFlip();
+        fade += dt * (next === TITLE ? 3 : 2);
+        if (fade < 1) paintFade(t);
         else {
           now = next;
           next = null;
