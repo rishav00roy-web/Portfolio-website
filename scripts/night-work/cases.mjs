@@ -89,6 +89,7 @@ export const cases = [
     slug: 'spects',
     learned: 'A transaction number gives the organiser something to look up. The team’s entry can only be marked paid once a person has checked the bank record.',
     flow: ['Team entry', 'UPI reference', 'Bank check', 'Fee confirmed'],
+    demo: 'fees',
     group: 'client',
     name: 'SPECTS',
     kind: 'Events and talent platform',

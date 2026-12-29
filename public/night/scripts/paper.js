@@ -13,3 +13,5 @@ tick();
 
 const lab = document.querySelector('#motion-lab');
 if (lab) import('./lab.js').then(({start}) => start(lab));
+const fees = document.querySelector('#fee-check');
+if (fees) import('./fees.js').then(({ start }) => start(fees));

@@ -98,6 +98,22 @@ const screen = (one) =>
     ? `<video src="../films/${one.image}.mp4?v=${EDITION}" poster="../img/${one.image}.webp?v=${EDITION}" width="1440" height="810" muted loop playsinline preload="none" aria-label="A short film of the ${escape(one.name)} site"></video>`
     : picture(one, '(max-width: 860px) 100vw, 92vw', true);
 
+/** Working parts for the written studies. Their scripts are loaded by public/night/scripts/paper.js. */
+const DEMOS = {
+  fees: `            <section class="try" id="fee-check" aria-label="Try the fee check">
+              <h3>Check a payment yourself</h3>
+              <p role="status"></p>
+              <form>
+                <label for="upi">UPI reference</label>
+                <input id="upi" type="text" inputmode="numeric" maxlength="20" autocomplete="off" value="402921" />
+                <button type="submit">Send reference</button>
+              </form>
+              <div class="bank" role="group" aria-label="Payments in the bank app"></div>
+              <p class="buttons"><button class="paid" type="button" disabled>Mark as paid</button><button class="again" type="button">Start again</button></p>
+              <small>Made-up teams and numbers. Nothing is sent.</small>
+            </section>`,
+};
+
 /* ---------- one page for each project ---------- */
 cases.forEach((one, i) => {
   if (one.page) return;
@@ -149,7 +165,8 @@ ${links.length ? `            <p class="links">${links.join('')}</p>\n` : ''}${
             ${paragraphs(one.built)}${one.flow ? `
             <ol class="workflow" aria-label="How it works">
 ${one.flow.map(step => `              <li>${escape(step)}</li>`).join('\n')}
-            </ol>` : ''}
+            </ol>` : ''}${one.demo ? `
+${DEMOS[one.demo]}` : ''}
             <h2>${escape(one.choicesTitle ?? 'Choices that mattered')}</h2>
             <dl class="choices">
 ${one.choices.map(([name, text]) => `              <div><dt>${escape(name)}</dt><dd>${escape(text)}</dd></div>`).join('\n')}
@@ -214,6 +231,7 @@ const index = cases.map(one => ({
 }));
 writeFileSync(join(night, '../../src/lib/nightIndex.json'), JSON.stringify(index, null, 2) + '\n');
 execFileSync('python3', [join(night, '../../night-native/cases.py'), night, '--archive'], {
+  env: { ...process.env, PYTHONUTF8: '1' }, // Windows would read the words in another encoding
   input: JSON.stringify(cases.map(one => ({...one, url: new URL(pageOf(one), site).pathname}))),
 });
 console.log(`${cases.length} case studies written`);

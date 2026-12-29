@@ -29,6 +29,19 @@ else
     requestAnimationFrame(idle);
   });
 
+/* Where he stands on each page, and what he does while you read: one thing for each third of the story.
+   On the right-hand side of a stand `x` is positive and he turns the other way. */
+const STAGING = {
+  abondhu: { x: -29, z: 27, acts: ['raise', 'think', 'point'] },
+  arcaven: { x: 30, z: 24, acts: ['phone', 'think', 'phone'] },
+  sj24: { x: -28, z: 26, acts: ['note', 'think', 'note'] },
+  tea: { x: 30, z: 22, acts: ['point', 'note', 'stretch'] },
+  iq: { x: -30, z: 26, acts: ['stretch', 'note', 'cheer'] },
+  jobs: { x: -27, z: 28, acts: ['think', 'note', 'raise'] },
+  pheonix: { x: 30, z: 24, acts: ['sing', 'frame', 'clap'] },
+  rkpm: { x: 31, z: 23, acts: ['palms', 'palms', 'palms'] },
+};
+
 /** A round stand in the project's colour. */
 function createStand(colour) {
   const tint = new T.Color(colour);
@@ -178,12 +191,16 @@ function direct({ scene, cam, weak }) {
     // Greet once on arrival, then turn towards the exhibit as the story starts.
     const present = still ? 0 : ease(span(boot, 2.3, 3.5)) * (1 - ease(span(boot, 5.5, 6.8)));
     const attention = Math.max(ease(gone), present);
-    me.pose = gone < 0.3 && boot < 2.4 ? 'wave' : 'stand';
+    const { x: placeX, z: placeZ, acts } = STAGING[id];
+    const side = tall ? 1 : Math.sign(placeX);
+    // He acts for a while and then just stands and looks, so the words keep the attention.
+    const act = t % 9 < 5.5 ? acts[Math.min(2, Math.floor(progress * 3))] : 'stand';
+    me.pose = t - cheer < 1.6 ? 'cheer' : gone < 0.3 && boot < 2.4 ? 'wave' : attention > 0.5 ? act : 'stand';
     const lift = me.hop(t - cheer, 9);
-    me.root.scale.setScalar(tall ? 0.4 : 0.62);
-    me.root.position.set(tall ? 20 : -29, -1 + lift, tall ? 38 : 27);
-    me.root.rotation.y = mix(tall ? -0.2 : 0.12, tall ? -0.8 : 0.75, attention);
-    me.look(mix(touch ? 0 : pointer.lx * 0.6, tall ? -0.5 : 0.5, attention), 0.1 + attention * 0.28);
+    me.root.scale.setScalar(tall ? 0.5 : 0.62);
+    me.root.position.set(tall ? 21 : placeX, -1 + lift, tall ? 34 : placeZ);
+    me.root.rotation.y = mix(-0.15 * side, -0.78 * side, attention);
+    me.look(mix(touch ? 0 : pointer.lx * 0.6, -0.45 * side, attention), (tall ? 0.7 : 0.1) + attention * 0.28);
     me.update(t, still ? 1 : dt);
 
     const rise = ease(span(boot, 0.1, 1.3));
@@ -211,7 +228,7 @@ function direct({ scene, cam, weak }) {
       size: tall ? 0.62 : 0.85,
     });
     // on a phone the text goes over the model, so the model steps back
-    shade.style.opacity = (ease(span(gone, 0.25, 0.8)) * (tall ? 0.93 : 0)).toFixed(3);
+    shade.style.opacity = (ease(span(gone, 0.05, tall ? 0.34 : 0.8)) * (tall ? 0.93 : 0)).toFixed(3);
     stage.render(seconds);
   });
   window.__desk = { me, model, cam };
