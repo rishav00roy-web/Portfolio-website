@@ -15,7 +15,7 @@ export const PROFILE = {
   phone: "+91 60019 14771",
   phoneHref: "tel:+916001914771",
   resume: "/Rishav-Roy-CV.pdf",
-  resumeUpdated: "July 2026",
+  resumeUpdated: "December 2026",
   currently: ["Abondhu", "Arcaven Solutions", "LIOS Lab", "Satyamev Jayate 24", "Tea Country Holidays", "IQ Iron Fitness"],
   socials: [
     { label: "GitHub", handle: "@rishav00roy-web", url: "https://github.com/rishav00roy-web" },
