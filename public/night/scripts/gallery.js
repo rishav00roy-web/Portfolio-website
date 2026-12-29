@@ -1,6 +1,6 @@
 /* The Atelier showroom: one long wall of lit screens, ending at an open balcony over the city. */
 import { box, flat, rnd, sculpt, slab } from './voxel.js';
-import { clamp, follow, mix, pictureOf } from './util.js';
+import { clamp, ease, follow, mix, pictureOf } from './util.js';
 import { createTown, fade } from './town.js';
 import { filmOf } from './film.js';
 import { createScreenMaterial, rawTexture } from './glass.js';
@@ -296,6 +296,111 @@ function createBench(x) {
   return bench;
 }
 
+/* What hangs between the screens: the working side of a studio. Each is drawn on a 44 by 26 grid. */
+const INK = '#10132a';
+const NOTES = ['#ffbe5c', '#ff8a6b', '#8fd0c0', '#b7a6ee', '#f4efe3'];
+const line = (set, x0, y0, x1, y1, colour) => {
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
+  for (let i = 0; i <= steps; i++) set(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), 2, colour);
+};
+const BOARDS = {
+  // page layouts, sketched as blocks
+  pages(set) {
+    [-20, -6, 8].forEach((x, i) => {
+      box(set, x, x + 12, 3, 22, 1, 1, '#f4efe3');
+      box(set, x + 1, x + 11, 20, 21, 2, 2, '#3a4380');
+      box(set, x + 1, x + (i === 1 ? 5 : 11), 13, 18, 2, 2, NOTES[i]);
+      if (i === 1) box(set, x + 7, x + 11, 13, 18, 2, 2, '#c9c6d8');
+      for (let r = 0; r < 3; r++) box(set, x + 1, x + 10 - ((r * 3 + i) % 5), 10 - r * 2, 10 - r * 2, 2, 2, '#a5a3b8');
+      box(set, x + 1, x + 4, 4, 4, 2, 2, '#ff5a45');
+    });
+  },
+  // notes and a red string
+  notes(set) {
+    const spots = [[-18, 16], [-8, 6], [-4, 17], [6, 9], [14, 17], [15, 4], [-19, 4]];
+    spots.forEach(([x, y], i) => {
+      box(set, x, x + 5, y, y + 5, 1, 1, NOTES[i % 5]);
+      box(set, x + 1, x + 4, y + 3, y + 3, 2, 2, INK);
+      box(set, x + 1, x + 3, y + 1, y + 1, 2, 2, INK);
+    });
+    for (let i = 1; i < 5; i++) line(set, spots[i - 1][0] + 2, spots[i - 1][1] + 5, spots[i][0] + 2, spots[i][1] + 5, '#ff4a3d');
+  },
+  // colours and type
+  palette(set) {
+    ['#ff5a45', '#ffbe5c', '#8fd0c0', '#5c86ff', '#b7a6ee', '#f4efe3'].forEach((c, i) => {
+      const x = -20 + i * 7;
+      box(set, x, x + 5, 12, 22, 1, 2, c);
+      box(set, x, x + 5, 8 - (i % 3), 10, 1, 1, c);
+    });
+    box(set, -20, 10, 3, 3, 1, 1, '#a5a3b8');
+  },
+  // a night window
+  window(set) {
+    box(set, -20, 20, 2, 23, 1, 1, '#1d2a6b');
+    for (let i = 0; i < 9; i++) {
+      const tall = 5 + Math.floor(rnd(i, 1, 4) * 11);
+      box(set, -20 + i * 4.5 | 0, -17 + i * 4.5 | 0, 2, tall, 2, 2, '#121741');
+      for (let y = 4; y < tall; y += 3) if (rnd(i, y, 2) > 0.4) set((-19 + i * 4.5) | 0, y, 3, '#ffd28a');
+    }
+    box(set, 11, 14, 17, 20, 2, 2, '#fff1cf');
+    for (const x of [-7, 7]) box(set, x, x, 2, 23, 3, 3, '#4a3140');
+  },
+  // how one thing leads to another
+  flow(set) {
+    const nodes = [[-19, 11, '#8fd0c0'], [-6, 18, '#ffbe5c'], [-6, 5, '#b7a6ee'], [8, 11, '#ff8a6b'], [17, 11, '#f4efe3']];
+    for (const [a, b] of [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]]) line(set, nodes[a][0] + 2, nodes[a][1] + 2, nodes[b][0] + 2, nodes[b][1] + 2, '#c9cde2');
+    for (const [x, y, c] of nodes) box(set, x - 1, x + 5, y, y + 4, 2, 3, c);
+  },
+  // a storyboard: six frames of a film
+  story(set) {
+    for (let i = 0; i < 6; i++) {
+      const x = -20 + (i % 3) * 14;
+      const y = i < 3 ? 14 : 3;
+      box(set, x, x + 11, y, y + 8, 1, 1, '#f4efe3');
+      box(set, x + 1, x + 10, y + 1, y + 7, 2, 2, ['#2c3a7d', '#8a3347', '#2f6e60'][i % 3]);
+      box(set, x + 2 + i, x + 4 + i, y + 1, y + 4, 3, 3, '#f0b48a');
+      box(set, x + 1, x + 10, y + 1, y + 1, 3, 3, INK);
+    }
+  },
+  // books and a few small things
+  shelf(set) {
+    for (const y of [3, 13]) box(set, -21, 21, y, y, 1, 5, '#80504a');
+    for (let i = 0; i < 26; i++) {
+      const y = i < 13 ? 4 : 14;
+      const x = -19 + (i % 13) * 2;
+      box(set, x, x + 1, y, y + 4 + Math.floor(rnd(i, 2, 2) * 4), 2, 4, ['#a3243a', '#3a4380', '#2f7d5b', '#c98a4a', '#e9e4f5'][Math.floor(rnd(i, 7, 1) * 5)]);
+    }
+    box(set, 10, 14, 4, 7, 2, 4, '#c3613d');
+    box(set, 9, 15, 8, 11, 2, 4, '#2f8f58');
+    box(set, 11, 16, 14, 18, 2, 4, '#efe9f8');
+    box(set, 12, 15, 15, 17, 5, 5, INK);
+  },
+};
+const wirePaint = flat('#11142a');
+const boardPaint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+function createBoard(x, kind) {
+  const board = sculpt(
+    (set) => {
+      if (kind !== 'shelf') {
+        box(set, -22, 22, 1, 24, 0, 0, kind === 'notes' ? '#6d4a40' : '#1b2044');
+        for (const y of [0, 25]) box(set, -23, 23, y, y, 0, 1, '#80504a');
+        for (const s of [-23, 23]) box(set, s, s, 0, 25, 0, 1, '#80504a');
+      }
+      BOARDS[kind](set);
+    },
+    boardPaint,
+    1.3,
+  );
+  const wire = slab(0.3, 70, 0.3, wirePaint, 0, 0, 0);
+  for (const side of [-1, 1]) {
+    const hung = wire.clone();
+    hung.position.set(side * 24, 68, 0.6);
+    board.add(hung);
+  }
+  board.position.set(x, 42, WALL_Z + 0.8);
+  return board;
+}
+
 /** Posts and a rail where the wall stops. */
 function createBalcony(x) {
   const balcony = new T.Group();
@@ -360,8 +465,11 @@ export function createGallery(scene, sites, weak, loadPicture) {
   );
   ceiling.position.set((wallEnd - 330) / 2, 106, WALL_Z + 1);
 
-  const benches = [worktable(2.5 * SPACING, true), worktable(4.5 * SPACING, false)];
+  const boards = [];
+  const tables = [worktable(2.5 * SPACING, true), worktable(4.5 * SPACING, false)];
+  const benches = [...tables];
   for (let i = 3; i < sites.length; i += 4) benches.push(createBench((i + 0.5) * SPACING));
+  Object.keys(BOARDS).forEach((kind, i) => i < sites.length && boards.push(createBoard((i + 0.5) * SPACING, kind)));
   for (let i = 1; i < sites.length; i += 4) {
     const plant = createPlant();
     plant.position.set(i * SPACING + 43, 0, -2); // between one view and the next, so never behind the words
@@ -370,7 +478,7 @@ export function createGallery(scene, sites, weak, loadPicture) {
   }
 
   scene.add(createWall(-330, wallEnd), ceiling, sign.group, floor, pool, town, createBalcony(wallEnd));
-  scene.add(...screens.map((s) => s.group), ...benches);
+  scene.add(...screens.map((s) => s.group), ...benches, ...boards);
 
   return {
     screens,
@@ -380,8 +488,20 @@ export function createGallery(scene, sites, weak, loadPicture) {
     pool,
     town,
     /** Wake the screens near x; load the pictures a little ahead. */
-    light(x, dt) {
+    light(x, dt, tall) {
       const weight = follow(5, dt);
+      // The boards come down on their wires as the group walks under them, and are gone before the next
+      // words arrive. On a phone the words are lower down, so the boards can stay a little longer.
+      for (const table of tables) {
+        const away = Math.abs(table.position.x - x) / SPACING;
+        table.material.color.setScalar(1 - 0.78 * ease(clamp((away - 0.12) / 0.26))); // dark once it is behind the words
+      }
+      for (const board of boards) {
+        const away = Math.abs(board.position.x - x) / SPACING;
+        const up = ease(clamp((away - (tall ? 0.34 : 0.2)) / 0.2));
+        board.position.y = 42 + up * 62;
+        board.visible = up < 1;
+      }
       for (const screen of screens) {
         const away = Math.abs(screen.x - x) / SPACING;
         if (away < 1.65) screen.load();

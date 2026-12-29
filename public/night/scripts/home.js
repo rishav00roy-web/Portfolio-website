@@ -389,6 +389,8 @@ function direct({ gl, scene, cam, weak }) {
     }
     direction.update(...names, step, stage.tall);
     room.dress(set);
+    // nothing hovers on a phone, so the list plays through its own films
+    if (inList && touch && !still && !entering) pick(listed[Math.floor(t / 5) % listed.length]);
     // the blocks arrive in a heap, then follow the scroll from one object to the next
     const landed = still ? 1 : ease(span(dive, 0.62, 0.98));
     room.pile.update(toList > 0 ? showreel.length + toList : landed + first + span(step, 0.14, 0.86), t);
@@ -738,19 +740,29 @@ function direct({ gl, scene, cam, weak }) {
   /* ---------- text ---------- */
   /** Long text gets a calmer picture behind it. */
   let lastScroll, lastHeight, lastLayout;
+  const aboutWords = $('.copy', part.about);
+  let wordsTop, wordsRevision;
+  function restingWords() {
+    if (wordsRevision !== where.revision()) {
+      wordsRevision = where.revision();
+      wordsTop = restingTop(aboutWords);
+    }
+    return wordsTop;
+  }
   function shadeText(dt) {
     const { tall } = stage;
     const H = tall ? stage.V : stage.H;
     const about = where(part.about);
-    const list = where(part.more);
     let over = span(-about.top, -H * 0.15, H * 0.25);
     over *= 1 - span(H - about.bottom, H * (tall ? 0.5 : 0.15), H * (tall ? 0.95 : 0.7));
     if (!tall && playing === 'work') {
       over = Math.max(over, span(story.dive, 0.81, 1) * (1 - span(story.dark, 0, 0.3)) * 0.74);
     }
     if (tall) {
-      const onList = span(-list.top, -H * 0.3, H * 0.1) * (1 - span(H - list.bottom, H * 0.55, H * 0.95));
-      over = Math.max(over * (1 - span(story.walls, 0.34, 0.53)), onList);
+      over *= 1 - span(story.walls, 0.34, 0.53);
+      // The dark comes up with the words, so his face stays clear until they reach it.
+      const edge = Math.max(-0.16 * stage.H, restingWords() - scrollY - 0.2 * stage.H);
+      shade.style.transform = `translate3d(0, ${Math.round(edge)}px, 0)`;
     }
     // each project's words come up as they reach the middle and go as they leave it
     if (!still && (scrollY !== lastScroll || H !== lastHeight || lastLayout !== where.revision())) {

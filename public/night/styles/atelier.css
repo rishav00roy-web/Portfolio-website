@@ -106,6 +106,29 @@
     text-underline-offset: 4px;
   }
 }
+/* on a small screen they are introduced one at a time (scripts/atelier.js) */
+.introduce {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  color: #d5d8ea;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 8px var(--night);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s var(--out);
+  pointer-events: none;
+}
+.introduce b {
+  display: block;
+  color: #fff;
+  font-size: 17px;
+}
+.introduce.on {
+  opacity: 1;
+}
 html:has(.roster[open]) { overflow: hidden; }
 .roster {
   margin: auto;

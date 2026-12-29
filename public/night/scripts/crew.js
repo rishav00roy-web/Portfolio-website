@@ -2,6 +2,7 @@
    To add someone: build them like geizel.js, add a line to CREW, and add their name to the .crew list
    in atelier.html (same order). */
 import { $$, clamp, follow, mix, still, turnTowards } from './util.js';
+import { perform } from './scenes.js';
 import { createGeizel } from './geizel.js';
 import { createAlim } from './alim.js';
 import { createAshutosh } from './ashutosh.js';
@@ -51,11 +52,15 @@ export function createCrew(scene, size, floorZ) {
   const spot = new window.THREE.Vector3();
   const centre = { x: 0 }; // where Rishav is
   let clock = 0;
+  let spotlight = null; // on small screens, whoever is being introduced
+  let chosenAt = -99;
+  let chosen = 0;
   let nextAt = still ? 0 : FIRST;
 
   function enter(one) {
     one.state = still ? 'here' : 'entering';
     one.since = still ? -GREETING : 0;
+    one.arrivedAt = clock;
     one.me.root.visible = true;
     nextAt = still ? 0 : Infinity; // until this one has arrived
   }
@@ -69,6 +74,7 @@ export function createCrew(scene, size, floorZ) {
       if (Math.abs(gap) < 0.6) {
         one.state = 'here';
         one.since = 0;
+        one.arrivedAt = clock;
         nextAt = clock + PAUSE;
       }
     } else one.x = goal - clamp(gap * (1 - follow(5, dt)), -6, 6);
@@ -79,6 +85,9 @@ export function createCrew(scene, size, floorZ) {
 
   return {
     people,
+    get spotlight() {
+      return spotlight;
+    },
     /** Which way Rishav should look to see who is walking in or has just arrived: -1, 1, or 0 for nobody. */
     get arriving() {
       const one = people.find((p) => p.state === 'entering' || (p.state === 'here' && p.since < 1.6));
@@ -95,14 +104,10 @@ export function createCrew(scene, size, floorZ) {
      * `facing` is true when they look at the visitor, false when they look at a screen. Whoever has
      * tripped is left to `stumble`.
      */
-    update({ t, dt, homeX, lean, edge, facing, hopAt, open, stumble }) {
+    update({ t, dt, homeX, lean, edge, facing, hopAt, open, stumble, scene, him, middleX }) {
       if (open) clock += dt;
       centre.x = homeX;
-      // Take turns presenting. The other two follow the gesture, then nod
-      // at different moments before returning their attention to the film.
-      const beat = t % 14;
-      const speaker = Math.floor(beat * 3 / 14);
-      const phase = beat - speaker * 14 / 3;
+      const cast = [him, ...people];
       people.forEach((one, i) => {
         const { me, place, side } = one;
         if (one.state === 'waiting') {
@@ -111,13 +116,16 @@ export function createCrew(scene, size, floorZ) {
           one.x = homeX + (edge.left < edge.right * 1.5 && side < 0 ? -edge.left : edge.right);
         }
         one.since += dt;
-        const goal = (one.goal = homeX + place.x * lean);
+        const [sceneX, sceneZ, sceneTurn] = scene ? scene.places[i + 1] : [];
+        const goal = (one.goal = scene ? middleX + sceneX * lean : homeX + place.x * lean);
+        one.homeZ = floorZ + (scene ? sceneZ : place.z);
         if (stumble.away(one)) return;
         const { searching } = stumble;
         if (one.state === 'entering' && (!facing || Math.abs(goal - one.x) > edge.right + 65)) {
           one.state = 'here';
           one.x = goal;
           one.since = 0;
+          one.arrivedAt = clock;
           nextAt = clock + PAUSE;
         }
         move(one, goal, dt);
@@ -126,28 +134,41 @@ export function createCrew(scene, size, floorZ) {
         one.z = still ? one.homeZ : mix(one.z, passing ? floorZ + BEHIND : one.homeZ, follow(5, dt));
 
         const going = Math.abs(one.speed) > 4;
-        const idle = facing || searching ? 0 : -side * 2.72;
+        const idle = facing || searching || !scene ? 0 : sceneTurn;
         const turn = going ? Math.sign(one.speed) * 1.35 : idle;
         one.yaw = still ? idle : turnTowards(one.yaw, turn, follow(going ? 11 : 6, dt));
         const greeting = facing && !searching && one.since < GREETING;
-        const pointing = !facing && !searching && !still && i === speaker && phase < 1.7;
-        me.pose = going ? 'walk' : greeting ? 'wave' : pointing ? 'point' : 'stand';
+        const shown = facing && !searching && one === spotlight;
+        me.pose = going ? 'walk' : greeting || shown ? 'wave' : 'stand';
+        one.step = mix(one.step || 0, shown ? 7 : 0, follow(4, dt));
         const lift = me.hop(t - hopAt - 0.05 * (i + 1), 9);
-        me.root.position.set(one.x, lift, one.z);
+        me.root.position.set(one.x, lift, one.z + one.step);
         me.root.rotation.y = one.yaw;
         // a glance at Rishav on arrival, then at the visitor or up at the screen
         const glance = facing && one.since > GREETING && (t + i * 3.1) % 9 > 7.4;
         if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + i * 1.9)), 0.1);
-        else if (!still && !facing && !going && speaker !== i) {
-          const start = 0.4 + ((i + 3 - speaker) % 3) * 0.23;
-          const glanceAt = clamp((phase - start) * 3) * clamp((2.5 - phase) * 2);
-          const nod = Math.sin(Math.PI * clamp((phase - start - 0.55) / 0.52));
-          me.look(Math.sign(one.x - people[speaker].x) * glanceAt * 0.63, 0.85 - glanceAt * 0.54 - nod * 0.46);
-        } else me.look(glance ? -side * 0.8 : 0, facing ? (glance ? 0.32 : 0) : 0.85);
+        else if (scene && !facing) perform(scene, i + 1, t, me, one.yaw, cast, middleX, going);
+        else if (facing && spotlight && spotlight !== one) me.look(clamp((spotlight.x - one.x) / 24, -0.8, 0.8), 0.1);
+        else me.look(glance ? -side * 0.8 : 0, glance ? 0.32 : 0);
         me.update(t, still ? 1 : dt);
       });
     },
-    // Compact screens have a separate roster, with no per-frame label measurements.
+    /** Tap somebody and they introduce themselves. */
+    pick(index) {
+      chosenAt = clock;
+      chosen = index;
+    },
+    /** On a small screen, whose turn it is: they come forward one at a time and `him` counts as the first. */
+    introduce(him, visible) {
+      if (!compact.matches || still || !visible || people.some((one) => one.state !== 'here')) return (spotlight = null);
+      const cast = [him, ...people];
+      const picked = clock - chosenAt < 5;
+      if (picked) return (spotlight = cast[chosen]);
+      const turn = ((clock - people.at(-1).arrivedAt - 1.2) / 3.4) % (cast.length + 0.8);
+      const now = Math.floor(turn);
+      // a breath between one person and the next, and a longer one before starting again
+      return (spotlight = turn >= 0 && turn % 1 < 0.86 ? (cast[now] ?? null) : null);
+    },
     label(t, cam, { W, H }, visible) {
       if (compact.matches) return;
       const here = people.filter((one) => one.state === 'here' && one.me.root.visible && Math.abs(one.x - one.goal) < 2);
