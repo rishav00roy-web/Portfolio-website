@@ -36,7 +36,7 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:url" content="${site}${path}" />
-    <meta property="og:image" content="${image ? `${site}img/${image}.webp` : 'https://byrishav.online/og.jpg'}" />
+    <meta property="og:image" content="${image ? `${site}img/${image}.webp` : 'https://byrishav.online/og.jpg?v=2'}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(title)}" />
     <meta name="twitter:description" content="${escape(description)}" />

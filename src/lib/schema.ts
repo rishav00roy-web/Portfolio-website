@@ -16,7 +16,7 @@ export function personSchema() {
     jobTitle: PROFILE.role,
     description: PROFILE.summary,
     url: SITE_URL,
-    image: `${SITE_URL}/og.jpg`,
+    image: `${SITE_URL}/og.jpg?v=2`,
     email: `mailto:${PROFILE.email}`,
     telephone: "+91-60019-14771",
     address: {
