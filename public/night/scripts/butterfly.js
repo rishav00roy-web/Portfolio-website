@@ -62,7 +62,7 @@ export function createButterfly() {
       speed.fill(0);
     },
     /** x and y are where it should be in the picture (0 to 1), so it never sits on a menu or gets cut off. */
-    update(t, dt, cam, { x, y, far, size, resting = false, facing = 1 }) {
+    update(t, dt, cam, { x, y, far, size, resting = false, facing = 1, travel = 0 }) {
       cam.updateMatrixWorld();
       cam.updateProjectionMatrix();
       // Keep the full wingspan visible, including on tall screens and after rotation.
@@ -83,6 +83,8 @@ export function createButterfly() {
         target.forEach((v, i) => (pos[i] = v));
         group.scale.setScalar(size);
       } else {
+        // Carry the spring along the gallery rail while keeping local inertia.
+        pos[0] += travel;
         fly(target, Math.min(dt, 0.033));
       }
       const calm = resting && Math.hypot(...speed) < 12;

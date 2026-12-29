@@ -650,3 +650,44 @@
 .case[data-model="rkpm"] .numbers dd {
   font: 500 clamp(24px, 3.4vw, 32px)/1.5 var(--text);
 }
+
+/* Three exhibits, each reflecting the current state of its demo. */
+.pickup-route svg { stroke:none; display:block; width:100%; max-height:130px; }
+.pickup-route path.open { stroke:#b8bddb; stroke-dasharray:5 5; }
+.pickup-route circle.open { fill:#d6dbff; }
+.pickup-route path.closed { stroke:#494c67; }
+.pickup-route circle.closed { fill:#868aa8; }
+.pickup-route path.chosen { stroke:var(--light); stroke-width:4; }
+.pickup-route circle.chosen { fill:var(--light); }
+.rates {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5%;
+  text-align:center; font-size:14px; color:#e1eaff;
+  background:repeating-linear-gradient(#86c5ff24 0 1px,transparent 1px 23px) top / 100% 92px no-repeat;
+}
+.rates i {
+  display:block; height:92px; background:#526f9c; transform-origin:bottom;
+  border-radius:4px 4px 0 0; margin-bottom:6px;
+}
+.rates .selected { background:var(--light); box-shadow:0 -3px #eff7ff; }
+.rates .selected + span { font-weight:bold; text-decoration:underline; }
+.proof {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:14px;
+  background:#f5efdf; color:#242334; border-top:5px solid #da392d;
+}
+.proof b { font:bold 30px/1 Georgia,serif; letter-spacing:-.06em; }
+.proof span {
+  margin-left:auto; border:2px solid; padding:3px 7px; transform:rotate(-4deg);
+  font:bold 14px/1.2 monospace; text-transform:uppercase; color:#903127;
+}
+.proof[data-state=published] span { color:#116348; }
+.proof[data-state=archived] span { color:#515166; }
+.proof i {
+  width:100%; height:42px; border-top:3px double;
+  background:linear-gradient(90deg,#252335 28%,transparent 28% 31%,#f5efdf 31% 33%,transparent 33% 67%,#f5efdf 67% 69%,transparent 69%),
+    repeating-linear-gradient(transparent 0 5px,#686575 5px 7px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rates i { transition:transform .38s ease-out; }
+  .pickup-route path.chosen { animation:assign-trip .42s ease-out; }
+}
+@keyframes assign-trip { from { stroke-dasharray:0 230; } to { stroke-dasharray:230 0; } }

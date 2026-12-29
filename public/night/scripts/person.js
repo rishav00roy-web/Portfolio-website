@@ -324,10 +324,11 @@ export function createPerson(parts, beat = 0) {
       const takeOff = inFlight ? ease(clamp(vault / 0.34)) : 0;
       const touchDown = inFlight ? ease(clamp((vault - 0.66) / 0.34)) : 0;
       const k = 1 - Math.exp(-dt * 11);
+      const legs = 1 - Math.exp(-dt * 17);
+      const neckWeight = 1 - Math.exp(-dt * 8);
       // The torso moves before the head. Legs settle sooner so a landing plants both feet.
       for (const j of JOINTS) {
-        const rate = j.startsWith('leg') ? 17 : j === 'head' ? 8 : 11;
-        const weight = 1 - Math.exp(-dt * rate);
+        const weight = j.startsWith('leg') ? legs : j === 'head' ? neckWeight : k;
         for (let i = 0; i < 3; i++) {
           now[j][i] = inFlight
             ? mix(mix(POSES.listen[j][i], POSES.jump[j][i], takeOff), STAND[j][i], touchDown)

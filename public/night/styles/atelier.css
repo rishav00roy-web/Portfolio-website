@@ -228,6 +228,15 @@ html.js:not(.flat3) .stop .copy {
 .stop .kind {
   color: var(--light);
 }
+.stop .kind span {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-size: .88em;
+  border-right: 1px solid currentColor;
+  margin-right: .45em;
+  padding-right: .65em;
+  line-height: 1;
+}
 /* a small map of the wall */
 .map {
   position: fixed;

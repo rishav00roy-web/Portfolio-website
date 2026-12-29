@@ -119,6 +119,14 @@ function direct({ scene, cam, weak }) {
   const where = createRuler([hero, ...Object.values(part), ...pieces, perch]);
   const showreel = pieces.map((p) => p.dataset);
 
+  // Offset the shoulder camera for each film. Lower for the temple,
+  // higher for the newsroom and the job board. Portrait keeps the full glass.
+  const framing = { abondhu: 0, arcaven: -3, sj24: 4, pheonix: -2, rkpm: -5, jobs: 3 };
+  const shots = showreel.map(({ show, light }) => ({
+    lift: framing[show] ?? 0, color: new T.Color(light),
+  }));
+  const spill = new T.Color();
+  let lift = 0;
   let picked = listed[0];
   const pick = (a) => {
     picked = a;
@@ -378,6 +386,11 @@ function direct({ scene, cam, weak }) {
       const centre = r.top + r.height / 2;
       if (centre >= anchor || i === pieces.length - 1) {
         position = i ? i - 1 + span(anchor, previous, centre) : 0;
+        const left = shots[Math.floor(position)];
+        const right = shots[Math.ceil(position)];
+        const blend = glide(position % 1);
+        lift = mix(left.lift, right.lift, blend);
+        spill.copy(left.color).lerp(right.color, blend);
         active = i && anchor <= (previous + centre) / 2 ? i - 1 : i;
         break;
       }
@@ -418,6 +431,11 @@ function direct({ scene, cam, weak }) {
       from.x -= push * (stage.tall ? 1 : 6);
       from.y += push * (stage.tall ? 0.6 : 2.5);
       from.z += push * (stage.tall ? 0 : 4);
+      if (!stage.tall) {
+        const offset = lift * out * (1 - toList);
+        from.y += offset;
+        from.x -= offset * 0.65;
+      }
     }
     story.level = 1 - 0.75 * ease(span(dark, 0.1, 0.5));
     story.yaw = 0;
@@ -433,7 +451,8 @@ function direct({ scene, cam, weak }) {
         const neighbor = pieces[active + (backwards ? -1 : 1)];
         if (!inList && !entering && neighbor) monitor.preload(neighbor.dataset.show);
       }
-      wanted.set(current.dataset.light);
+      if (entering || inList || still) wanted.set(current.dataset.light);
+      else wanted.copy(spill);
     } else {
       wanted.set('#ff8a78');
     }
@@ -573,8 +592,13 @@ function direct({ scene, cam, weak }) {
     body.rotation.y = him.yaw;
   }
 
-  function aimGaze(act) {
-    if (act === 'work') me.look(0, 0);
+  function aimGaze(act, mode, t) {
+    if (act === 'work') {
+      // Follow the tile wave with the eyes first. Look up from the keys
+      // when the typing stops, then settle back into the working pose.
+      const sweep = still || mode === 'list' ? 0 : Math.sin(position * 2 * Math.PI);
+      me.look(sweep * 0.18, !still && !me.typing(t) ? 0.24 : 0);
+    }
     else if (act === 'hero' && story.dive > 0.01) me.look(-0.85, 0.25);
     else if (act === 'about' && jump === 'air') me.look(0, 0.38 - jumpPhase() * 1.15);
     else if (act === 'hero' && mood === 'point') me.look(-0.9, 0.2);
@@ -812,7 +836,7 @@ function direct({ scene, cam, weak }) {
       me.snap();
       butterfly.jump(); // the camera moved, so it moves with it
     }
-    aimGaze(act);
+    aimGaze(act, mode, t);
     me.update(t, still ? 1 : dt);
     setLights(t, dt, act, mode);
     moveButterfly(t, dt, act, mode);

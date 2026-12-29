@@ -59,7 +59,7 @@ function direct({ scene, cam, weak }) {
   const captions = createCaptions(stops, (stop) => scroll.jump(scrollY + middleOf(stop)));
   const gallery = createGallery(
     scene,
-    stops.map((s) => s.dataset),
+    stops.map(s => ({ ...s.dataset, title: $('h3', s).textContent })),
     weak,
     stage.picture,
   );
@@ -98,7 +98,17 @@ function direct({ scene, cam, weak }) {
     return r.top + r.height / 2 - stage.H / 2;
   };
   /** 0 at the sign, 1 at the first screen, and so on; it rests a while at each one. */
+  let measuredY, measuredH, revision, stop;
   function stopAt() {
+    if (measuredY !== scrollY || measuredH !== stage.H || revision !== where.revision()) {
+      measuredY = scrollY;
+      measuredH = stage.H;
+      revision = where.revision();
+      stop = readStop();
+    }
+    return stop;
+  }
+  function readStop() {
     const first = middleOf(stops[0]);
     if (first >= 0) return 1 - clamp(first / (stage.H * 0.95));
     for (let i = 1; i < stops.length; i++) {
@@ -112,7 +122,9 @@ function direct({ scene, cam, weak }) {
   }
   const rest = (v) => Math.floor(v) + glide(span(v % 1, 0.16, 0.84));
 
-  const lightNow = new T.Color('#ff6a55');
+  const palette = [new T.Color('#ff6a55'), ...gallery.screens.map(screen => screen.light)];
+  const sunset = new T.Color('#ffb09c');
+  const lightNow = palette[0].clone();
   const lightNext = new T.Color();
   const him = {
     me,
@@ -229,6 +241,8 @@ function direct({ scene, cam, weak }) {
     const atEnd = clamp(1 - where(contact).top / (H * 0.8));
     const aim = mix(rest(at) * SPACING, gallery.endX, outside);
     if (place === null) him.x = place = aim;
+    // Start fetching the destination before the camera arrives.
+    if (at > 0.5 && outside < 0.5) gallery.screens[Math.round(at) - 1].load();
     const skip = Math.abs(aim - place) > SPACING * 2.5;
     if (skip || at < 0.15 || outside > 0.3) stumble.reset();
     if (skip) {
@@ -328,9 +342,11 @@ function direct({ scene, cam, weak }) {
     gallery.sign.level(flicker * (0.95 + Math.sin(t * 21) * 0.02 + Math.sin(t * 1.3) * 0.03));
     gallery.light(place, dt);
     gallery.town.visible = place > gallery.wallEnd - 200;
-    const nearest = Math.round(at);
-    if (outside > 0.5) lightNext.set('#ffb09c');
-    else lightNext.copy(nearest ? gallery.screens[nearest - 1].light : new T.Color('#ff6a55'));
+    // Follow the physical camera through the wall, even after a quick reversal.
+    const wall = clamp(place / SPACING, 0, stops.length);
+    lightNext.copy(palette[Math.floor(wall)])
+      .lerp(palette[Math.ceil(wall)], ease(wall % 1))
+      .lerp(sunset, outside);
     lightNow.lerp(lightNext, follow(4, dt));
     screenLight.color.copy(lightNow);
     // it hangs between the wall and the team: colour on the wall, their own colours on them
@@ -346,7 +362,7 @@ function direct({ scene, cam, weak }) {
     /* butterfly */
     const sway = Math.sin(t * 0.7);
     const bob = Math.sin(t * 1.3);
-    const spot = { far: tall ? 150 : 100, size: tall ? 0.8 : 0.62 };
+    const spot = { travel: place - from, far: tall ? 150 : 100, size: tall ? 0.8 : 0.62 };
     const box = where(perch);
     if (atEnd > 0.9 && box.top < H) {
       Object.assign(spot, {
