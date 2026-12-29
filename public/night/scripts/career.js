@@ -11,14 +11,14 @@ export function setupCareer() {
   if (matchMedia('(max-width: 900px), (max-height: 500px)').matches) {
     for (const row of rows) {
       const title = $('h4', row);
-      const description = $('div > p:last-of-type', row);
-      if (!description || !title) continue;
+      const paragraphs = $$('div > p:not(.where)', row);
+      if (!paragraphs.length || !title) continue;
       const panel = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = 'What I did';
-      summary.setAttribute('aria-label', 'What I did · ' + title.textContent);
-      description.replaceWith(panel);
-      panel.append(summary, description);
+      summary.textContent = row.dataset.story || 'What I did';
+      summary.setAttribute('aria-label', summary.textContent + ' · ' + title.textContent);
+      paragraphs[0].before(panel);
+      panel.append(summary, ...paragraphs);
     }
   }
   // placed against the whole list, but kept inside a row: a list may only hold rows
@@ -29,8 +29,11 @@ export function setupCareer() {
     rows.forEach((row) => row.classList.add('read'));
     return;
   }
+  let height = line.offsetHeight, painted = -1;
   const fill = ({ progress }) => {
-    const blocks = Math.round((progress * line.offsetHeight) / BLOCK);
+    const blocks = Math.round((progress * height) / BLOCK);
+    if (blocks === painted) return;
+    painted = blocks;
     line.style.clipPath = `inset(0 0 calc(100% - ${blocks * BLOCK}px) 0)`;
   };
   ScrollTrigger.create({
@@ -38,7 +41,10 @@ export function setupCareer() {
     start: 'top 68%',
     end: 'bottom 68%',
     onUpdate: fill,
-    onRefresh: fill,
+    onRefresh(self) {
+      height = line.offsetHeight;
+      fill(self);
+    },
   });
   for (const row of rows) {
     ScrollTrigger.create({

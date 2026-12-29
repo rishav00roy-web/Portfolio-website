@@ -50,7 +50,7 @@ const corners = FACES.map(([n, u, v]) => ({
 }));
 
 // Each triplet starting at 0..5, 7 or 10 covers one camera octant.
-// The first six runs contain every face once, used for shadows and closeups.
+// The first six runs contain every face once, used for closeups and fallback passes.
 // Sharing runs keeps the index smaller than eight independent copies.
 const runs = [0,2,4,1,3,5,0,2,1,5,0,3,4];
 const octantStart = [3,4,7,5,2,10,1,0];
@@ -70,16 +70,29 @@ function prepareViews(mesh, starts) {
   const { min, max } = g.boundingBox;
   const eye = new T.Vector3();
   const inverse = new T.Matrix4();
+  const select = (x,y,z) => {
+    const start = octantStart[+x + 2*y + 4*z];
+    g.setDrawRange(starts[start], starts[start+3] - starts[start]);
+  };
   mesh.onBeforeRender = (_, scene, camera, geometry, material) => {
     if (!camera.isPerspectiveCamera || material.side !== T.FrontSide) return;
     eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse.copy(mesh.matrixWorld).invert());
     if ((eye.x >= min.x && eye.x <= max.x) ||
         (eye.y >= min.y && eye.y <= max.y) ||
         (eye.z >= min.z && eye.z <= max.z)) return;
-    const start = octantStart[+(eye.x > max.x) + 2*(eye.y > max.y) + 4*(eye.z > max.z)];
-    geometry.setDrawRange(starts[start], starts[start+3] - starts[start]);
+    select(eye.x > max.x, eye.y > max.y, eye.z > max.z);
   };
-  mesh.onAfterRender = () => g.setDrawRange(0, full);
+  // A directional light sees parallel rays. Use the actual depth pass side
+  // because Three normally flips the material for the shadow map.
+  mesh.onBeforeShadow = (_, object, camera, shadowCamera, geometry, depth) => {
+    if (!shadowCamera.isOrthographicCamera || depth.side === T.DoubleSide) return;
+    eye.setFromMatrixColumn(shadowCamera.matrixWorld, 2)
+      .transformDirection(inverse.copy(mesh.matrixWorld).invert());
+    if (Math.min(Math.abs(eye.x), Math.abs(eye.y), Math.abs(eye.z)) < 1e-5) return;
+    if (depth.side === T.BackSide) eye.negate();
+    select(eye.x > 0, eye.y > 0, eye.z > 0);
+  };
+  mesh.onAfterShadow = mesh.onAfterRender = () => g.setDrawRange(0, full);
 }
 
 export function sculpt(fill, material, size = 1) {

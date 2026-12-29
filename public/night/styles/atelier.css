@@ -473,7 +473,7 @@ html.js:not(.flat3) .stop .copy {
 
 /* the studio's own mark in the bar */
 .atelier .mark::before {
-  background: #1a0f24 url('../img/atelier-icon.svg') center / 78% no-repeat;
+  background: #1a0f24 url('/brand/atelier-monogram.webp') center / 78% no-repeat;
 }
 @media (max-width: 700px) {
   .atelier .bar .mark {
@@ -490,13 +490,13 @@ html.booting:has(.atelier):not(.flat3)::before {
   background: var(--boot);
 }
 html.booting:has(.atelier):not(.flat3)::after {
-  --wide: min(58vw, 52vh);
-  top: calc(50% - var(--wide) * 0.407);
+  --wide: min(74vw, 70vh);
+  top: calc(50% - var(--wide) * 399 / 1474);
   left: calc(50% - var(--wide) / 2);
   width: var(--wide);
-  height: calc(var(--wide) * 0.814);
-  background: linear-gradient(0deg, #ff6a55 calc(var(--loaded, 0) / 12 * 100%), #2b2344 0);
-  mask: url('../img/atelier-mark.webp') center / 100% 100% no-repeat;
+  height: calc(var(--wide) * 399 / 737);
+  background: linear-gradient(0deg, #fff2e3 calc(var(--loaded, 0) / 12 * 100%), #2b2344 0);
+  mask: url('/brand/atelier-logo.webp') center / 100% 100% no-repeat;
 }
 
 @media (aspect-ratio > 19/20) and (max-width: 1100px) {
