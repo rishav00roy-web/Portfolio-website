@@ -117,9 +117,10 @@ export function setupPage() {
   const tickHold = setupHold(smooth);
 
   function goTo(target) {
-    const top = target.id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY;
+    const room = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const top = target.id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY - room;
     scroll.jump(top);
-    const heading = $('h1, h2, h3', target);
+    const heading = $('h1, h2, h3', target) ?? target;
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });

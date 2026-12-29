@@ -410,6 +410,33 @@ footer a:focus-visible { background-size: 100% 1.5px; }
   line-height: 1.4;
   text-shadow: 0 1px 10px var(--night);
 }
+/* whose courses he has finished; the details are in About */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(12px, 1.2vw, 22px);
+}
+.earned {
+  display: flex;
+  margin: -6px 0;
+  padding: 0;
+  list-style: none;
+}
+.earned a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+.earned svg {
+  width: clamp(27px, 2.3vw, 40px);
+  height: auto;
+}
+#certificates {
+  scroll-margin-top: 30vh;
+}
 /* the words arrive with the lights, one line after another */
 .hero h1,
 .hero-foot > * {
