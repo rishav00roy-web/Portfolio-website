@@ -2,7 +2,9 @@
    page out again each time, which is a common cause of stutter. */
 export function createRuler(elements) {
   const spots = new Map();
+  let revision = 0;
   function measure() {
+    revision++;
     for (const el of elements) {
       const r = el.getBoundingClientRect();
       spots.set(el, {
@@ -19,9 +21,11 @@ export function createRuler(elements) {
   addEventListener('load', measure);
   document.fonts?.ready.then(measure);
   /** Where it is in the window right now. */
-  return (el) => {
+  const where = (el) => {
     const { top, height, left, right } = spots.get(el);
     const y = top - scrollY;
     return { top: y, bottom: y + height, height, left, right };
   };
+  where.revision = () => revision;
+  return where;
 }

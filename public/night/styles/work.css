@@ -332,3 +332,61 @@
   .case.preview .screen { width: 82%; margin-inline: auto; }
   .case.tool .case-top { background: radial-gradient(ellipse 26% 58% at 80% 50%, color-mix(in srgb, var(--light) 13%, transparent), transparent); }
 }
+
+/* The archive borrows the lit shelf from the desk. */
+.catalog {
+  position: relative;
+  background: radial-gradient(ellipse 38% 74% at 77% 70%, #44284d, transparent);
+}
+.catalog .first { max-width: min(44vw, 34em); }
+.keepsakes {
+  position: absolute;
+  width: 35%;
+  bottom: 28%;
+  right: 6%;
+  display: flex;
+  justify-content: center;
+  border-bottom: 4px solid #ff7860;
+  box-shadow: 0 10px #422041, 0 15px #080917;
+}
+.keepsakes img { width: 32%; height: auto; margin-bottom: -3%; }
+.collections { display: flex; flex-wrap: wrap; gap: 0 1.3em; }
+.collections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  text-underline-offset: 6px;
+  text-decoration-color: #706485;
+}
+.collections sup { color: var(--peach); align-self: flex-start; padding-top: 6px; }
+.collections a:is(:hover,:focus-visible) { color: var(--peach); }
+.shelf { border-top: 1px solid #34354b; }
+
+.shelf li a:is(:hover,:focus-visible) .thumb { box-shadow: 0 0 0 2px var(--light); }
+@media (min-width: 960px) {
+  #collection-client ul { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #collection-client li { grid-column: span 3; }
+  #collection-client li:nth-child(-n+3) { grid-column: span 2; }
+  #collection-client li:nth-child(-n+3) a { grid-template-columns: 1fr; }
+  #collection-client li:nth-child(-n+3) b { font-size: clamp(24px,2vw,38px); }
+}
+@media (max-width: 959px) {
+  .catalog { background: radial-gradient(ellipse 68% 36% at 50% 33%, #44284d, transparent); }
+  .catalog .first { max-width: 34em; }
+  .keepsakes { position: static; width: min(94%,340px); justify-self: center; grid-row: 2; margin-bottom: 18px; }
+  .collections { gap: 0 16px; font-size: 16px; }
+}
+@media (max-width: 500px) {
+  .collections { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (min-width: 1025px) {
+  .paper:has(.catalog) #psunk:not(.open) {
+    position: absolute;
+    top: 16px;
+    bottom: auto;
+    right: 48%;
+  }
+  .paper:has(.catalog) .psunk-button .psunk-head { --u: 2.8px; }
+  .paper:has(.catalog) .psunk-label { display: none; }
+}

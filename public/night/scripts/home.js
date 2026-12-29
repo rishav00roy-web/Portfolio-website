@@ -116,7 +116,7 @@ function direct({ scene, cam, weak }) {
   const pieces = $$('.piece');
   const listed = $$('#more a');
   const words = pieces.map((p) => $('.copy', p));
-  const where = createRuler([...Object.values(part), ...pieces, perch]);
+  const where = createRuler([hero, ...Object.values(part), ...pieces, perch]);
   const showreel = pieces.map((p) => p.dataset);
 
   let picked = listed[0];
@@ -193,10 +193,11 @@ function direct({ scene, cam, weak }) {
   let fitted = '';
   /** On a phone he stands on his own name, below the bar, whatever the screen's height. */
   function fitPhone() {
-    stage.V = Math.min(hero.offsetHeight, stage.H);
+    stage.V = Math.min(where(hero).height, stage.H);
     const { W, H, V, tall } = stage;
-    const key = `${W} ${H} ${V} ${title.offsetTop}`;
-    if (!tall || key === fitted) return;
+    if (!tall) { fitted = ''; return; }
+    const key = `${W} ${H} ${V} ${where.revision()}`;
+    if (key === fitted) return;
     fitted = key;
     const fit = fitBetween(HERO_TALL, stage, {
       high: [9, 47, WALK_Z],
@@ -666,6 +667,7 @@ function direct({ scene, cam, weak }) {
 
   /* ---------- text ---------- */
   /** Long text gets a calmer picture behind it. */
+  let lastScroll, lastHeight, lastLayout;
   function shadeText(dt) {
     const { tall } = stage;
     const H = tall ? stage.V : stage.H;
@@ -681,7 +683,10 @@ function direct({ scene, cam, weak }) {
       over = Math.max(over * (1 - span(story.walls, 0.34, 0.53)), onList);
     }
     // each project's words come up as they reach the middle and go as they leave it
-    if (!still)
+    if (!still && (scrollY !== lastScroll || H !== lastHeight || lastLayout !== where.revision())) {
+      lastScroll = scrollY;
+      lastHeight = H;
+      lastLayout = where.revision();
       pieces.forEach((piece, i) => {
         const r = where(piece);
         const off = (r.top + r.height / 2 - H / 2) / H;
@@ -693,6 +698,7 @@ function direct({ scene, cam, weak }) {
         words[i].style.opacity = (1 - k).toFixed(3);
         words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
       });
+    }
     dim = still ? over : mix(dim, over, follow(12, dt));
     shade.style.opacity = (dim * (tall ? 1 : 0.98)).toFixed(3);
     hero.style.opacity = (1 - span(story.dive, 0.01, 0.085)).toFixed(3);

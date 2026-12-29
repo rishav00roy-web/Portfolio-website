@@ -41,51 +41,123 @@ const FACES = [
 const spot = (x, y, z) => ((x + 512) << 20) | ((y + 512) << 10) | (z + 512);
 
 // Reuse the 24 corner offsets instead of allocating helper closures per vertex.
+const offset = ([x,y,z]) => x * 1048576 + y * 1024 + z;
 const corners = FACES.map(([n, u, v]) => ({
-  n, u, v,
+  n, neighbor: offset(n),
   points: [[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t]) => ({
-    s, t, delta: n.map((axis,i) => (axis + u[i]*s + v[i]*t)*0.5),
+    side: offset(u)*s, edge: offset(v)*t, delta: n.map((axis,i) => (axis + u[i]*s + v[i]*t)*0.5),
   })),
 }));
+
+// Each triplet starting at 0..5, 7 or 10 covers one camera octant.
+// The first six runs contain every face once, used for shadows and closeups.
+// Sharing runs keeps the index smaller than eight independent copies.
+const runs = [0,2,4,1,3,5,0,2,1,5,0,3,4];
+const octantStart = [3,4,7,5,2,10,1,0];
+
+function prepareViews(mesh, starts) {
+  const g = mesh.geometry;
+  const full = g.index.array.length;
+  const indices = new g.index.array.constructor(starts.at(-1));
+  indices.set(g.index.array);
+  for (let i = 6; i < runs.length; i++) {
+    const original = runs.indexOf(runs[i]);
+    indices.copyWithin(starts[i], starts[original], starts[original+1]);
+  }
+  g.setIndex(new T.BufferAttribute(indices, 1));
+  g.setDrawRange(0, full);
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox;
+  const eye = new T.Vector3();
+  const inverse = new T.Matrix4();
+  mesh.onBeforeRender = (_, scene, camera, geometry, material) => {
+    if (!camera.isPerspectiveCamera || material.side !== T.FrontSide) return;
+    eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse.copy(mesh.matrixWorld).invert());
+    if ((eye.x >= min.x && eye.x <= max.x) ||
+        (eye.y >= min.y && eye.y <= max.y) ||
+        (eye.z >= min.z && eye.z <= max.z)) return;
+    const start = octantStart[+(eye.x > max.x) + 2*(eye.y > max.y) + 4*(eye.z > max.z)];
+    geometry.setDrawRange(starts[start], starts[start+3] - starts[start]);
+  };
+  mesh.onAfterRender = () => g.setDrawRange(0, full);
+}
 
 export function sculpt(fill, material, size = 1) {
   const map = new Map();
   fill((x, y, z, c) => (c ? map.set(spot(x, y, z), [x, y, z, c]) : map.delete(spot(x, y, z))));
-  const has = (x, y, z) => (map.has(spot(x, y, z)) ? 1 : 0);
-  const pos = [],
-    nor = [],
-    col = [],
-    idx = [],
-    k = new T.Color();
-  for (const [x, y, z, c] of map.values())
-    for (const { n, u, v, points } of corners) {
-      if (has(x + n[0], y + n[1], z + n[2])) continue;
-      const b = pos.length / 3,
-        ao = [];
-      k.set(c);
-      const j = 0.94 + rnd(x, y, z) * 0.12;
-      const at = (a, d) =>
-        has(x + n[0] + u[0] * a + v[0] * d, y + n[1] + u[1] * a + v[1] * d, z + n[2] + u[2] * a + v[2] * d);
-      for (const {s, t, delta} of points) {
-        pos.push((x+delta[0])*size, (y+delta[1])*size, (z+delta[2])*size);
-        nor.push(n[0],n[1],n[2]);
-        const s1 = at(s, 0),
-          s2 = at(0, t),
-          cn = at(s, t);
-        const o = s1 && s2 ? 0.5 : 1 - (s1 + s2 + cn) * 0.15;
-        ao.push(o);
-        col.push(k.r * j * o, k.g * j * o, k.b * j * o);
-      }
-      if (ao[0] + ao[2] > ao[1] + ao[3]) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-      else idx.push(b + 1, b + 2, b + 3, b + 1, b + 3, b);
+  // Count exposed faces once so the buffers we fill can go straight to WebGL.
+  const masks = new Uint8Array(map.size);
+  const lengths = [0,0,0,0,0,0];
+  let count = 0, cell = 0;
+  for (const key of map.keys()) {
+    for (let i = 0; i < corners.length; i++) {
+      if (map.has(key + corners[i].neighbor)) continue;
+      masks[cell] |= 1 << i;
+      lengths[i] += 6;
+      count++;
     }
+    cell++;
+  }
+  const split = count >= 160 && material.side === T.FrontSide && !material.transparent;
+  const starts = [0];
+  for (const face of runs) starts.push(starts.at(-1) + lengths[face]);
+  const cursor = corners.map((_, i) => starts[runs.indexOf(i)]);
+  const pos = new Float32Array(count * 12);
+  // Axis normals are exactly -1, 0 or 1, even after normalized byte decoding.
+  const nor = new Int8Array(pos.length);
+  const col = new Float32Array(pos.length);
+  const idx = count * 4 < 65536 ? new Uint16Array(count * 6) : new Uint32Array(count * 6);
+  const palette = new Map();
+  const ao = [0,0,0,0];
+  let vertex = 0, index = 0;
+  cell = 0;
+  for (const [key, [x,y,z,c]] of map) {
+    const mask = masks[cell++];
+    if (!mask) continue;
+    let k = palette.get(c);
+    if (!k) {
+      k = new T.Color().set(c);
+      palette.set(c, k);
+    }
+    const j = 0.94 + rnd(x,y,z)*0.12;
+    for (let i = 0; i < corners.length; i++) {
+      if (!(mask & (1 << i))) continue;
+      const {n, neighbor, points} = corners[i];
+      const outside = key + neighbor;
+      const b = vertex / 3;
+      for (let q = 0; q < 4; q++) {
+        const {side, edge, delta} = points[q];
+        const adjacent = Number(map.has(outside+side)) + Number(map.has(outside+edge));
+        const o = adjacent === 2 ? 0.5 : 1 - (adjacent + Number(map.has(outside+side+edge))) * 0.15;
+        ao[q] = o;
+        pos[vertex] = (x+delta[0])*size;
+        pos[vertex+1] = (y+delta[1])*size;
+        pos[vertex+2] = (z+delta[2])*size;
+        nor[vertex] = n[0] * 127;
+        nor[vertex+1] = n[1] * 127;
+        nor[vertex+2] = n[2] * 127;
+        col[vertex++] = k.r*j*o;
+        col[vertex++] = k.g*j*o;
+        col[vertex++] = k.b*j*o;
+      }
+      const start = ao[0]+ao[2] > ao[1]+ao[3] ? 0 : 1;
+      if (split) { index = cursor[i]; cursor[i] += 6; }
+      idx[index++] = b+start;
+      idx[index++] = b+start+1;
+      idx[index++] = b+start+2;
+      idx[index++] = b+start;
+      idx[index++] = b+start+2;
+      idx[index++] = b+((start+3)%4);
+    }
+  }
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
+  g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new T.BufferAttribute(nor, 3, true));
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  g.setIndex(new T.BufferAttribute(idx, 1));
   const m = new T.Mesh(g, material);
   m.castShadow = m.receiveShadow = true;
+  if (split) prepareViews(m, starts);
   return m;
 }
 export const box = (set, x0, x1, y0, y1, z0, z1, c) => {

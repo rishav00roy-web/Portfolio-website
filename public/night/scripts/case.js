@@ -34,14 +34,15 @@ function createStand(colour) {
   const tint = new T.Color(colour);
   const hsl = tint.getHSL({});
   const shade = (l) => `#${new T.Color().setHSL(hsl.h, Math.min(0.55, hsl.s), l).getHexString()}`;
+  const [rim, line, surface, foot] = [0.5, 0.2, 0.26, 0.16].map(shade);
   return sculpt(
     (set) => {
       for (let x = -21; x <= 21; x++)
         for (let z = -21; z <= 21; z++) {
           const d = Math.hypot(x, z);
           if (d > 21.2) continue;
-          set(x, 0, z, d > 19.6 ? shade(0.5) : d > 18.4 ? shade(0.2) : shade(0.26));
-          if (d > 18) set(x, -1, z, shade(0.16));
+          set(x, 0, z, d > 19.6 ? rim : d > 18.4 ? line : surface);
+          if (d > 18) set(x, -1, z, foot);
         }
     },
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }),

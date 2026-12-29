@@ -116,8 +116,25 @@ export function createMonitor(detail = 1.875) {
     glass.material.map = texture;
   }
 
+  // Scale each incoming poster only once during a tile turn. The title is live.
+  let prepared;
+  let preparedId;
   function paintFade(t) {
-    paint(next, t);
+    if (next === TITLE) paintTitle(t);
+    else {
+      if (!prepared) {
+        prepared = document.createElement('canvas');
+        prepared.width = canvas.width;
+        prepared.height = canvas.height;
+      }
+      if (preparedId !== next) {
+        const ink = prepared.getContext('2d');
+        ink.imageSmoothingQuality = 'high';
+        ink.drawImage(pictures[next], 0, 0, prepared.width, prepared.height);
+        preparedId = next;
+      }
+      g.drawImage(prepared, 0, 0, W, H);
+    }
     drawTiles(g, before, W, H, fade);
   }
 

@@ -181,13 +181,19 @@ writeFileSync(
     description:
       'Every website and web app Rishav Roy has built: the problem, what was made and the choices behind it.',
     path: 'index.html',
-    body: `      <div class="case-top">
+    body: `      <div class="case-top catalog">
         <h1>Case studies</h1>
-        <p class="first">From newsrooms to booking desks, here’s how I built each project and why I made the choices I did.</p>
+        <p class="first">I’ve collected ${cases.length} projects here. Open a case study to see what I built, why I built it and how it works.</p>
+        <nav class="collections" aria-label="Jump to a collection">
+${groups.map(({ id }, i) => `          <a href="#collection-${id}">${['Domains','Previews','Tools','Concepts'][i]} <sup>${cases.filter(one => one.group === id).length}</sup></a>`).join('\n')}
+        </nav>
+        <div class="keepsakes" aria-hidden="true">
+${['pheonix','byrishav','whispering-woods'].map(id => `          <img src="img/${id}-object.svg" width="160" height="160" alt="" />`).join('\n')}
+        </div>
       </div>
 ${groups
   .map(
-    (group) => `      <section class="shelf">
+    (group) => `      <section class="shelf" id="collection-${group.id}">
         <div class="shelf-top"><h2>${escape(group.title)}</h2><p>${escape(group.note)}</p></div>
         <ul>
 ${cases
