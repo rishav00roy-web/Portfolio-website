@@ -16,6 +16,32 @@ const SIZE = 0.62; // he is small in here, the screens are the show
 const WALK_Z = 16;
 const OPENING = 1280;
 
+// Keep the same names and roles as the labels that follow the actors on wide screens.
+const meet = $('.meet');
+const roster = document.createElement('dialog');
+if (meet && roster.showModal) {
+  roster.className = 'roster';
+  roster.setAttribute('aria-labelledby', 'team-title');
+  roster.setAttribute('data-lenis-prevent', '');
+  roster.innerHTML = `<header><h2 id="team-title">The team</h2>
+    <form method="dialog"><button aria-label="Close team" autofocus>×</button></form></header>
+    <ul><li data-portrait="rishav"><p><b>Rishav Roy</b>Runs Atelier Systems</p></li></ul>`;
+  const members = $('ul', roster);
+  members.append(...$$('.crew li').map(row => row.cloneNode(true)));
+  for (const row of members.children) {
+    const portrait = new Image(64,64);
+    portrait.alt = '';
+    portrait.loading = 'lazy';
+    portrait.src = '/img/team-' + row.dataset.portrait + '.webp';
+    row.prepend(portrait);
+  }
+  document.body.append(roster);
+  meet.hidden = false;
+  meet.addEventListener('click', () => roster.showModal());
+  roster.addEventListener('click', event => {
+    if (event.target === roster) roster.close();
+  });
+}
 const tickPage = setupPage();
 const stage = createStage({ shadows: false, fov: 32 });
 if (stage) direct(stage);
