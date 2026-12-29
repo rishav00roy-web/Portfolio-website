@@ -884,8 +884,10 @@ footer a {
   .hero-foot {
     margin-top: 16px;
   }
+  /* it slides up with the words (scripts/home.js), so it needs a soft top edge and some length to spare */
   #shade {
-    background: rgb(9 11 26 / 0.94);
+    bottom: -60lvh;
+    background: linear-gradient(transparent, rgb(9 11 26 / 0.93) 20lvh);
   }
   .bar {
     padding-block: 12px;
@@ -1186,6 +1188,10 @@ footer a {
   #shade {
     background: linear-gradient(90deg, #090b1a 0 35%, rgb(9 11 26 / 0.85) 47%, transparent 67%);
   }
+  /* beside a project the words are short, so the film and the desk keep their light */
+  #shade.narrow {
+    background: linear-gradient(90deg, rgb(9 11 26 / 0.96) 0 20%, rgb(9 11 26 / 0.7) 31%, transparent 45%);
+  }
 }
 @media (aspect-ratio > 19/20) and (max-width: 1100px) {
   .hero-foot, .intro { max-width: 45vw; }
@@ -1385,4 +1391,44 @@ html:not(.js) .bar {position:relative;flex-wrap:wrap}
 .piece .copy:has(:focus-visible) {
   opacity: 1 !important;
   pointer-events: auto !important;
+}
+
+/* The rest of the drive on a phone: the names wait under the monitor, like the projects before them. */
+@media (max-aspect-ratio: 19/20) {
+  .js:not(.flat3) .more { display:flex; align-items:flex-end; min-height:118svh; padding:0 var(--gut); }
+  .js:not(.flat3) .more .copy { position:sticky; bottom:0; isolation:isolate; gap:8px; padding-bottom:max(4svh,24px); }
+  .js:not(.flat3) .more .copy::before {
+    content:''; position:absolute; z-index:-1; inset:-64px calc(var(--gut) * -1) -90px;
+    background:linear-gradient(transparent,#090b1aef 72px calc(100% - 90px),transparent);
+  }
+  .js:not(.flat3) .more h2 { font-size:clamp(44px,13vw,96px); }
+  .js:not(.flat3) .more h2 br { display:none; }
+  .js:not(.flat3) .more ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; margin-top:4px; }
+  .js:not(.flat3) .more li a { align-content:start; min-height:48px; padding:6px 0; }
+  .js:not(.flat3) .more b { font-size:17px; }
+  .js:not(.flat3) .more span { font-size:14px; line-height:1.25; }
+  .js:not(.flat3) .more a.on { transform:none; }
+  .js:not(.flat3) .more a.on b { color:var(--peach); }
+  .js:not(.flat3) .more .acts { margin-top:8px; }
+}
+@media (max-aspect-ratio: 19/20) and (max-height: 730px) {
+  .js:not(.flat3) .more li span { display:none; }
+  .js:not(.flat3) .more li a { min-height:44px; align-content:center; }
+}
+
+/* The dark behind the questions carries on to the end of the page. */
+@media (max-aspect-ratio: 19/20) {
+  .js:not(.flat3) .contact footer { position:relative; }
+  .js:not(.flat3) .contact footer::before { content:''; position:absolute; z-index:-1; inset:-60px calc(var(--gut) * -1) -60px; background:var(--night); }
+  .js:not(.flat3) .contact { isolation:isolate; overflow:clip; }
+}
+
+.sent { display:flex; align-items:center; gap:20px; }
+
+/* A phone on its side: the words keep to the left third, clear of the monitor. */
+@media (max-height:480px) and (orientation:landscape) {
+  .piece .copy, .stop .copy { width:37vw; }
+  :is(.piece, .stop) .copy > p:not([class]) { font-size:15px; }
+  .piece .links .visit, .stop .links .visit { font-size:15px; }
+  .piece .links .visit svg, .stop .links .visit svg { display:none; }
 }

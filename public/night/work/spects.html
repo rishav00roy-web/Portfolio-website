@@ -82,6 +82,18 @@
               <li>Bank check</li>
               <li>Fee confirmed</li>
             </ol>
+            <section class="try" id="fee-check" aria-label="Try the fee check">
+              <h3>Check a payment yourself</h3>
+              <p role="status"></p>
+              <form>
+                <label for="upi">UPI reference</label>
+                <input id="upi" type="text" inputmode="numeric" maxlength="20" autocomplete="off" value="402921" />
+                <button type="submit">Send reference</button>
+              </form>
+              <div class="bank" role="group" aria-label="Payments in the bank app"></div>
+              <p class="buttons"><button class="paid" type="button" disabled>Mark as paid</button><button class="again" type="button">Start again</button></p>
+              <small>Made-up teams and numbers. Nothing is sent.</small>
+            </section>
             <h2>Choices that mattered</h2>
             <dl class="choices">
               <div><dt>Plain PHP, on purpose</dt><dd>It runs on ordinary shared hosting. A push to the main branch is live in about a minute, with nothing to build and no second server to look after.</dd></div>

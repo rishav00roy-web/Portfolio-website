@@ -2,8 +2,8 @@
    a screen arrives, out to the left as it goes, so the page only ever moves one way. */
 import { $, clamp, ease } from './util.js';
 
-const CLEAR = 0.1; // how far from a screen its words stay fully there
-const GONE = 0.44;
+const CLEAR = matchMedia('(max-aspect-ratio: 19/20)').matches ? 0.2 : 0.1; // how far from a screen its words stay fully there
+const GONE = 0.47;
 
 export function createCaptions(stops, goTo) {
   const all = stops.map((stop) => {

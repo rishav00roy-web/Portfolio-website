@@ -46,3 +46,24 @@ Three short Chromium SwiftShader runs per profile, medians of per-run statistics
 ### Creative review
 
 The [Awwwards weights](https://www.awwwards.com/about-evaluation/) give my internal review 7.3/10 from design 8, usability 6, creativity 8 and content 7. Independently, the strongest visual moments are the monitor entry, the vault and the group reaction. The weakest are repeated gallery staging and the lag between scroll and footage on software graphics. Preserve the stumble pause. Prioritize slow-frame responsiveness and hardware testing before any release decision.
+
+## Second pass, 29 December 2026
+
+Every featured project now has its own shot (`direction.js`), its own object built from the same 359 desk blocks
+(`pile.js`) and its own change of picture (`glass.js`). The Atelier crew acts out a scene about each site
+(`scenes.js`). On a phone the team is introduced one person at a time.
+
+Measured on a Ryzen 5 3400G (Vega 11, Direct3D 11) in headless Chrome at 1920 by 1080 with `?full`, scrolling each
+page once at a constant speed with a fresh browser profile. The baseline is commit b041466 on the same day.
+
+| Page | Before | After |
+| --- | --- | --- |
+| Home, frames a second | 40.5 | 74.5 to 81.4 (three runs) |
+| Home, 95th percentile frame | 120 ms | 20 ms |
+| Atelier, frames a second | 45.1 | 84.2 to 91.4 (two runs) |
+| Atelier, 95th percentile frame | 50 ms | 10 to 20 ms |
+
+What made the difference: screen changes used to repaint a full HD canvas and upload it on every frame, and are now
+a shader; and everything is drawn once behind the loading screen so nothing compiles while scrolling. One pause of
+about 300 ms is left near the first scroll on a first visit. It is Chrome preparing its own text drawing; with a
+warm profile the longest frame on the home page was 20 ms. No physical phone was tested, only emulated sizes.

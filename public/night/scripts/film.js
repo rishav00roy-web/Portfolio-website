@@ -3,8 +3,8 @@
    Each film starts on exactly the picture in img/ and ends where it began, so
    going from picture to film, and round the loop, never shows a jump. */
 import { EDITION, still, touch } from './util.js';
+import { rawTexture } from './glass.js';
 
-const T = window.THREE;
 const allowed = !still && !navigator.connection?.saveData;
 
 const films = new Map();
@@ -25,9 +25,10 @@ function createFilm(id, small) {
     playsInline: true,
     preload: 'auto',
   });
-  const texture = new T.Texture(video);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 16;
+  // Marked as a video and left in its own colours, the browser copies each frame from the decoder to the
+  // texture inside the graphics card. Asking for sRGB here sends every frame through the processor instead,
+  // which cost 20 ms a frame on an integrated chip. We say when a frame is new, so `update` does nothing.
+  const texture = rawTexture(video, { isVideoTexture: true, update() {} });
 
   let fresh = false; // a frame is waiting to be drawn
   const watch = () => {

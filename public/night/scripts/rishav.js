@@ -153,4 +153,34 @@ const leg = () =>
     U,
   );
 
-export const createRishav = () => createPerson({ head: head(), torso: torso(), arm, leg });
+/** The headset he puts on for calls: a band over the hair, two cups and a microphone. */
+function createHeadset() {
+  const g = new T.Group();
+  const pale = flat('#f1f2f8');
+  const dark = flat('#23274a');
+  const coral = flat('#ff6a55');
+  const wide = 8.5 * U;
+  for (let i = 0; i <= 10; i++) {
+    const a = (i / 10) * Math.PI;
+    const bar = slab(2.6, 5, 3, pale, Math.cos(a) * wide, 7 * U + Math.sin(a) * 9.6 * U, 0);
+    bar.rotation.z = a;
+    g.add(bar);
+  }
+  for (const s of [-1, 1]) g.add(slab(3, 8, 7.4, dark, s * wide, 5 * U, 0), slab(1, 4.6, 4.2, coral, s * (wide + 1.8), 5 * U, 0));
+  g.add(slab(1.1, 1.1, 10, pale, -wide, 2.6 * U, 5), slab(6, 1.1, 1.1, pale, -wide + 3, 2.6 * U, 6.9 * U), slab(2.6, 2, 2, dark, -wide + 6.4, 2.6 * U, 6.9 * U)); // prettier-ignore
+  g.visible = false;
+  return g;
+}
+
+export function createRishav() {
+  const me = createPerson({ head: head(), torso: torso(), arm, leg });
+  const headset = createHeadset();
+  me.joints.head.children[0].add(headset);
+  /** 0 off, 1 on: it comes down over his hair. */
+  me.wear = (k) => {
+    headset.visible = k > 0.02;
+    headset.position.y = (1 - k) * 26;
+    headset.scale.setScalar(Math.min(1, k * 1.6 + 0.001));
+  };
+  return me;
+}

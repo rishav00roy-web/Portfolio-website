@@ -3,6 +3,7 @@
 import { touch } from './util.js';
 import { box, flat, sculpt, slab } from './voxel.js';
 import { createMonitor } from './monitor.js';
+import { createPile } from './pile.js';
 import { createBot } from './psunk-bot.js';
 import { createTown } from './town.js';
 import { createWall } from './wall.js';
@@ -142,7 +143,7 @@ function createLights(scene) {
 
 /* ---------- the whole room ---------- */
 
-export function createRoom(scene, weak, full) {
+export function createRoom(scene, gl, weak, full) {
   const front = new T.Group();
   const rear = new T.Group();
   const desk = createDesk();
@@ -167,7 +168,7 @@ export function createRoom(scene, weak, full) {
   const { wall: backWall, strip } = createBackWall();
   rear.add(backWall);
 
-  const monitor = createMonitor(weak ? 1 : touch && !full ? 1.25 : 1.875);
+  const monitor = createMonitor(gl, weak ? 1 : touch && !full ? 1.25 : 1.875);
   const keyboard = createKeyboard();
   const mat = createMat();
   const mouse = createMouse();
@@ -177,10 +178,13 @@ export function createRoom(scene, weak, full) {
   const helmet = createHelmet();
   const tower = createTower();
   const bot = createBot();
+  const pile = createPile(weak);
+  pile.root = new T.Group();
+  pile.root.add(pile.mesh);
   mug.add(steam);
   keyboard.group.position.y = DESK_TOP + 0.62;
   tower.group.position.set(-21, 1.2, 29);
-  desk.add(monitor.group, mat, keyboard.group, mouse, notebook, mug, helmet, tower.group, bot.root);
+  desk.add(monitor.group, mat, keyboard.group, mouse, notebook, mug, helmet, tower.group, bot.root, pile.root);
   const onDesk = (thing, x, z, turn = 0, y = DESK_TOP) => {
     thing.position.set(x, y, z);
     thing.rotation.y = turn;
@@ -194,12 +198,13 @@ export function createRoom(scene, weak, full) {
     front.visible = !back;
     rear.visible = back;
     tower.group.visible = !back;
+    pile.root.visible = back;
     // in the first view the shelf hangs over the desk, clear of his name; later the words need that side
     const over = side === 'intro';
     shelf.position.set(over ? -42 : -108, over ? 84 : 75, -55);
     shelfGlow.position.set(over ? -42 : -108, over ? 53 : 44, -60);
     // he works a little to one side when we look over his shoulder, so his things move with him
-    const middle = back ? -14 : 0;
+    const middle = back ? -15.5 : 0;
     keyboard.group.position.set(side === 'front' ? 0 : middle + 2, DESK_TOP + 0.62, 20);
     bot.root.scale.setScalar(side === 'front' ? 0.86 : 1);
     onDesk(mat, middle, 22.4, 0, DESK_TOP + 0.16);
@@ -234,8 +239,21 @@ export function createRoom(scene, weak, full) {
     }
   }
 
+  /** Set the desk for the project being shown (direction.js). */
+  function dress({ screen, pile: [x, z, turn, size], bot: [bx, bz, facing] }, float = 0) {
+    monitor.group.position.set(screen[0], DESK_TOP, screen[1]);
+    monitor.group.rotation.y = screen[2];
+    pile.root.position.set(x, DESK_TOP + 0.1 + float, z);
+    pile.root.rotation.y = Math.PI + turn;
+    pile.root.scale.setScalar(size);
+    bot.root.position.set(bx, DESK_TOP, bz);
+    bot.root.rotation.y = facing;
+  }
+
   return {
     arrange,
+    dress,
+    pile,
     bot,
     chair: createChair(),
     hung,

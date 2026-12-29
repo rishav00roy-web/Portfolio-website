@@ -106,6 +106,29 @@
     text-underline-offset: 4px;
   }
 }
+/* on a small screen they are introduced one at a time (scripts/atelier.js) */
+.introduce {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  color: #d5d8ea;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 8px var(--night);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s var(--out);
+  pointer-events: none;
+}
+.introduce b {
+  display: block;
+  color: #fff;
+  font-size: 17px;
+}
+.introduce.on {
+  opacity: 1;
+}
 html:has(.roster[open]) { overflow: hidden; }
 .roster {
   margin: auto;
@@ -550,4 +573,23 @@ html.booting:has(.atelier):not(.flat3)::after {
   .roster ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
   .roster li { padding-block: 8px; }
   .roster img { width: 48px; }
+}
+
+/* Short screens: the name on one line and the keys side by side, so the team still has room to stand. */
+@media (max-aspect-ratio: 19/20) and (max-height: 640px) {
+  .atelier .hero h1 { font-size: clamp(36px, 12.4vw, 52px); white-space: nowrap; }
+  .atelier .hero h1 br { display: none; }
+  .atelier .hero .acts { flex-wrap: nowrap; gap: 8px; }
+  .atelier .hero .key { padding-inline: 11px; font-size: 15px; white-space: nowrap; }
+  .atelier .hero .key svg { display: none; }
+}
+/* On a wide, low screen the last thing on the wall is still in view behind the words. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .js:not(.flat3) .stop .copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -60vh -9vw -60vh calc(var(--gut) * -1 - 4vw);
+    background: linear-gradient(90deg, #070a26 72%, transparent);
+  }
 }

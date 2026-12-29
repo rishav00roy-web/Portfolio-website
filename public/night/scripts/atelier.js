@@ -5,6 +5,7 @@ import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SCREEN, SIGN, SPACING, WALL_Z } from './gallery.js';
 import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
+import { crossTo, perform, SCENES } from './scenes.js';
 import { createStumble } from './stumble.js';
 import { createButterfly } from './butterfly.js';
 import { createRuler } from './ruler.js';
@@ -80,8 +81,8 @@ function direct({ scene, cam, weak }) {
   });
   scene.add(me.root, butterfly.group);
 
-  const hemi = new T.HemisphereLight('#8f9be0', '#2a1c3c', 1.35);
-  const front = new T.DirectionalLight('#ffe2c8', 2.1);
+  const hemi = new T.HemisphereLight('#a3adf0', '#33233f', 1.9);
+  const front = new T.DirectionalLight('#ffe2c8', 2.7);
   const screenLight = new T.PointLight('#ffffff', 5200, 190, 1.7);
   scene.add(hemi, front, front.target, screenLight);
   stage.ready([me.root, ...crew.people.map((one) => one.me.root)]);
@@ -157,7 +158,7 @@ function direct({ scene, cam, weak }) {
   let heading = 0; // how far the camera turns the way it is going
   let middle = 0; // the middle of the group, counted from him
 
-  function walkTo(x, dt, busy, facingRoom) {
+  function walkTo(x, dt, busy, idle) {
     const before = him.x;
     if (still) him.x = x;
     else him.x = x + clamp((him.x - x) * (1 - follow(5, dt)), -6, 6);
@@ -165,25 +166,29 @@ function direct({ scene, cam, weak }) {
     him.speed = mix(him.speed, moved / Math.max(dt, 0.001), follow(12, dt));
     me.walked(Math.abs(moved) / SIZE);
     const going = Math.abs(him.speed) > 5;
-    // he turns to look at a screen once he has stopped in front of it
-    const idle = facingRoom ? 0 : 2.72;
     const wish = going ? Math.sign(him.speed) * 1.35 : idle;
     him.yaw = turnTowards(him.yaw, wish, follow(going ? 11 : 6, dt));
     me.pose = going ? 'walk' : busy;
   }
 
-  function moveHim(t, dt, homeX, facing) {
+  function moveHim(t, dt, homeX, facing, scene, middleX) {
     const { searching } = stumble;
-    walkTo(homeX, dt, facing && !searching ? 'wave' : 'stand', facing || searching);
+    const introduced = crew.spotlight;
+    const waving = facing && !searching && (!introduced || introduced === him);
+    walkTo(homeX, dt, waving ? 'wave' : 'stand', facing || searching || !scene ? 0 : scene.places[0][2]);
     // Look into the turn before the feet catch up.
     const lead = clamp((homeX - him.x) / 6, -1, 1);
     const lift = me.hop(t - hopAt, 9);
+    him.homeZ = WALK_Z + him.aside + (scene && !facing ? scene.places[0][1] : 0);
     him.z = mix(him.z, him.homeZ, follow(5, dt));
-    me.root.position.set(him.x, lift, him.z);
+    him.step = mix(him.step || 0, introduced === him ? 7 : 0, follow(4, dt));
+    me.root.position.set(him.x, lift, him.z + him.step);
     me.root.rotation.y = him.yaw;
     const greet = facing && crew.arriving;
     if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + 4)), 0.1);
     else if (!still && Math.abs(lead) > 0.08) me.look(lead * 0.56, 0.28);
+    else if (scene && !facing) perform(scene, 0, t, me, him.yaw, [him, ...crew.people], middleX, me.pose === 'walk');
+    else if (introduced && introduced !== him) me.look(clamp((introduced.x - him.x) / 24, -0.8, 0.8), 0.1);
     else me.look(greet ? greet * 0.85 : facing ? (touch ? 0 : pointer.lx * 0.5) : 0, facing ? 0 : 0.9);
     me.update(t, still ? 1 : dt);
   }
@@ -211,16 +216,55 @@ function direct({ scene, cam, weak }) {
     });
     phone.far = Math.max(190, 41.5 / near, 200 * stand.pull);
     const from = (distance) => ({ from: [0, 44, distance], at: [0, 37, 0], fov: cam.fov });
-    phone.lift = liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 20 + Math.max(0, space - V * 0.61) * 0.5);
+    // as low as the words allow, without leaving a gap over the frame
+    phone.lift = Math.max(
+      liftTo(from(phone.far), stage, [0, 0, WALK_Z + 4], space + 6),
+      liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 84),
+    );
     const fit = fitBetween(from(200), stage, {
       high: [0, SIGN.y + SIGN.w * 399 / 1474, 0],
       low: [0, 0, WALK_Z],
       top: 78,
-      bottom: restingTop(title) - 18,
+      bottom: restingTop(title) - 54,
     });
     phone.signFar = Math.max(200 * fit.pull, 41.5 / near);
-    phone.signLift = liftTo(from(phone.signFar), stage, [0, 0, WALK_Z], restingTop(title) - 18);
+    phone.signLift = liftTo(from(phone.signFar), stage, [0, 0, WALK_Z], restingTop(title) - 54);
   }
+
+  /* ---------- the team on a small screen: one name at a time, under whoever steps forward ---------- */
+  const nameTag = document.createElement('p');
+  nameTag.className = 'introduce';
+  nameTag.setAttribute('aria-hidden', 'true'); // the same names are in the roster
+  first.append(nameTag);
+  const names = [['Rishav Roy', 'Runs Atelier Systems'], ...$$('.crew li p').map((p) => [$('b', p).textContent, p.lastChild.textContent.trim()])]; // prettier-ignore
+  const tagSpot = new T.Vector3();
+  let introducing = null;
+  function introduceTag(who) {
+    if (who !== introducing) {
+      introducing = who;
+      nameTag.classList.toggle('on', !!who);
+      if (who) {
+        const [name, role] = names[[him, ...crew.people].indexOf(who)];
+        nameTag.replaceChildren(Object.assign(document.createElement('b'), { textContent: name }), role);
+      }
+    }
+    if (!who) return;
+    tagSpot.set(who.x, 0, WALK_Z + 7).project(cam);
+    const half = nameTag.offsetWidth / 2;
+    const x = clamp(((tagSpot.x + 1) / 2) * stage.W, half + 14, stage.W - half - 14);
+    nameTag.style.transform = `translate(${(x - half).toFixed(1)}px, ${(((1 - tagSpot.y) / 2) * stage.H + 5).toFixed(1)}px)`;
+  }
+  addEventListener('pointerdown', (e) => {
+    if (e.target.closest('a, button, dialog, #psunk') || stopAt() > 0.15) return;
+    const cast = [him, ...crew.people];
+    const hit = cast.findIndex(({ me: { root: body } }) => {
+      tagSpot.set(body.position.x, 20, body.position.z).project(cam);
+      const x = ((tagSpot.x + 1) / 2) * stage.W;
+      const y = ((1 - tagSpot.y) / 2) * stage.H;
+      return Math.abs(e.clientX - x) < stage.W * 0.1 && Math.abs(e.clientY - y) < stage.H * 0.11;
+    });
+    if (hit >= 0) crew.pick(hit);
+  });
 
   function draw(now, dt, seconds) {
     const t = still ? 3 : now / 1000;
@@ -287,16 +331,23 @@ function direct({ scene, cam, weak }) {
       lift += atEnd * clamp(0.42 - gap / H, 0, 0.17);
     }
     const centred = (H - innerHeight) / 2 / H;
-    cam.setViewOffset(W, H, tall ? 0 : -W * 0.19 * back, mix(centred, lift, back) * H, W, H);
+    cam.setViewOffset(W, H, tall ? 0 : -W * mix(0.19, 0.245, outside) * back, mix(centred, lift, back) * H, W, H);
 
     /* him */
     const facing = at < 0.4 || outside > 0.9;
     // he shuffles over so the group stays centred
     const lean = tall ? 0.85 : Math.min(1, (0.68 * W) / H) - outside * 0.08;
     middle = mix(middle, crew.middle * lean, still ? 1 : follow(3, dt));
-    const homeX = place - middle + (tall ? 0 : 2 + outside * 4);
+    // Each screen has its own scene; they walk to their marks as the next one comes up.
+    const play = facing || at < 0.4 ? null : SCENES[stops[clamp(Math.round(at), 1, stops.length) - 1].dataset.show];
+    const middleX = place + (tall ? 0 : 2);
+    const groupX = place - middle + (tall ? 0 : 2 + outside * 4);
+    him.aside = crossTo(him, play ? play.places[0][0] * lean : groupX - middleX, dt, still);
+    const homeX = middleX + him.mark;
+    const who = crew.introduce(him, at < 0.15);
+    introduceTag(who);
     him.goal = homeX;
-    if (!stumble.away(him)) moveHim(t, dt, homeX, facing);
+    if (!stumble.away(him)) moveHim(t, dt, homeX, facing, play, middleX);
     const halfView = (Math.tan((cam.fov * Math.PI) / 360) * far * W) / H;
     const edge = {
       left: halfView * (tall ? 1 : 1.38) + 14,
@@ -305,13 +356,16 @@ function direct({ scene, cam, weak }) {
     crew.update({
       t,
       dt,
-      homeX,
+      homeX: groupX,
       lean,
       edge,
       facing,
       hopAt,
       open: boot > 0.7 && start.left < 0.3,
       stumble,
+      scene: play,
+      him,
+      middleX,
     });
     rate = mix(rate, (scrollY - scrolled) / H / Math.max(seconds, 0.001), follow(9, dt));
     scrolled = scrollY;
@@ -335,12 +389,12 @@ function direct({ scene, cam, weak }) {
       const clearance = W <= 1100 ? 0.42 : 0.55;
       one.me.root.visible = tall || one.x - place > -halfView * clearance + 8;
     }
-    gallery.pool.position.set(homeX, 0.15, WALK_Z);
+    gallery.pool.position.set(him.x, 0.15, WALK_Z);
 
     /* light */
     const flicker = boot < 0.35 ? 0 : boot < 0.45 ? 0.7 : boot < 0.62 ? 0.1 : boot < 0.7 ? 0.9 : boot < 0.78 ? 0.3 : 1;
     gallery.sign.level(flicker * (0.95 + Math.sin(t * 21) * 0.02 + Math.sin(t * 1.3) * 0.03));
-    gallery.light(place, dt);
+    gallery.light(place, dt, tall);
     gallery.town.visible = place > gallery.wallEnd - 200;
     // Follow the physical camera through the wall, even after a quick reversal.
     const wall = clamp(place / SPACING, 0, stops.length);
@@ -355,7 +409,7 @@ function direct({ scene, cam, weak }) {
     captions.move(outside > 0.5 ? 99 : place / SPACING - 1, W);
     front.position.set(place + 40, 80, 110);
     front.target.position.set(place, 20, 0);
-    front.intensity = 2.1 * flicker;
+    front.intensity = 2.7 * flicker;
     scene.fog.near = far + mix(32, 140, outside);
     scene.fog.far = far + mix(262, 540, outside);
 
@@ -375,7 +429,7 @@ function direct({ scene, cam, weak }) {
     } else if (tall)
       Object.assign(spot, {
         x: 0.9 + sway * 0.02,
-        y: 0.555 - opening * 0.35 + bob * 0.012,
+        y: 0.07 + opening * 0.135 + bob * 0.012,
       });
     else Object.assign(spot, { x: 0.94 + sway * 0.012, y: 0.44 + bob * 0.02 });
     if (stumble.blipTalking) Object.assign(spot, tall ? { x: 0.72, y: 0.27 } : { x: 0.83, y: 0.47, size: 0.9 });

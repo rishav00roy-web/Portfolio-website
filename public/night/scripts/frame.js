@@ -43,12 +43,3 @@ export function restingTop(el) {
 
 /** Slides the picture so that `point` shows `top` pixels down. */
 export const liftTo = (view, size, point, top) => (heightOf(point, view, 1, size) - top) / size.H;
-
-/** Reads a screen's picture a little finer than the graphics card would, so small text stays crisp. */
-export function crisp(material) {
-  const chunk = T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.75 )');
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', chunk);
-  };
-  return material;
-}

@@ -108,6 +108,31 @@ const POSES = {
     armR: [-1.12, 0, 0.2],
     armL: [-1.12, 0, -0.2],
   },
+  // on a call: one hand at the headset, the other explaining
+  call: { ...SIT, spine: [-0.04, 0, 0.03], head: [-0.03, 0, -0.06], armR: [0.6, 0, -2.25], armL: [-0.95, 0, 0.3] },
+  // against the clock: hunched over the keys
+  rush: { ...SIT, spine: [0.17, 0, 0], head: [-0.1, 0, 0], armR: [-1.28, 0, 0.18], armL: [-1.28, 0, -0.18] },
+  // listening to a tape: leaning back, hands loose on his knees
+  vibe: { ...SIT, spine: [-0.15, 0, 0], head: [0.06, 0, 0], armR: [-0.72, 0, 0.02], armL: [-0.72, 0, -0.02] },
+  // palms together
+  namaste: { ...SIT, spine: [0.05, 0, 0], head: [0.16, 0, 0], armR: [-1.32, 0, 0.56], armL: [-1.32, 0, -0.56] },
+  // one hand on the keys, the other moving the cards
+  sort: { ...SIT, spine: [0.04, 0.1, 0], head: [0, 0, 0.03], armR: [-1.18, 0, 0.14], armL: [-1.5, 0.35, 0.3] },
+  // hands off the keys while the desk rearranges itself
+  startle: { ...SIT, spine: [-0.12, 0, 0], head: [-0.06, 0, 0], armR: [-1.5, 0, -0.5], armL: [-1.5, 0, 0.5] },
+  // on their feet, for the scenes in the Atelier (scenes.js)
+  raise: { ...STAND, spine: [0, 0, 0.05], head: [-0.08, 0, 0], armR: [0.35, 0, -2.2], armL: [0, 0, 0.2] },
+  cheer: { ...STAND, spine: [-0.05, 0, 0], head: [-0.12, 0, 0], armR: [0.3, 0, -2.15], armL: [0.3, 0, 2.15] },
+  think: { ...STAND, spine: [0.02, 0, 0.03], head: [0.02, 0, -0.08], armR: [-2.05, 0, 0.42], armL: [-0.95, 0, -0.5] },
+  phone: { ...STAND, spine: [0, 0, -0.02], head: [0, 0, 0.12], armR: [0.6, 0, -2.25], armL: [-0.3, 0, 0.18] },
+  note: { ...STAND, spine: [0.05, 0, 0], head: [0.12, 0, 0], armR: [-1.15, 0, 0.3], armL: [-1.15, 0, -0.3] },
+  palms: { ...STAND, spine: [0.05, 0, 0], head: [0.08, 0, 0], armR: [-1.4, 0, 0.56], armL: [-1.4, 0, -0.56] },
+  sing: { ...STAND, spine: [-0.05, 0, 0], head: [-0.12, 0, 0.05], armR: [-1.95, 0, 0.36], armL: [-0.3, 0, 1.5] },
+  clap: { ...STAND, spine: [0.02, 0, 0], head: [-0.04, 0, 0], armR: [-1.35, 0, 0.36], armL: [-1.35, 0, -0.36] },
+  frame: { ...STAND, spine: [0.08, 0, 0], head: [0.02, 0, 0.06], armR: [-1.7, 0, 0.2], armL: [-1.7, 0, -0.2] },
+  // small things he does while he waits
+  scratch: { ...STAND, spine: [0.02, 0, 0], head: [0.08, 0, -0.05], armR: [0.75, 0, -2.05], armL: [0, 0, 0.13] },
+  stretch: { ...STAND, spine: [-0.1, 0, 0.05], head: [-0.2, 0, 0], armR: [0.1, 0, -2.05], armL: [0.1, 0, 2.05] },
   stand: STAND,
   walk: STAND,
   wave: {
@@ -145,7 +170,110 @@ const POSES = {
     legL: [0.45, 0, 0],
   },
 };
-const HAPPY = new Set(['hello', 'wave', 'jump', 'point', 'fall']);
+/** What he keeps doing in a pose. Each has its own rhythm, and rests in it. */
+const ACTING = {
+  call(t, { armR, armL, spine, head }) {
+    // the free hand makes a point, holds it, then drops back
+    const talk = Math.max(0, Math.sin(t * 0.9)) ** 0.6;
+    armL[0] = -0.42 * talk + Math.sin(t * 5.2) * 0.1 * talk;
+    armL[2] = 0.2 * talk + Math.sin(t * 2.6) * 0.09 * talk;
+    armR[0] = Math.sin(t * 1.3) * 0.02;
+    head[0] = Math.sin(t * 5.2) * 0.025 * talk + (1 - talk) * 0.06 * Math.max(0, Math.sin(t * 4.4)); // nods while they talk
+    head[2] = Math.sin(t * 0.7) * 0.05;
+    spine[1] = Math.sin(t * 0.45) * 0.07;
+  },
+  vibe(t, { armR, armL, spine, head, legR }) {
+    const beat = t * 1.55 * Math.PI * 2; // the boombox's tempo (pile.js)
+    const down = Math.max(0, Math.cos(beat)) ** 2;
+    head[0] = down * 0.15;
+    head[2] = Math.sin(beat / 4) * 0.07;
+    spine[0] = down * 0.025;
+    spine[2] = Math.sin(beat / 4 - 0.5) * 0.035;
+    armR[0] = -(Math.max(0, Math.cos(beat - 0.4)) ** 3) * 0.16; // fingers drum on his knee
+    armL[0] = -(Math.max(0, Math.cos(beat / 2 + 1)) ** 3) * 0.1;
+    legR[0] = -down * 0.04;
+  },
+  namaste(t, { spine, head }) {
+    head[0] = Math.sin(t * 0.55) * 0.03;
+    spine[0] = Math.sin(t * 0.55 - 0.4) * 0.012;
+  },
+  sort(t, { armR, armL, spine, head }) {
+    // reach, press the card in, come back; the board moves on the same clock
+    const u = (((t / 2.5) % 1) - 0.36) / 0.6;
+    const reach = u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 1.4 : 0;
+    armL[0] = -0.3 * reach;
+    armL[1] = 0.25 * reach;
+    armL[2] = 0.28 * reach;
+    spine[1] = 0.16 * reach;
+    spine[0] = 0.05 * reach;
+    head[0] = (1 - reach) * 0.05;
+    armR[0] = Math.max(0, Math.sin(t * 13)) * -0.07 * (reach < 0.1 ? 1 : 0);
+  },
+  raise(t, { armR, spine }) {
+    armR[2] = Math.sin(t * 9) * 0.1;
+    spine[2] = Math.sin(t * 4.5) * 0.02;
+  },
+  cheer(t, { armR, armL, spine }) {
+    const pump = Math.abs(Math.sin(t * 5.5));
+    armR[2] = pump * 0.3;
+    armL[2] = pump * -0.3;
+    spine[0] = pump * 0.05;
+  },
+  think(t, { armR, head, spine }) {
+    armR[0] = Math.sin(t * 2.2) * 0.03;
+    head[2] = Math.sin(t * 0.7) * 0.05;
+    spine[2] = Math.sin(t * 0.5) * 0.02;
+  },
+  phone(t, { armL, head, spine }) {
+    const talk = Math.max(0, Math.sin(t * 0.9)) ** 0.6;
+    armL[0] = -0.75 * talk + Math.sin(t * 4.8) * 0.1 * talk;
+    armL[2] = 0.18 * talk;
+    head[0] = Math.sin(t * 4.8) * 0.03 * talk;
+    spine[1] = Math.sin(t * 0.5) * 0.06;
+  },
+  note(t, { armR, head }) {
+    head[1] = Math.sin(t * 1.4) * 0.09; // along the lines
+    armR[0] = Math.max(0, Math.sin(t * 0.8)) ** 8 * -0.3; // turns the page
+  },
+  palms: (t, { spine }) => (spine[0] = Math.sin(t * 0.55) * 0.02),
+  sing(t, { armL, spine, head, legL }) {
+    const beat = t * Math.PI * 1.9;
+    spine[2] = Math.sin(beat) * 0.07;
+    spine[1] = Math.sin(beat / 2) * 0.12;
+    head[2] = Math.sin(beat - 0.5) * -0.08;
+    armL[2] = Math.sin(beat / 2 - 0.4) * 0.45;
+    legL[0] = Math.max(0, Math.sin(beat)) * -0.16;
+  },
+  clap(t, { armR, armL }) {
+    const open = Math.abs(Math.sin(t * 8.5));
+    armR[2] = open * -0.34;
+    armL[2] = open * 0.34;
+  },
+  frame(t, { armR, armL, spine }) {
+    spine[1] = Math.sin(t * 0.6) * 0.09;
+    armR[0] = armL[0] = Math.sin(t * 0.8) * 0.04;
+  },
+  scratch(t, { armR }) {
+    armR[2] = Math.sin(t * 13) * 0.05 * (Math.sin(t * 2.6) > -0.3);
+  },
+  stretch(t, { armR, armL, spine }) {
+    spine[2] = Math.sin(t * 1.4) * 0.06;
+    armR[2] = armL[2] = Math.sin(t * 1.4) * 0.08;
+  },
+  startle(t, { armR, armL }) {
+    armR[2] = Math.sin(t * 7) * -0.05;
+    armL[2] = Math.sin(t * 7 + 1) * 0.05;
+  },
+};
+/** Things that are only in someone's hand for as long as a pose needs them. */
+const paper = flat('#f4efe3', { roughness: 0.9 });
+const casing = flat('#14162c');
+const HELD = {
+  phone: ['armR', () => slab(1.6, 5.4, 3, casing, 0, -6.6 * U, 1.2)],
+  sing: ['armR', () => slab(1.7, 5.6, 1.7, casing, 0, -7 * U, 1.6)],
+  note: ['armL', () => slab(9.5, 0.5, 7, paper, -4.6 * U, -7 * U, 0.8)],
+};
+const HAPPY = new Set(['hello', 'wave', 'jump', 'point', 'fall', 'call', 'vibe', 'startle', 'cheer', 'sing', 'clap', 'stretch']);
 const JOINTS = Object.keys(STAND).filter((name) => name !== 'y0');
 
 /**
@@ -186,6 +314,16 @@ export function createPerson(parts, beat = 0) {
     joints[`leg${side}`] = hip;
   }
 
+  const held = {};
+  function hold(pose) {
+    if (HELD[pose] && !held[pose]) {
+      const [arm, make] = HELD[pose];
+      held[pose] = make();
+      joints[arm].add(held[pose]);
+    }
+    for (const name in held) held[name].visible = name === pose;
+  }
+
   let pose = 'type';
   let hipHeight = SEAT;
   let stride = 0; // how far through a step he is
@@ -208,9 +346,14 @@ export function createPerson(parts, beat = 0) {
     hips.position.x = 0;
     for (const j of JOINTS) extra[j][0] = extra[j][1] = extra[j][2] = 0;
     const { armR, armL, legR, legL, spine: back, head } = extra;
-    if (pose === 'type') {
-      // bursts of typing with short pauses, like a person
-      const busy = +typing(t);
+    if (pose === 'type' || pose === 'rush') {
+      // bursts of typing with short pauses, like a person; against the clock there are none
+      const rush = pose === 'rush';
+      const busy = rush ? 1.25 : +typing(t);
+      if (rush) {
+        back[1] = Math.sin(t * 3.1) * 0.035;
+        back[0] = Math.sin(t * 6.2) * 0.012;
+      }
       armR[0] = Math.max(0, Math.sin(t * 17)) * -0.09 * busy;
       armR[1] = Math.sin(t * 2.3) * 0.07;
       armL[0] = Math.max(0, Math.sin(t * 14 + 1.7)) * -0.09 * busy;
@@ -219,6 +362,7 @@ export function createPerson(parts, beat = 0) {
       head[1] = Math.sin(t * 0.6) * 0.05;
       return;
     }
+    if (ACTING[pose]) return ACTING[pose](t, extra);
     // Two waves, then a pause. Let the wrist settle before the arm comes down.
     if (wave > 0.001) {
       const phase = waveTime / 1.55;
@@ -386,6 +530,7 @@ export function createPerson(parts, beat = 0) {
         eye.position.x = (i ? 3 : -3) * U + mix(gaze.x, gaze.tx, 0.65) * 0.5;
         eye.position.y = 5.5 * U + gaze.y * 0.3;
       });
+      hold(pose);
       face.smile.visible = HAPPY.has(pose);
       face.mouth.visible = !face.smile.visible;
     },
