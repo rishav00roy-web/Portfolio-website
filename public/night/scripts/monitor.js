@@ -73,6 +73,7 @@ export function createMonitor(detail = 1.875) {
   const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
 
   let now = null; // dark until its first picture is ready
+  let queued = null;
   let next = null;
   let fade = 1;
   let letters = 0;
@@ -116,6 +117,21 @@ export function createMonitor(detail = 1.875) {
     glass.material.map = texture;
   }
 
+  // Keep the current film or in-progress tile turn visible during a slow fetch.
+  // A reversal can cancel the queued image without restarting the film.
+  function requestPicture(id) {
+    queued = null;
+    if (id === (next || now)) return;
+    if (!loaded(id)) {
+      queued = id;
+      return;
+    }
+    freeze();
+    now = null;
+    next = id;
+    fade = 0;
+  }
+
   // Scale each incoming poster only once during a tile turn. The title is live.
   let prepared;
   let preparedId;
@@ -144,6 +160,7 @@ export function createMonitor(detail = 1.875) {
     preload,
     /** Paint something of your own on the glass; it stays until the next `show`. */
     card(paintCard) {
+      queued = null;
       film?.rewind();
       film = null;
       now = CARD;
@@ -159,18 +176,12 @@ export function createMonitor(detail = 1.875) {
         .decode()
         .catch(() => {}),
     get showing() {
-      return next || now;
+      return queued || next || now;
     },
-    show(id) {
-      if (id === (next || now)) return;
-      freeze();
-      now = null;
-      next = id;
-      fade = 0;
-      if (id !== TITLE) preload(id);
-    },
+    show: requestPicture,
     /** Fade back to the still picture, so what follows can start from it. */
     rewind(id) {
+      queued = null;
       if (!loaded(id)) return;
       freeze();
       now = null;
@@ -179,6 +190,7 @@ export function createMonitor(detail = 1.875) {
     },
     /** Change without the fade, for hidden cuts. */
     cutTo(id, t = 0) {
+      queued = null;
       film?.rewind();
       film = null;
       now = id;
@@ -199,8 +211,8 @@ export function createMonitor(detail = 1.875) {
     },
     /** `watched` is false when the glass faces away from us. */
     update(t, dt, watched) {
+      if (queued && loaded(queued)) requestPicture(queued);
       if (next) {
-        if (!loaded(next)) return;
         fade += still ? 1 : dt * (next === TITLE ? 3 : 2);
         if (fade < 1) paintFade(t);
         else {
