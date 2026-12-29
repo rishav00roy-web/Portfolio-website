@@ -1,5 +1,6 @@
 /* The renderer and camera, plus everything that keeps them quick on slow machines. */
 import { $, still, touch } from './util.js';
+import { rawTexture } from './glass.js';
 
 const T = window.THREE;
 const root = document.documentElement;
@@ -181,11 +182,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
       imageOrientation: 'flipY',
       premultiplyAlpha: 'none',
     });
-    const map = new T.Texture(image);
-    map.flipY = false;
-    map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = 16;
-    map.needsUpdate = true;
+    const map = rawTexture(image, { flipY: false });
     await new Promise((done) => (window.requestIdleCallback || setTimeout)(done, { timeout: 300 }));
     gl.initTexture(map);
     return map;

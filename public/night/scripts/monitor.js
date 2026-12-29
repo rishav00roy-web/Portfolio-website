@@ -1,9 +1,8 @@
-/* His monitor. The outgoing picture turns away in tiles, then its film plays if it has one. */
+/* His monitor. One picture turns into the next (glass.js draws the change), then its film plays if it has one. */
 import { flat, slab } from './voxel.js';
-import { drawTiles } from './tiles.js';
 import { pictureOf, still } from './util.js';
 import { filmOf } from './film.js';
-import { crisp } from './frame.js';
+import { CHANGES, createChangingMaterial, rawTexture, secondsOf } from './glass.js';
 import { createMonitorBack } from './props.js';
 
 const T = window.THREE;
@@ -40,46 +39,63 @@ function createBezel(black) {
   return front;
 }
 
-/** `detail` 1.875 is full HD; 1 is lighter for machines without a graphics chip. */
-export function createMonitor(detail = 1.875) {
+/** `detail` 1.875 is full HD; 1 is lighter for machines without a graphics chip. `gl` draws the changes. */
+export function createMonitor(gl, detail = 1.875) {
   const group = new T.Group();
   const black = flat('#15161f');
   group.add(slab(46, 27, 1.6, black, 0, 19.5, 0), createBezel(black), createMonitorBack());
 
+  // The canvas is only for what we draw ourselves: the typed word and the loading screen.
   const canvas = document.createElement('canvas');
   canvas.width = W * detail;
   canvas.height = H * detail;
   const g = canvas.getContext('2d');
   g.scale(detail, detail);
-  g.imageSmoothingQuality = 'high';
   g.fillStyle = '#0d1022';
   g.fillRect(0, 0, W, H);
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 16;
-  const glass = new T.Mesh(
-    new T.PlaneGeometry(44, 24.75),
-    crisp(new T.MeshBasicMaterial({ map: texture, toneMapped: false })),
-  );
+  const texture = rawTexture(canvas);
+  const screen = createChangingMaterial(texture);
+  const { map, was, k, way, change } = screen.uniforms;
+  const glass = new T.Mesh(new T.PlaneGeometry(44, 24.75), screen.material);
   glass.rotation.y = Math.PI;
   glass.position.set(0, 19.5, -0.86);
   group.add(glass);
 
+  /* Pictures are unpacked off to the side and kept on the graphics card, so changing never waits for one. */
   const pictures = {};
-  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), {
-    onload: () => { if (still) dispatchEvent(new Event('desk:paint')); },
-    src: pictureOf(id),
-  }));
-  const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
+  async function unpack(id) {
+    const file = await fetch(pictureOf(id));
+    if (!file.ok) throw Error('Picture unavailable');
+    const image = await createImageBitmap(await file.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+    const picture = rawTexture(image, { flipY: false });
+    gl.initTexture(picture);
+    return picture;
+  }
+  function preload(id) {
+    const known = pictures[id];
+    if (known && !(known.failedAt && performance.now() - known.failedAt > 8000)) return known;
+    const entry = (pictures[id] = { map: null, failedAt: 0 });
+    entry.ready = unpack(id).then(
+      (picture) => {
+        entry.map = picture;
+        if (still) dispatchEvent(new Event('desk:paint'));
+      },
+      () => (entry.failedAt = performance.now()),
+    );
+    return entry;
+  }
+  const loaded = (id) => id === TITLE || !!preload(id).map;
+  const pictureFor = (id) => (id === TITLE || id === CARD ? texture : pictures[id].map);
 
   let now = null; // dark until its first picture is ready
-  let queued = null;
   let next = null;
-  let fade = 1;
+  let queued = null; // { id, backwards, style }
+  let length = 1;
   let letters = 0;
   let fit = 0.8; // how much of the screen's width the word fills
   let caretState = -1;
   let film = null; // the film on the glass
+  let leaving = null; // the film we are changing from, held on its last frame
 
   function paintTitle(t) {
     g.fillStyle = CORAL;
@@ -99,110 +115,90 @@ export function createMonitor(detail = 1.875) {
       g.fillRect(left + caret, (H - tall) / 2, size * 0.05, tall);
     }
   }
-  function paint(id, t) {
-    if (id === TITLE) paintTitle(t);
-    else if (loaded(id)) g.drawImage(pictures[id], 0, 0, W, H);
+  /** Paint the word only when a letter or the caret changes. */
+  function keepTitle(t) {
+    const state = (t % 1.1 < 0.6) + letters * 2;
+    if (state === caretState) return;
+    caretState = state;
+    paintTitle(t);
+    texture.needsUpdate = true;
   }
 
-  /** Freeze whatever is on the glass, so the next fade starts from what you were looking at. */
-  const before = document.createElement('canvas');
-  before.width = canvas.width;
-  before.height = canvas.height;
-  const beforeInk = before.getContext('2d');
-  function freeze() {
-    const source = film?.shown ? film.video : canvas;
-    beforeInk.drawImage(source, 0, 0, before.width, before.height);
-    film?.rewind();
-    film = null;
-    glass.material.map = texture;
+  function letGo() {
+    leaving?.rewind();
+    leaving = null;
   }
-
-  // Keep the current film or in-progress tile turn visible during a slow fetch.
-  // A reversal can cancel the queued image without restarting the film.
-  let reverse = false, queuedReverse = false;
-  function requestPicture(id, backwards = false) {
+  function begin(id, backwards, style) {
     queued = null;
-    if (id === (next || now)) return;
-    if (!loaded(id)) {
-      queued = id;
-      queuedReverse = backwards;
-      return;
+    if (next !== null || (now === TITLE && id === TITLE)) {
+      // Interrupted: carry on from exactly what is showing.
+      was.value = screen.capture(gl, canvas.width, canvas.height);
+      letGo();
+      film?.rewind();
+    } else {
+      was.value = map.value;
+      film?.pause();
+      leaving = film;
     }
-    reverse = backwards;
-    freeze();
+    film = null;
+    if (id === TITLE) caretState = -1;
+    map.value = pictureFor(id);
+    way.value = backwards ? -1 : 1;
+    change.value = Math.max(0, CHANGES.indexOf(style));
+    length = secondsOf(style);
+    k.value = 0;
     now = null;
     next = id;
-    fade = 0;
   }
-
-  // Scale each incoming poster only once during a tile turn. The title is live.
-  let prepared;
-  let preparedId;
-  function paintFade(t) {
-    if (next === TITLE) paintTitle(t);
-    else {
-      if (!prepared) {
-        prepared = document.createElement('canvas');
-        prepared.width = canvas.width;
-        prepared.height = canvas.height;
-      }
-      if (preparedId !== next) {
-        const ink = prepared.getContext('2d');
-        ink.imageSmoothingQuality = 'high';
-        ink.drawImage(pictures[next], 0, 0, prepared.width, prepared.height);
-        preparedId = next;
-      }
-      g.drawImage(prepared, 0, 0, W, H);
-    }
-    drawTiles(g, before, W, H, fade, reverse);
+  // Keep the current film or half-finished change visible during a slow fetch.
+  // A reversal can cancel the queued picture without restarting the film.
+  function request(id, backwards = false, style = 'tiles') {
+    queued = null;
+    if (id === (next || now)) return;
+    if (loaded(id)) begin(id, backwards, style);
+    else queued = { id, backwards, style };
+  }
+  /** Straight to a picture, with no change. */
+  function cut(id) {
+    queued = null;
+    letGo();
+    film?.rewind();
+    film = null;
+    now = id;
+    next = null;
+    k.value = 1;
+    map.value = was.value = pictureFor(id);
   }
 
   return {
     group,
     glass,
     preload,
+    /** How bright the glass is, 0 to 1. */
+    level: screen.level,
     /** Paint something of your own on the glass; it stays until the next `show`. */
     card(paintCard) {
-      queued = null;
-      film?.rewind();
-      film = null;
-      now = CARD;
-      next = null;
-      fade = 1;
+      cut(CARD);
       paintCard(g, W, H);
-      glass.material.map = texture;
+      caretState = -1;
       texture.needsUpdate = true;
     },
     /** Settles once a picture is ready to show. */
-    ready: (id) =>
-      preload(id)
-        .decode()
-        .catch(() => {}),
+    ready: (id) => preload(id).ready,
     get showing() {
-      return queued || next || now;
+      return queued?.id || next || now;
     },
-    show: requestPicture,
-    /** Fade back to the still picture, so what follows can start from it. */
+    /** `style` is one of the changes in glass.js. */
+    show: request,
+    /** Back to the still picture, so what follows can start from it. */
     rewind(id) {
-      queued = null;
-      if (!loaded(id)) return;
-      reverse = false;
-      freeze();
-      now = null;
-      next = id;
-      fade = 0;
+      if (loaded(id)) begin(id, false, 'tiles');
     },
     /** Change without the fade, for hidden cuts. */
     cutTo(id, t = 0) {
-      queued = null;
-      film?.rewind();
-      film = null;
-      now = id;
-      next = null;
-      fade = 1;
-      paint(id, t);
-      glass.material.map = texture;
-      texture.needsUpdate = true;
+      cut(id);
+      caretState = -1;
+      if (id === TITLE) keepTitle(t);
     },
     /** How many letters of the word are typed, and the window's shape so it always fits. */
     type(count, aspect) {
@@ -215,29 +211,23 @@ export function createMonitor(detail = 1.875) {
     },
     /** `watched` is false when the glass faces away from us. */
     update(t, dt, watched) {
-      if (queued && loaded(queued)) requestPicture(queued, queuedReverse);
+      if (queued && loaded(queued.id)) begin(queued.id, queued.backwards, queued.style);
       if (next) {
-        fade += still ? 1 : dt * (next === TITLE ? 3 : 2);
-        if (fade < 1) paintFade(t);
-        else {
+        k.value = still ? 1 : Math.min(1, k.value + dt / length);
+        if (next === TITLE) keepTitle(t);
+        if (k.value === 1) {
           now = next;
           next = null;
-          paint(now, t);
+          letGo();
         }
-        texture.needsUpdate = true;
-      } else if (now === TITLE) {
-        const state = (t % 1.1 < 0.6) + letters * 2;
-        if (state === caretState) return;
-        caretState = state;
-        paint(TITLE, t);
-        texture.needsUpdate = true;
-      } else if (now && now !== CARD) {
+      } else if (now === TITLE) keepTitle(t);
+      else if (now && now !== CARD) {
         film ||= filmOf(now, detail < 1.5);
         if (!film) return;
         if (watched) film.play();
         else film.pause();
         film.update();
-        if (film.shown) glass.material.map = film.texture;
+        if (film.shown) map.value = film.texture;
       }
     },
   };

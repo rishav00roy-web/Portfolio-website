@@ -2,7 +2,7 @@
 let module;
 export function blocks() {
   return module ??= (async () => {
-    const file = await fetch(new URL('../wasm/blocks.wasm?v=2', import.meta.url));
+    const file = await fetch(new URL('../wasm/blocks.wasm?v=3', import.meta.url));
     if (!file.ok) throw Error('Block module unavailable');
     const { instance } = await WebAssembly.instantiate(await file.arrayBuffer());
     return instance.exports;

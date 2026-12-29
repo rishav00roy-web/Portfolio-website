@@ -16,6 +16,7 @@ import { TITLE } from './monitor.js';
 import { leaveThrough } from './cover.js';
 import { createRuler } from './ruler.js';
 import { setupCareer } from './career.js';
+import { createDirection, DIRECTION } from './direction.js';
 import { fitBetween, restingTop } from './frame.js';
 
 const T = window.THREE;
@@ -23,22 +24,6 @@ const T = window.THREE;
 /** Where the camera stands. sx: push the picture right (wide). sy: push it up (tall). up: push it up (wide). */
 const VIEW = {
   hero: { from: [18, 40, 210], at: [8, 35, 10], fov: 33, sx: 0.18, sy: 0.24, up: 0.025 },
-  work: {
-    from: [66, 60, -42],
-    at: [1, 43, 32],
-    fov: 36,
-    sx: 0.13,
-    sy: 0.2,
-    up: 0,
-  },
-  list: {
-    from: [55, 70, -46],
-    at: [1, 42, 32],
-    fov: 36,
-    sx: 0.13,
-    sy: 0.2,
-    up: 0,
-  },
   about: {
     from: [22, 50, 100],
     at: [0, 43, 2],
@@ -83,11 +68,11 @@ else
     requestAnimationFrame(idle);
   });
 
-function direct({ scene, cam, weak }) {
+function direct({ gl, scene, cam, weak }) {
   scene.background = new T.Color('#0d1022');
   scene.fog = new T.Fog('#0d1022', 150, 380);
 
-  const room = createRoom(scene, weak, stage.full);
+  const room = createRoom(scene, gl, weak, stage.full);
   const { lights, monitor } = room;
   const me = createRishav();
   const him = createWalker(me, stage.tall ? 9 : 34);
@@ -119,14 +104,10 @@ function direct({ scene, cam, weak }) {
   const where = createRuler([hero, ...Object.values(part), ...pieces, perch]);
   const showreel = pieces.map((p) => p.dataset);
 
-  // Offset the shoulder camera for each film. Lower for the temple,
-  // higher for the newsroom and the job board. Portrait keeps the full glass.
-  const framing = { abondhu: 0, arcaven: -3, sj24: 4, pheonix: -2, rkpm: -5, jobs: 3 };
-  const shots = showreel.map(({ show, light }) => ({
-    lift: framing[show] ?? 0, color: new T.Color(light),
-  }));
+  const glows = showreel.map(({ light }) => new T.Color(light));
   const spill = new T.Color();
-  let lift = 0;
+  const direction = createDirection();
+  const set = direction.out; // where everything on the desk is just now
   let picked = listed[0];
   const pick = (a) => {
     picked = a;
@@ -334,7 +315,7 @@ function direct({ scene, cam, weak }) {
   /* ---------- the three acts ---------- */
   const light = new T.Color(WARM); // what the monitor throws on the room
   const wanted = new T.Color(WARM);
-  const story = { dive: 0, dark: 0, walls: 0, yaw: 0, level: 1 };
+  const story = { between: 0, dive: 0, dark: 0, walls: 0, yaw: 0, level: 1 };
 
   function playHero(t) {
     const { dive } = story;
@@ -386,11 +367,7 @@ function direct({ scene, cam, weak }) {
       const centre = r.top + r.height / 2;
       if (centre >= anchor || i === pieces.length - 1) {
         position = i ? i - 1 + span(anchor, previous, centre) : 0;
-        const left = shots[Math.floor(position)];
-        const right = shots[Math.ceil(position)];
-        const blend = glide(position % 1);
-        lift = mix(left.lift, right.lift, blend);
-        spill.copy(left.color).lerp(right.color, blend);
+        spill.copy(glows[Math.floor(position)]).lerp(glows[Math.ceil(position)], glide(span(position % 1, 0.2, 0.8)));
         active = i && anchor <= (previous + centre) / 2 ? i - 1 : i;
         break;
       }
@@ -398,23 +375,39 @@ function direct({ scene, cam, weak }) {
     }
   }
 
-  function playWork(inList) {
+  function playWork(t, inList) {
     trackWork();
     const { dive, dark } = story;
     const toList = still ? +inList : ease(span(stage.H - top(part.more), stage.H * 0.1, stage.H));
-    // The monitor changes position when the desk turns. Only measure it on this side.
+    const first = Math.floor(position);
+    const names = [showreel[first].show, showreel[Math.min(first + 1, showreel.length - 1)].show];
+    let step = still ? Math.round(position % 1) : position % 1;
+    if (toList > 0) {
+      names[0] = showreel.at(-1).show;
+      names[1] = 'list';
+      step = toList;
+    }
+    direction.update(...names, step, stage.tall);
+    room.dress(set);
+    // the blocks arrive in a heap, then follow the scroll from one object to the next
+    const landed = still ? 1 : ease(span(dive, 0.62, 0.98));
+    room.pile.update(toList > 0 ? showreel.length + toList : landed + first + span(step, 0.14, 0.86), t);
+    story.between = still ? 0 : set.between * span(dive, 0.98, 1);
+
+    // The monitor has moved, so measure it again.
     findGlass();
     if (stage.tall) {
+      // The glass stays fitted to the width; the camera leans a different way for each project.
       const { x, y, z } = glassAt;
-      WORK_TALL.at[0] = x;
-      WORK_TALL.at[1] = y;
-      WORK_TALL.at[2] = z;
-      WORK_TALL.from[0] = x + 6;
-      WORK_TALL.from[1] = y + 4;
-      WORK_TALL.from[2] = z - WORK_TALL.distance;
-    }
-    frameOn(stage.tall ? WORK_TALL : VIEW.work);
-    blendTo(stage.tall ? WORK_TALL : VIEW.list, toList);
+      const { from: f, at: to, distance } = WORK_TALL;
+      to[0] = x;
+      to[1] = y;
+      to[2] = z;
+      f[0] = x + set.shift[0];
+      f[1] = y + set.shift[1];
+      f[2] = z - distance;
+      frameOn(WORK_TALL);
+    } else frameOn({ from: set.from, at: set.at, fov: set.fov, sx: set.sx, sy: 0, up: 0 });
     const out = ease(span(dive, 0.54, 1));
     from.lerpVectors(glassFront, a.copy(from), out);
     const sweep = Math.sin(out * Math.PI);
@@ -423,23 +416,24 @@ function direct({ scene, cam, weak }) {
     at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
     shot.fov = mix(GLASS_FOV, shot.fov, out);
     shiftScale(out);
-    // Arc toward the glass between projects. The endpoints retain the original
-    // framing and zero velocity, even when the visitor reverses mid-scroll.
-    if (!still) {
-      const arc = Math.sin(Math.PI * position);
-      const push = arc * arc * out * (1 - toList);
-      from.x -= push * (stage.tall ? 1 : 6);
-      from.y += push * (stage.tall ? 0.6 : 2.5);
-      from.z += push * (stage.tall ? 0 : 4);
-      if (!stage.tall) {
-        const offset = lift * out * (1 - toList);
-        from.y += offset;
-        from.x -= offset * 0.65;
+    // Between projects the words are gone, so the picture belongs to the desk: move in on the blocks.
+    if (story.between) {
+      const k = story.between;
+      if (stage.tall) {
+        // the whole window is free on a phone: pull back and down to him and the desk
+        at.lerp(a.set(-1, 32, 21), k);
+        from.lerp(a.set(-1 + set.shift[0] * 1.5, 80 + set.shift[1], 21 - WORK_TALL.distance * 0.82), k);
+        shot.sy *= 1 - k * 0.8;
+      } else {
+        at.lerp(a.set(set.pile[0] * 0.62, 38, 27), k * 0.55);
+        from.lerp(at, k * 0.13);
+        shot.sx *= 1 - k * 0.6;
       }
     }
     story.level = 1 - 0.75 * ease(span(dark, 0.1, 0.5));
     story.yaw = 0;
-    me.pose = 'type';
+    const [pose] = DIRECTION[inList ? 'list' : showreel[active].show].act;
+    me.pose = story.between > 0.5 && ['type', 'rush', 'sort'].includes(pose) ? 'startle' : pose;
 
     if (dive > 0.72) {
       const current = entering ? showing(entering.id) : inList ? picked : pieces[active];
@@ -447,7 +441,7 @@ function direct({ scene, cam, weak }) {
       if (monitor.showing !== id) {
         const previous = showreel.findIndex(item => item.show === monitor.showing);
         const backwards = !entering && !inList && previous > active;
-        monitor.show(id, backwards);
+        monitor.show(id, backwards, inList || entering ? 'read' : DIRECTION[id]?.change);
         const neighbor = pieces[active + (backwards ? -1 : 1)];
         if (!inList && !entering && neighbor) monitor.preload(neighbor.dataset.show);
       }
@@ -538,9 +532,13 @@ function direct({ scene, cam, weak }) {
 
     // he rolls his chair in once the camera is out of the screen, so it never passes through him
     const roll = act === 'work' ? 1 - ease(span(story.dive, 0.6, 0.96)) : 0;
-    if (act === 'work') seat.position.set((stage.tall ? -34 : -14) - roll * 26, 0, 1 - roll * 46);
-    else seat.position.set(0, 0, 3);
-    seat.rotation.y = story.yaw + roll * 0.35;
+    if (act === 'work') {
+      seat.position.set(set.seat[0] + (stage.tall ? story.between * 15 : 0) - roll * 26, 0, set.seat[1] - roll * 46);
+      seat.rotation.y = set.seat[2] + roll * 0.35;
+    } else {
+      seat.position.set(0, 0, 3);
+      seat.rotation.y = story.yaw;
+    }
 
     if (act === 'hero') {
       const leaving = story.dive > 0.01 || opening.left > 0.05;
@@ -592,12 +590,20 @@ function direct({ scene, cam, weak }) {
     body.rotation.y = him.yaw;
   }
 
+  /** Turn his head and eyes to a spot in the room, as far as a neck goes. */
+  function lookTowards(x, y, z) {
+    const { position: p, rotation } = me.root;
+    let turn = Math.atan2(x - p.x, z - p.z) - rotation.y;
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    me.look(turn / 0.95, (y - 47) / Math.max(20, Math.hypot(x - p.x, z - p.z)) / 0.4);
+  }
   function aimGaze(act, mode, t) {
     if (act === 'work') {
-      // Follow the tile wave with the eyes first. Look up from the keys
-      // when the typing stops, then settle back into the working pose.
-      const sweep = still || mode === 'list' ? 0 : Math.sin(position * 2 * Math.PI);
-      me.look(sweep * 0.18, !still && !me.typing(t) ? 0.24 : 0);
+      // Eyes follow the blocks while they fly, then go to whatever this project is about.
+      const about = DIRECTION[mode === 'list' ? 'list' : showreel[active].show].act[1];
+      if (story.between > 0.25 || about === 'pile') lookTowards(set.pile[0], 36 + story.between * 6, set.pile[1]);
+      else if (about === 'us') lookTowards(cam.position.x, cam.position.y, cam.position.z);
+      else me.look(0, me.pose === 'type' && !still && !me.typing(t) ? 0.24 : 0);
     }
     else if (act === 'hero' && story.dive > 0.01) me.look(-0.85, 0.25);
     else if (act === 'about' && jump === 'air') me.look(0, 0.38 - jumpPhase() * 1.15);
@@ -625,12 +631,13 @@ function direct({ scene, cam, weak }) {
     light.lerp(wanted, follow(4, dt));
     light.getHSL(hsl);
 
-    lights.hemi.intensity = 0.8 * power * (back ? 0.95 : 1) + 0.03;
-    lights.front.intensity = power * (back ? 0.25 : mode === 'about' ? 2.1 : 2.9);
-    lights.rim.intensity = power * (back ? 2600 : 15000) * (1 - open * 0.55);
+    const [soft, day, beam, edge, wall] = set.lamp;
+    lights.hemi.intensity = 0.8 * power * (back ? 0.95 * soft : 1) + 0.03;
+    lights.front.intensity = power * (back ? day : mode === 'about' ? 2.1 : 2.9);
+    lights.rim.intensity = power * (back ? 2600 * edge : 15000) * (1 - open * 0.55);
     lights.cool.intensity = power * (back ? 500 : 1500) + open * 900;
-    lights.key.intensity = power * (back ? 3600 : mode === 'about' ? 850 : 1700);
-    lights.wash.intensity = back ? power * 2100 : 0;
+    lights.key.intensity = power * (back ? 3600 * beam : mode === 'about' ? 850 : 1700);
+    lights.wash.intensity = back ? power * 2100 * wall : 0;
     lights.key.color.copy(light);
     lights.wash.color.copy(light);
     room.strip.material.color.copy(light).multiplyScalar(power);
@@ -640,14 +647,20 @@ function direct({ scene, cam, weak }) {
     room.shelfGlow.material.opacity = shelfPower;
 
     const focus = back ? seat.position : me.root.position;
-    lights.front.position.set(focus.x + 42, 84, focus.z + 58);
-    lights.front.target.position.set(focus.x, 14, focus.z - 8);
+    if (back) {
+      // from over the camera's shoulder, so the desk and the blocks have a lit side and a shadow
+      lights.front.position.set(48, 96, -52);
+      lights.front.target.position.set(0, 26, 22);
+    } else {
+      lights.front.position.set(focus.x + 42, 84, focus.z + 58);
+      lights.front.target.position.set(focus.x, 14, focus.z - 8);
+    }
 
     let screen = 1;
     if (boot < 0.9) screen = 0;
     else if (boot < 1.12) screen = 0.4;
     else if (act !== 'hero') screen = back ? story.level : power;
-    monitor.glass.material.color.setScalar(screen);
+    monitor.level(screen);
 
     const keys = clamp((boot - 0.25) * 2);
     if (back) room.keyboard.glow(t, keys, hsl.h, 0.06, Math.max(0.7, hsl.s));
@@ -762,6 +775,7 @@ function direct({ scene, cam, weak }) {
         copy.style.transform = `translate3d(${(k * -36).toFixed(1)}px, ${drift.toFixed(1)}px, 0)`;
       });
     }
+    shade.classList.toggle('narrow', !tall && playing === 'work');
     dim = still ? over : mix(dim, over, follow(12, dt));
     shade.style.opacity = (dim * (tall ? 1 : 0.98)).toFixed(3);
     hero.style.opacity = (1 - span(story.dive, 0.01, 0.085)).toFixed(3);
@@ -772,7 +786,8 @@ function direct({ scene, cam, weak }) {
   const botLook = { x: 0, y: 0 };
   function updateSetup(t, dt, act) {
     const on = clamp((boot - 0.6) * 1.2);
-    room.keyboard.update(t, dt, act === 'work' && me.pose === 'type' && me.typing(t));
+    room.keyboard.update(t, dt, act === 'work' && (me.pose === 'rush' || (me.pose === 'type' && me.typing(t))));
+    me.wear(act === 'work' ? ease(clamp(1.6 - Math.abs(position - 1) * 2.4)) : 0);
     if (act !== 'work') room.tower.update(t, dt, on, 0.93);
     room.steam.userData.rise(t);
     room.steam.visible = act !== 'work' ? story.dive < 0.2 : story.dive > 0.7; // not in front of the glass
@@ -807,7 +822,7 @@ function direct({ scene, cam, weak }) {
 
     let mode;
     if (act === 'hero') mode = playHero(t);
-    else if (act === 'work') mode = playWork(top(part.more) < stage.H * 0.55);
+    else if (act === 'work') mode = playWork(t, top(part.more) < stage.H * 0.55);
     else mode = playAbout();
 
     let loose = 1;
@@ -820,7 +835,7 @@ function direct({ scene, cam, weak }) {
       shot.fov = mix(shot.fov, GLASS_FOV, into);
       shiftScale(1 - into);
       loose *= 1 - into;
-      monitor.glass.material.color.setScalar(1);
+      monitor.level(1);
     }
     placeCamera(t, act, mode, loose);
 

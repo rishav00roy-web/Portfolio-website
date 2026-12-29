@@ -3,7 +3,7 @@ import { box, flat, rnd, sculpt, slab } from './voxel.js';
 import { clamp, follow, mix, pictureOf } from './util.js';
 import { createTown, fade } from './town.js';
 import { filmOf } from './film.js';
-import { crisp } from './frame.js';
+import { createScreenMaterial, rawTexture } from './glass.js';
 import { createPlant } from './props.js';
 
 const T = window.THREE;
@@ -138,9 +138,7 @@ function titleCard(site, number) {
     line += (line ? ' ' : '') + word;
   }
   ink.fillText(line, 42, y);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  return map;
+  return rawTexture(canvas);
 }
 
 /** One client site: a framed screen and its light on the wall. */
@@ -150,16 +148,9 @@ function createScreen(x, site, halo, blank, loadPicture) {
   const { w, h, y } = SCREEN;
   const frame = createFrame(w, h);
   frame.position.set(0, y, WALL_Z + 1);
-  const picture = crisp(
-    new T.MeshBasicMaterial({
-      map: blank,
-      color: '#000000',
-      toneMapped: false,
-      fog: false,
-    }),
-  );
+  const picture = createScreenMaterial(blank);
   const light = new T.Color(site.light);
-  const face = new T.Mesh(new T.PlaneGeometry(w, h), picture);
+  const face = new T.Mesh(new T.PlaneGeometry(w, h), picture.material);
   face.position.set(0, y, WALL_Z + 2.3);
 
   const spill = glowing(halo, { color: light, opacity: 0 });
@@ -188,7 +179,8 @@ function createScreen(x, site, halo, blank, loadPicture) {
       asked = true;
       loadPicture(pictureOf(site.show))
         .then((map) => {
-          stillPicture = picture.map = map;
+          stillPicture = map;
+          picture.show(map);
           card?.dispose();
           card = null;
           dispatchEvent(new Event('desk:paint'));
@@ -201,14 +193,14 @@ function createScreen(x, site, halo, blank, loadPicture) {
     /** Screens sleep in the dark and wake as he reaches them. */
     wake(amount, weight) {
       if (!stillPicture && !card && amount > 0) {
-        picture.map = card = titleCard(site, x / SPACING);
+        picture.show((card = titleCard(site, x / SPACING)));
         weight = 1;
       }
       const target = amount;
       if (level === target) return;
       level = mix(level, target, weight);
       if (Math.abs(level - target) < 0.00001) level = target;
-      picture.color.setScalar(level);
+      picture.level(level);
       spill.opacity = level * 0.42;
       pool.material.opacity = level * 0.3;
       lamp.material.color.copy(warm).multiplyScalar(0.12 + level * 0.88);
@@ -220,11 +212,11 @@ function createScreen(x, site, halo, blank, loadPicture) {
         if (!film) return;
         film.play();
         film.update();
-        if (film.shown) picture.map = film.texture;
+        if (film.shown) picture.show(film.texture);
       } else if (film) {
         film.pause();
         if (level < 0.03 && film.shown) {
-          picture.map = stillPicture;
+          picture.show(stillPicture);
           film.rewind();
         }
       }

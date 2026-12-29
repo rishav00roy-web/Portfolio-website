@@ -1186,6 +1186,10 @@ footer a {
   #shade {
     background: linear-gradient(90deg, #090b1a 0 35%, rgb(9 11 26 / 0.85) 47%, transparent 67%);
   }
+  /* beside a project the words are short, so the film and the desk keep their light */
+  #shade.narrow {
+    background: linear-gradient(90deg, rgb(9 11 26 / 0.96) 0 20%, rgb(9 11 26 / 0.7) 31%, transparent 45%);
+  }
 }
 @media (aspect-ratio > 19/20) and (max-width: 1100px) {
   .hero-foot, .intro { max-width: 45vw; }
