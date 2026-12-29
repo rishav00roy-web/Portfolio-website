@@ -1380,3 +1380,9 @@ html:not(.js) .bar {position:relative;flex-wrap:wrap}
   #blackout {height:60svh}
   #walls {height:122svh}
 }
+
+/* A keyboard user can tab to the next project during a camera move. */
+.piece .copy:has(:focus-visible) {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}

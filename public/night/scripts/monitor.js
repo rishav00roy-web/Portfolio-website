@@ -119,13 +119,16 @@ export function createMonitor(detail = 1.875) {
 
   // Keep the current film or in-progress tile turn visible during a slow fetch.
   // A reversal can cancel the queued image without restarting the film.
-  function requestPicture(id) {
+  let reverse = false, queuedReverse = false;
+  function requestPicture(id, backwards = false) {
     queued = null;
     if (id === (next || now)) return;
     if (!loaded(id)) {
       queued = id;
+      queuedReverse = backwards;
       return;
     }
+    reverse = backwards;
     freeze();
     now = null;
     next = id;
@@ -151,7 +154,7 @@ export function createMonitor(detail = 1.875) {
       }
       g.drawImage(prepared, 0, 0, W, H);
     }
-    drawTiles(g, before, W, H, fade);
+    drawTiles(g, before, W, H, fade, reverse);
   }
 
   return {
@@ -183,6 +186,7 @@ export function createMonitor(detail = 1.875) {
     rewind(id) {
       queued = null;
       if (!loaded(id)) return;
+      reverse = false;
       freeze();
       now = null;
       next = id;
@@ -211,7 +215,7 @@ export function createMonitor(detail = 1.875) {
     },
     /** `watched` is false when the glass faces away from us. */
     update(t, dt, watched) {
-      if (queued && loaded(queued)) requestPicture(queued);
+      if (queued && loaded(queued)) requestPicture(queued, queuedReverse);
       if (next) {
         fade += still ? 1 : dt * (next === TITLE ? 3 : 2);
         if (fade < 1) paintFade(t);

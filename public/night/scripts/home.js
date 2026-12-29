@@ -363,15 +363,42 @@ function direct({ scene, cam, weak }) {
     return 'hero';
   }
 
+  // Measure adjacent centres only when the reading position changes. On phones
+  // the sticky captions hand off near the bottom, below the monitor.
+  let workY, workRevision, workAnchor, position = 0, active = 0;
+  function trackWork() {
+    const anchor = stage.tall ? stage.V * 0.82 : stage.H * 0.5;
+    if (workY === scrollY && workRevision === where.revision() && workAnchor === anchor) return;
+    workY = scrollY;
+    workRevision = where.revision();
+    workAnchor = anchor;
+    let previous;
+    for (let i = 0; i < pieces.length; i++) {
+      const r = where(pieces[i]);
+      const centre = r.top + r.height / 2;
+      if (centre >= anchor || i === pieces.length - 1) {
+        position = i ? i - 1 + span(anchor, previous, centre) : 0;
+        active = i && anchor <= (previous + centre) / 2 ? i - 1 : i;
+        break;
+      }
+      previous = centre;
+    }
+  }
+
   function playWork(inList) {
+    trackWork();
     const { dive, dark } = story;
     const toList = still ? +inList : ease(span(stage.H - top(part.more), stage.H * 0.1, stage.H));
     // The monitor changes position when the desk turns. Only measure it on this side.
     findGlass();
     if (stage.tall) {
       const { x, y, z } = glassAt;
-      WORK_TALL.at = [x, y, z];
-      WORK_TALL.from = [x + 6, y + 4, z - WORK_TALL.distance];
+      WORK_TALL.at[0] = x;
+      WORK_TALL.at[1] = y;
+      WORK_TALL.at[2] = z;
+      WORK_TALL.from[0] = x + 6;
+      WORK_TALL.from[1] = y + 4;
+      WORK_TALL.from[2] = z - WORK_TALL.distance;
     }
     frameOn(stage.tall ? WORK_TALL : VIEW.work);
     blendTo(stage.tall ? WORK_TALL : VIEW.list, toList);
@@ -383,30 +410,36 @@ function direct({ scene, cam, weak }) {
     at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
     shot.fov = mix(GLASS_FOV, shot.fov, out);
     shiftScale(out);
+    // Arc toward the glass between projects. The endpoints retain the original
+    // framing and zero velocity, even when the visitor reverses mid-scroll.
+    if (!still) {
+      const arc = Math.sin(Math.PI * position);
+      const push = arc * arc * out * (1 - toList);
+      from.x -= push * (stage.tall ? 1 : 6);
+      from.y += push * (stage.tall ? 0.6 : 2.5);
+      from.z += push * (stage.tall ? 0 : 4);
+    }
     story.level = 1 - 0.75 * ease(span(dark, 0.1, 0.5));
     story.yaw = 0;
     me.pose = 'type';
 
     if (dive > 0.72) {
-      const current = entering ? showing(entering.id) : inList ? picked : nearestPiece();
-      monitor.show(current.dataset.show);
+      const current = entering ? showing(entering.id) : inList ? picked : pieces[active];
+      const id = current.dataset.show;
+      if (monitor.showing !== id) {
+        const previous = showreel.findIndex(item => item.show === monitor.showing);
+        const backwards = !entering && !inList && previous > active;
+        monitor.show(id, backwards);
+        const neighbor = pieces[active + (backwards ? -1 : 1)];
+        if (!inList && !entering && neighbor) monitor.preload(neighbor.dataset.show);
+      }
       wanted.set(current.dataset.light);
-      const after = pieces[pieces.indexOf(current) + 1];
-      if (after) monitor.preload(after.dataset.show);
     } else {
       wanted.set('#ff8a78');
     }
     return inList ? 'list' : 'work';
   }
   const showing = (id) => [...pieces, ...listed].find((x) => x.dataset.show === id);
-  function nearestPiece() {
-    const middle = stage.tall ? stage.V * 0.68 : stage.H * 0.5; // on a phone the words sit low
-    const off = (p) => {
-      const r = where(p);
-      return Math.abs(r.top + r.height / 2 - middle);
-    };
-    return pieces.reduce((best, p) => (off(p) < off(best) ? p : best));
-  }
 
   const takeoff = () => (stage.tall ? 0.5 : 0.29);
   const jumpPhase = () => still ? +(story.walls > 0) : span(story.walls, takeoff(), takeoff() + 0.32);
@@ -692,11 +725,17 @@ function direct({ scene, cam, weak }) {
         const off = (r.top + r.height / 2 - H / 2) / H;
         if (Math.abs(off) > 1.3) return;
         // on a phone they stay put under the monitor, then clear out before they would reach it
+        // Let the copy drift more slowly than its section. Fade it completely
+        // at the boundary so two half-titles never compete on opposite edges.
+        // Leave tall articles in normal flow for short screens and enlarged text.
+        const drift = !tall && r.height < H ? -off * H * 0.56 : 0;
         const k = tall
           ? ease(Math.max(span(H - r.bottom, H * 0.01, H * 0.17), 1 - span(H - r.top, H * 0.16, H * 0.42)))
-          : ease(span(Math.abs(off), 0.28, 0.55));
-        words[i].style.opacity = (1 - k).toFixed(3);
-        words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
+          : ease(span(Math.abs(off), 0.23, Math.min(0.55, r.height / (2 * H))));
+        const copy = words[i];
+        copy.style.opacity = (1 - k).toFixed(3);
+        copy.style.pointerEvents = k === 1 ? 'none' : '';
+        copy.style.transform = `translate3d(${(k * -36).toFixed(1)}px, ${drift.toFixed(1)}px, 0)`;
       });
     }
     dim = still ? over : mix(dim, over, follow(12, dt));
