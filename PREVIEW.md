@@ -58,10 +58,10 @@ page once at a constant speed with a fresh browser profile. The baseline is comm
 
 | Page | Before | After |
 | --- | --- | --- |
-| Home, frames a second | 40.5 | 80.6 to 81.4 |
+| Home, frames a second | 40.5 | 74.5 to 81.4 (three runs) |
 | Home, 95th percentile frame | 120 ms | 20 ms |
-| Atelier, frames a second | 45.1 | 84.2 |
-| Atelier, 95th percentile frame | 50 ms | 20 ms |
+| Atelier, frames a second | 45.1 | 84.2 to 91.4 (two runs) |
+| Atelier, 95th percentile frame | 50 ms | 10 to 20 ms |
 
 What made the difference: screen changes used to repaint a full HD canvas and upload it on every frame, and are now
 a shader; and everything is drawn once behind the loading screen so nothing compiles while scrolling. One pause of

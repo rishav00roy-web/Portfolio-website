@@ -443,4 +443,3 @@
 .workflow li { transition: opacity 0.25s; }
 .workflow:has(+ .try.ready) li:not(.done, [aria-current]) { opacity: 0.7; }
 .workflow li.done::before { content: '✓'; }
-
