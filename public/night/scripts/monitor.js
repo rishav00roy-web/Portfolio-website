@@ -66,7 +66,10 @@ export function createMonitor(detail = 1.875) {
   group.add(glass);
 
   const pictures = {};
-  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), { src: pictureOf(id) }));
+  const preload = (id) => (pictures[id] ||= Object.assign(new Image(), {
+    onload: () => { if (still) dispatchEvent(new Event('desk:paint')); },
+    src: pictureOf(id),
+  }));
   const loaded = (id) => id === TITLE || (preload(id).complete && preload(id).naturalWidth > 0);
 
   let now = null; // dark until its first picture is ready

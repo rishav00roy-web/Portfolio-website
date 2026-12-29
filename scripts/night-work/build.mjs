@@ -46,8 +46,9 @@ const page = ({ title, description, path, image, body, extra = '' }) => `<!docty
       (function (root) {
         root.classList.add('js');
         try {
+          if (sessionStorage.getItem('desk:calm')) root.classList.add('calm');
           var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (next && !root.classList.contains('calm') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             root.style.setProperty('--veil', next.veil);
             root.style.setProperty('--veil-ink', next.ink);
             root.style.setProperty('--veil-name', JSON.stringify(next.name));

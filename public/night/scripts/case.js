@@ -165,7 +165,7 @@ function direct({ scene, cam, weak }) {
     const { W, H, tall } = stage;
     const length = document.documentElement.scrollHeight - H;
     const gone = clamp(-hero.getBoundingClientRect().top / H); // how far the first view has scrolled off
-    progress = mix(progress, clamp(scrollY / Math.max(1, length)), follow(6, dt));
+    progress = mix(progress, clamp(scrollY / Math.max(1, length)), still ? 1 : follow(6, dt));
 
     target[1] = t - cheer < 0.26 ? 1 : 0;
     if (!still) turn(target, Math.min(0.05, dt * 2.2));

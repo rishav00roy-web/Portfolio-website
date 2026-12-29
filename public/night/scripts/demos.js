@@ -572,6 +572,8 @@ function proposal(root) {
     copy.lang=lang;
     copy.textContent=text[lang][area+2]+'\n'+text[lang][4];
   }
-  root.append(choice('Language',[['en','English'],['hi','हिन्दी'],['as','অসমীয়া']],lang,v=>{lang=v;draw();}),plan,copy);
+  const languages = choice('Language',[['en','English'],['hi','हिन्दी'],['as','অসমীয়া']],lang,v=>{lang=v;draw();});
+  for (const label of languages.querySelectorAll('label')) label.lang = label.querySelector('input').value;
+  root.append(languages,plan,copy);
   draw();
 }

@@ -6,15 +6,15 @@ const root = document.documentElement;
 /** Add ?full to the address to lock the best quality (used for testing). */
 const locked = /full/.test(location.search);
 
-/** True when the browser is drawing 3D without a graphics chip. */
+/** True on software WebGL, false on hardware, null without WebGL 2. */
 function drawsInSoftware() {
-  if (locked) return false;
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return null;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /basic render|swiftshader|llvmpipe|software/i.test(name);
+    return !locked && /basic render|swiftshader|llvmpipe|software/i.test(name);
   } catch {
     return false;
   }
@@ -52,6 +52,11 @@ export const goFlat = () => root.classList.add('flat3', 'lit');
 export function createStage({ shadows = true, fov = 32 } = {}) {
   const canvas = $('#view');
   const weak = drawsInSoftware();
+  if (weak === null) {
+    goFlat();
+    dispatchEvent(new Event('desk:ready'));
+    return null;
+  }
   let gl;
   try {
     gl = new T.WebGLRenderer({
@@ -78,13 +83,13 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 
   // Keep native text and UI. Limit only the 3D backing buffer on touch devices.
   const mobile = touch && !locked && !weak;
-  let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, mobile ? 2 : touch ? 3 : 2);
+  let ratio = weak ? 0.68 : Math.min(devicePixelRatio || 1, mobile ? 2 : touch ? 3 : 2);
   const sharpest = weak ? ratio : Math.min(devicePixelRatio || 1, mobile ? 2.5 : touch ? 3 : 2);
   // Shadows give way before sharpness. Large tablets also have a pixel budget below.
   const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.5 : 1);
   let shadowEvery = 1; // redraw the shadows every so many frames
   let slow = 0; // frames that came late, out of the last hundred or so
-  let settling = 42; // frames to wait before judging the speed
+  let settling = weak ? 10 : 42; // frames to wait before judging the speed
   let calm = 0; // seconds without a late frame
   let raised = 0; // times sharpness has been handed back
   let frames = 0;
@@ -122,7 +127,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     gl.render(scene, cam);
     // Sharpness goes before smoothness. A machine with a graphics chip is held to 55 frames a second or
     // better; one without is let off at 30.
-    if (seconds > 0.25 || locked || still) return; // over a quarter of a second means a hidden window, not a slow one
+    if (seconds > (weak ? 1 : 0.25) || locked || still) return; // Ignore long gaps when the tab was hidden.
     settling -= 1;
     const late = seconds > (weak ? 0.035 : 0.0195);
     slow += ((late ? 1 : 0) - slow) * 0.03;
@@ -154,7 +159,6 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
    * first time it comes into view, while the graphics card gets ready for it.
    */
   stage.warm = async () => {
-    if (weak) return; // Compile only the visible materials on software renderers.
     const hidden = [];
     scene.traverse((o) => {
       if (o.visible) return;

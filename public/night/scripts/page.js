@@ -151,7 +151,9 @@ export function setupPage() {
   setupScreening(smooth);
   const motion = document.createElement('button');
   motion.className = 'motion';
-  motion.textContent = still ? '▶' : 'Ⅱ';
+  // Neither of the display faces contains the pause character.
+  motion.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="' +
+    (still ? 'M4 2L16 9L4 16Z' : 'M4 2h3v14H4zM11 2h3v14h-3z') + '"/></svg>';
   motion.setAttribute('aria-label',still ? 'Enable motion' : 'Pause motion');
   motion.title = motion.getAttribute('aria-label');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.menu-key').before(motion);

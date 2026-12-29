@@ -693,7 +693,7 @@ function direct({ scene, cam, weak }) {
         words[i].style.opacity = (1 - k).toFixed(3);
         words[i].style.transform = `translate3d(${(k * -36).toFixed(1)}px, 0, 0)`;
       });
-    dim = mix(dim, over, follow(8, dt));
+    dim = still ? over : mix(dim, over, follow(12, dt));
     shade.style.opacity = (dim * (tall ? 1 : 0.98)).toFixed(3);
     hero.style.opacity = (1 - span(story.dive, 0.01, 0.085)).toFixed(3);
     hero.style.visibility = story.dive > 0.18 && story.dive < 1 ? 'hidden' : '';
@@ -772,7 +772,7 @@ function direct({ scene, cam, weak }) {
     setLights(t, dt, act, mode);
     moveButterfly(t, dt, act, mode);
     shadeText(dt);
-    monitor.update(t, still ? 1 : dt, act !== 'about');
+    monitor.update(t, still ? 1 : Math.min(0.25, seconds), act !== 'about');
     updateSetup(t, dt, act);
     cam.updateProjectionMatrix();
     stage.render(seconds);

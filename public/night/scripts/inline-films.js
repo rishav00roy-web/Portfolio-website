@@ -40,6 +40,10 @@ export function setupInlineFilms() {
   for (const film of $$('video')) {
     if (touch) film.src = film.src.replace('/films/', '/films/small/');
     if (!automatic) {
+      document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); });
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) film.pause();
+      }).observe(film);
       film.controls = true;
       film.loop = false;
       continue;

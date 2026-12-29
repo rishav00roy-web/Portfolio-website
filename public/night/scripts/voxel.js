@@ -40,6 +40,14 @@ const FACES = [
 /** One number for each spot in the grid; much quicker to look up than text. */
 const spot = (x, y, z) => ((x + 512) << 20) | ((y + 512) << 10) | (z + 512);
 
+// Reuse the 24 corner offsets instead of allocating helper closures per vertex.
+const corners = FACES.map(([n, u, v]) => ({
+  n, u, v,
+  points: [[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t]) => ({
+    s, t, delta: n.map((axis,i) => (axis + u[i]*s + v[i]*t)*0.5),
+  })),
+}));
+
 export function sculpt(fill, material, size = 1) {
   const map = new Map();
   fill((x, y, z, c) => (c ? map.set(spot(x, y, z), [x, y, z, c]) : map.delete(spot(x, y, z))));
@@ -50,23 +58,17 @@ export function sculpt(fill, material, size = 1) {
     idx = [],
     k = new T.Color();
   for (const [x, y, z, c] of map.values())
-    for (const [n, u, v] of FACES) {
+    for (const { n, u, v, points } of corners) {
       if (has(x + n[0], y + n[1], z + n[2])) continue;
       const b = pos.length / 3,
         ao = [];
       k.set(c);
       const j = 0.94 + rnd(x, y, z) * 0.12;
-      for (const [s, t] of [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ]) {
-        const p = (i) => [x, y, z][i] + (n[i] + u[i] * s + v[i] * t) * 0.5;
-        pos.push(p(0) * size, p(1) * size, p(2) * size);
-        nor.push(...n);
-        const at = (a, d) =>
-          has(x + n[0] + u[0] * a + v[0] * d, y + n[1] + u[1] * a + v[1] * d, z + n[2] + u[2] * a + v[2] * d);
+      const at = (a, d) =>
+        has(x + n[0] + u[0] * a + v[0] * d, y + n[1] + u[1] * a + v[1] * d, z + n[2] + u[2] * a + v[2] * d);
+      for (const {s, t, delta} of points) {
+        pos.push((x+delta[0])*size, (y+delta[1])*size, (z+delta[2])*size);
+        nor.push(n[0],n[1],n[2]);
         const s1 = at(s, 0),
           s2 = at(0, t),
           cn = at(s, t);

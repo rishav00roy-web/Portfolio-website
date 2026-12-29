@@ -351,7 +351,7 @@ def new_study(one):
                   ['Choose a place, then change languages. The selected area stays put. Its name and the notice about the proposal change together.']),
                  'Sample bag and silent tape deck. Nothing is sent or ordered.' if shop else 'An illustrative miniature. All facilities are proposed. The layout is conceptual.'),
         'more': [(k,[v]) for k,v in one['choices']],
-        'numbers': ([('₹7,599','Night Shift Hoodie'), ('₹3,799','Gold Fury Tee')] if shop else [('EN','English'),('অসমীয়া','Assamese'),('हिन्दी','Hindi')]),
+        'numbers': ([('₹7,599','Night Shift Hoodie'), ('₹3,799','Gold Fury Tee')] if shop else [('EN','English'),('<span lang="as">অসমীয়া</span>', 'Assamese'), ('<span lang="hi">हिन्दी</span>', 'Hindi')]),
         'counted': 'Sample prices from the preview catalogue.' if shop else 'Languages in the project dictionaries.',
         'now': (('Where the shop hands over' if shop else 'Keeping the plan honest'),
                 (['The last screen is an order draft. Opening it can’t tell me whether the customer sent it, or whether the label accepted it.'] if shop else
