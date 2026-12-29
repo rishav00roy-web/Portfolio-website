@@ -5,7 +5,7 @@ import { createStage, fontsReady, loop } from './stage.js';
 import { createGallery, SCREEN, SIGN, SPACING, WALL_Z } from './gallery.js';
 import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
-import { perform, SCENES } from './scenes.js';
+import { crossTo, perform, SCENES } from './scenes.js';
 import { createStumble } from './stumble.js';
 import { createButterfly } from './butterfly.js';
 import { createRuler } from './ruler.js';
@@ -179,7 +179,7 @@ function direct({ scene, cam, weak }) {
     // Look into the turn before the feet catch up.
     const lead = clamp((homeX - him.x) / 6, -1, 1);
     const lift = me.hop(t - hopAt, 9);
-    him.homeZ = WALK_Z + (scene && !facing ? scene.places[0][1] : 0);
+    him.homeZ = WALK_Z + him.aside + (scene && !facing ? scene.places[0][1] : 0);
     him.z = mix(him.z, him.homeZ, follow(5, dt));
     him.step = mix(him.step || 0, introduced === him ? 7 : 0, follow(4, dt));
     me.root.position.set(him.x, lift, him.z + him.step);
@@ -341,7 +341,9 @@ function direct({ scene, cam, weak }) {
     // Each screen has its own scene; they walk to their marks as the next one comes up.
     const play = facing || at < 0.4 ? null : SCENES[stops[clamp(Math.round(at), 1, stops.length) - 1].dataset.show];
     const middleX = place + (tall ? 0 : 2);
-    const homeX = play ? middleX + play.places[0][0] * lean : place - middle + (tall ? 0 : 2 + outside * 4);
+    const groupX = place - middle + (tall ? 0 : 2 + outside * 4);
+    him.aside = crossTo(him, play ? play.places[0][0] * lean : groupX - middleX, dt, still);
+    const homeX = middleX + him.mark;
     const who = crew.introduce(him, at < 0.15);
     introduceTag(who);
     him.goal = homeX;
@@ -354,7 +356,7 @@ function direct({ scene, cam, weak }) {
     crew.update({
       t,
       dt,
-      homeX,
+      homeX: groupX,
       lean,
       edge,
       facing,

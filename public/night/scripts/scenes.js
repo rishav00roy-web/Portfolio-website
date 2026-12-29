@@ -2,7 +2,7 @@
    does. Places are counted from the middle of the group: x, z and which way they face (0 is towards us).
    The cast is always Rishav, Geizel, Alim, Ashutosh.
    `play(i, t)` gives a pose (person.js) and what to look at: another player, 'screen' or 'us'. */
-import { clamp } from './util.js';
+import { clamp, follow } from './util.js';
 
 const [RISHAV, GEIZEL, ALIM, ASHUTOSH] = [0, 1, 2, 3];
 
@@ -76,6 +76,18 @@ export const SCENES = {
     },
   },
 };
+
+/**
+ * Walk somebody across the group to a new mark. The group itself follows the wall; this is only their place
+ * in it, so a change of scene is a walk and never a jump. Returns how far to stand forward or back
+ * meanwhile: whoever goes right passes in front of whoever goes left.
+ */
+export function crossTo(one, mark, dt, still) {
+  if (still || one.mark === undefined) one.mark = mark;
+  const left = mark - one.mark;
+  one.mark += clamp(left * follow(4.5, dt), -72 * dt, 72 * dt);
+  return Math.sign(left) * 9 * clamp((Math.abs(left) - 3) / 10);
+}
 
 /** Turn somebody's head towards a spot, as far as a neck goes. */
 function lookTo(me, from, yaw, x, y, z) {

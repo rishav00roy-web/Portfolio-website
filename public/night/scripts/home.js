@@ -674,8 +674,10 @@ function direct({ gl, scene, cam, weak }) {
     lights.glow.color.setHSL(back ? hsl.h : 0.97, 0.9, 0.62);
     lights.glow.intensity = (170 + Math.sin(t * 2.4) * 45) * keys * (1 - lantern * 0.75);
 
-    scene.fog.near = back ? 150 : mix(240, 270, open);
-    scene.fog.far = back ? 380 : mix(480, 640, open);
+    // a small phone sees the room from further off, and the haze has to start further off with it
+    const away = stage.tall && !back ? Math.max(0, cam.position.length() - 230) : 0;
+    scene.fog.near = back ? 150 : mix(240, 270, open) + away;
+    scene.fog.far = back ? 380 : mix(480, 640, open) + away;
   }
 
   /* ---------- butterfly ---------- */
@@ -876,5 +878,8 @@ function direct({ gl, scene, cam, weak }) {
 
   window.__desk = { me, room, cam, him };
   const firstPicture = Promise.race([monitor.ready(showreel[0].show), new Promise((done) => setTimeout(done, 2500))]);
-  Promise.all([fontsReady('Moonscape'), stage.warm(), firstPicture, loadFace()]).then(() => loop(draw));
+  Promise.all([fontsReady('Moonscape'), stage.warm(), firstPicture, loadFace()]).then(() => {
+    monitor.warm();
+    loop(draw);
+  });
 }

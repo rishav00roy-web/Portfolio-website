@@ -2,7 +2,7 @@
    To add someone: build them like geizel.js, add a line to CREW, and add their name to the .crew list
    in atelier.html (same order). */
 import { $$, clamp, follow, mix, still, turnTowards } from './util.js';
-import { perform } from './scenes.js';
+import { crossTo, perform } from './scenes.js';
 import { createGeizel } from './geizel.js';
 import { createAlim } from './alim.js';
 import { createAshutosh } from './ashutosh.js';
@@ -117,8 +117,9 @@ export function createCrew(scene, size, floorZ) {
         }
         one.since += dt;
         const [sceneX, sceneZ, sceneTurn] = scene ? scene.places[i + 1] : [];
-        const goal = (one.goal = scene ? middleX + sceneX * lean : homeX + place.x * lean);
-        one.homeZ = floorZ + (scene ? sceneZ : place.z);
+        const aside = crossTo(one, scene ? sceneX * lean : homeX - middleX + place.x * lean, dt, still);
+        const goal = (one.goal = middleX + one.mark);
+        one.homeZ = floorZ + aside + (scene ? sceneZ : place.z);
         if (stumble.away(one)) return;
         const { searching } = stumble;
         if (one.state === 'entering' && (!facing || Math.abs(goal - one.x) > edge.right + 65)) {

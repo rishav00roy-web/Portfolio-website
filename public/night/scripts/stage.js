@@ -160,18 +160,38 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
    * first time it comes into view, while the graphics card gets ready for it.
    */
   stage.warm = async () => {
-    const hidden = [];
-    scene.traverse((o) => {
-      if (o.visible) return;
-      hidden.push(o);
-      o.visible = true;
-    });
+    /** Run something with nothing hidden and nothing left out for being off screen. */
+    const withAll = (run) => {
+      const hidden = [];
+      const culled = [];
+      scene.traverse((o) => {
+        if (!o.visible) hidden.push(o);
+        if (o.frustumCulled) culled.push(o);
+        o.visible = true;
+        o.frustumCulled = false;
+      });
+      try {
+        return run();
+      } finally {
+        hidden.forEach((o) => (o.visible = false));
+        culled.forEach((o) => (o.frustumCulled = true));
+      }
+    };
     try {
-      const ready = gl.compileAsync(scene, cam);
-      hidden.forEach((o) => (o.visible = false));
-      await Promise.race([ready, new Promise((done) => setTimeout(done, 1200))]);
-    } catch {
-      hidden.forEach((o) => (o.visible = false));
+      await Promise.race([withAll(() => gl.compileAsync(scene, cam)), new Promise((done) => setTimeout(done, 1200))]);
+      // Compiling leaves out the shadows, and some cards only finish the work when something is drawn.
+      // One pixel in the corner is enough, and the next frame paints over it.
+      const size = gl.getViewport(new T.Vector4());
+      const ratio = gl.getPixelRatio();
+      withAll(() => {
+        gl.setViewport(0, 0, 1 / ratio, 1 / ratio);
+        gl.shadowMap.needsUpdate = true;
+        gl.render(scene, cam);
+      });
+      gl.setViewport(size);
+      gl.shadowMap.needsUpdate = true;
+    } catch (error) {
+      console.warn('Could not prepare the scene ahead of time.', error);
     }
   };
 

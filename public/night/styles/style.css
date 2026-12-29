@@ -1422,3 +1422,13 @@ html:not(.js) .bar {position:relative;flex-wrap:wrap}
   .js:not(.flat3) .contact footer::before { content:''; position:absolute; z-index:-1; inset:-60px calc(var(--gut) * -1) -60px; background:var(--night); }
   .js:not(.flat3) .contact { isolation:isolate; overflow:clip; }
 }
+
+.sent { display:flex; align-items:center; gap:20px; }
+
+/* A phone on its side: the words keep to the left third, clear of the monitor. */
+@media (max-height:480px) and (orientation:landscape) {
+  .piece .copy, .stop .copy { width:37vw; }
+  :is(.piece, .stop) .copy > p:not([class]) { font-size:15px; }
+  .piece .links .visit, .stop .links .visit { font-size:15px; }
+  .piece .links .visit svg, .stop .links .visit svg { display:none; }
+}

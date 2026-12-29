@@ -494,7 +494,7 @@ export function createGallery(scene, sites, weak, loadPicture) {
       // words arrive. On a phone the words are lower down, so the boards can stay a little longer.
       for (const table of tables) {
         const away = Math.abs(table.position.x - x) / SPACING;
-        table.material.color.setScalar(1 - 0.78 * ease(clamp((away - 0.12) / 0.26))); // dark once it is behind the words
+        table.material.color.setScalar(1 - 0.93 * ease(clamp((away - 0.12) / 0.26))); // dark once it is behind the words
       }
       for (const board of boards) {
         const away = Math.abs(board.position.x - x) / SPACING;

@@ -174,6 +174,8 @@ export function createMonitor(gl, detail = 1.875) {
     group,
     glass,
     preload,
+    /** Take one picture of the glass early, so the first interrupted change does not have to wait. */
+    warm: () => void screen.capture(gl, canvas.width, canvas.height),
     /** How bright the glass is, 0 to 1. */
     level: screen.level,
     /** Paint something of your own on the glass; it stays until the next `show`. */

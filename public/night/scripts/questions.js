@@ -224,18 +224,21 @@ export function setupQuestions() {
       el('h3', { tabindex: '-1' }, 'Draft ready'),
       el('p', { class: 'hint' }, 'Review your draft and tap Send in WhatsApp. If it didn’t open, go back and try again.'),
       el(
-        'button',
-        {
-          type: 'button',
-          class: 'chip',
-          onclick() {
-            answers = blank();
-            go(0);
+        'div',
+        { class: 'sent' },
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'chip',
+            onclick() {
+              answers = blank();
+              go(0);
+            },
           },
-        },
-        'Start over',
-      ),
-      el('button', { type:'button', class:'back', onclick:()=>go(at) }, 'Back',
+          'Start over',
+        ),
+        el('button', { type: 'button', class: 'back', onclick: () => go(at) }, 'Back'),
       ),
     );
   }

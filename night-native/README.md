@@ -17,7 +17,12 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 | `passage.js` | The tiles that turn over between pages, and the end of the loading screen |
 | `captions.js` | The Atelier words that travel with the wall |
 | `ruler.js` | Where things are on the page, measured once |
-| `monitor.js` | The monitor and its tile transitions |
+| `direction.js` | How each featured project is filmed: camera, light, what he does, what stands on the desk |
+| `pile.js` | The desk blocks that build a different object for every project (Rust, with a JavaScript fallback) |
+| `glass.js` | How one picture turns into the next on a screen, drawn by the graphics card: one way per project |
+| `scenes.js` | What the four of them act out under each screen in the Atelier |
+| `fees.js` | The fee check to try on the SPECTS case study |
+| `monitor.js` | The monitor: the picture, the change and the film |
 | `frame.js` | Fits the 3D scene between the words on a phone |
 | `career.js` | The career line that fills in as you scroll (GSAP) |
 | `wall.js` | The wall that breaks apart (Rust, with a JavaScript fallback) |
@@ -51,6 +56,12 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 - Sites on their own domain go first, `vercel.app` ones last.
 - Change the character: colours are at the top of `rishav.js`.
 
+- Change how a project is filmed: its entry in `direction.js`. Its object is a drawing function in `pile.js`; keep it
+  under 640 blocks, and the same order in `PLANS`, `MOTIONS`, `FLIGHTS` and `ORDER`.
+- Give a new Atelier screen a scene: an entry in `scenes.js` named like its `data-show`. Without one the group
+  stands in its usual line and faces the visitor.
+- After changing `pile.js` or the Rust, run `node scripts/night-work/check-pile.mjs`: both versions must agree.
+
 ## Changing the words
 
 - `case-*.html`: edit `night-native/cases.py`, then `python3 night-native/cases.py public/night`
@@ -62,6 +73,8 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
 ```
 cd night-native/rust-blocks && cargo build --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/blocks.wasm ../../public/night/wasm/
+
+# then raise the ?v= number in public/night/scripts/native.js
 
 cd night-native/blood-butterfly
 blood build --release --opt z --emit cdylib --target wasm32-unknown-unknown -o ../../public/night/wasm/butterfly.wasm
