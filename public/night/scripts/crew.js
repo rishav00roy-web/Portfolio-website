@@ -1,7 +1,7 @@
 /* The team. When the page opens they walk in one after another, stand by Rishav and go where he goes.
    To add someone: build them like geizel.js, add a line to CREW, and add their name to the .crew list
    in atelier.html (same order). */
-import { $, $$, clamp, follow, mix, still, turnTowards } from './util.js';
+import { $$, clamp, follow, mix, still, turnTowards } from './util.js';
 import { createGeizel } from './geizel.js';
 import { createAlim } from './alim.js';
 import { createAshutosh } from './ashutosh.js';
@@ -24,7 +24,7 @@ const GREETING = 3.2;
 
 export function createCrew(scene, size, floorZ) {
   const tags = $$('.crew li');
-  const title = $('.hero h1');
+  const compact = matchMedia('(max-width: 860px), (max-aspect-ratio: 19/20), (max-height: 480px)');
   const people = CREW.map((create, i) => {
     const me = create();
     me.root.scale.setScalar(size);
@@ -137,17 +137,13 @@ export function createCrew(scene, size, floorZ) {
         else me.look(glance ? -side * 0.8 : 0, facing ? (glance ? 0.32 : 0) : 0.85);
       });
     },
-    /**
-     * Names hang under each of them while the first view is on screen. Where they would run into each
-     * other, one shows at a time: the newest arrival's first, then each in turn. A phone shows it beside
-     * the title.
-     */
-    label(t, cam, { W, H, tall }, visible) {
-      const phone = tall;
+    // Compact screens have a separate roster, with no per-frame label measurements.
+    label(t, cam, { W, H }, visible) {
+      if (compact.matches) return;
       const here = people.filter((one) => one.state === 'here' && one.me.root.visible && Math.abs(one.x - one.goal) < 2);
       for (const one of people) if (!here.includes(one)) one.tag?.classList.remove('on');
       const across = (x) => ((spot.set(x, 0, floorZ + 6).project(cam).x + 1) / 2) * W;
-      const crowded = phone || W < 1700 || across(centre.x + 20) - across(centre.x) < 188;
+      const crowded = W < 1700 || across(centre.x + 20) - across(centre.x) < 188;
       const newest = here.at(-1);
       const turn = newest?.since < 5 ? newest : here[Math.floor(t / 5) % here.length];
       for (const one of here) {
@@ -155,11 +151,11 @@ export function createCrew(scene, size, floorZ) {
         const shown = visible && (!crowded || one === turn) && across(one.x) > 0 && across(one.x) < W;
         one.tag.classList.toggle('on', shown);
         if (!shown) continue;
-        const reach = W - (phone ? 18 : 122) - one.tag.firstElementChild.offsetWidth / 2;
+        const reach = W - 122 - one.tag.firstElementChild.offsetWidth / 2;
         // alone under the group, a name also keeps clear of the buttons on the left
         const least = crowded ? one.tag.firstElementChild.offsetWidth / 2 + W * 0.5 : 0;
-        const x = phone ? reach : Math.min(Math.max(across(one.x), least), reach);
-        const y = phone ? title.getBoundingClientRect().top + 8 : Math.min(((1 - spot.y) / 2) * H, H - 46);
+        const x = Math.min(Math.max(across(one.x), least), reach);
+        const y = Math.min(((1 - spot.y) / 2) * H, H - 46);
         one.tag.style.transform = `translate(${x}px, ${y}px)`;
       }
     },

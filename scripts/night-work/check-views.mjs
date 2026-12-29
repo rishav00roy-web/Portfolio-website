@@ -30,4 +30,25 @@ for (const x of [-20, 20]) for (const y of [-20, 20]) for (const z of [-20, 20, 
   assert.equal(g.drawRange.start, 0);
   assert.equal(g.drawRange.count, full);
 }
-console.log('All eight corners, four close passes and full shadow range verified.');
+const shadow = new T.OrthographicCamera();
+for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,0,1]) {
+  const direction = new T.Vector3(x,y,z);
+  shadow.position.copy(direction).transformDirection(mesh.matrixWorld).multiplyScalar(100);
+  shadow.lookAt(0,0,0);
+  shadow.updateMatrixWorld();
+  for (const side of [T.FrontSide, T.BackSide, T.DoubleSide]) {
+    mesh.onBeforeShadow(null, mesh, camera, shadow, g, { side });
+    const { start, count } = g.drawRange;
+    const submitted = Array.from(g.index.array.subarray(start, start+count));
+    const sign = side === T.BackSide ? -1 : 1;
+    const expected = original.filter(i => !z || side === T.DoubleSide ||
+      new T.Vector3().fromBufferAttribute(g.attributes.normal,i).dot(direction)*sign > 0);
+    assert.deepEqual(submitted.sort(), expected.sort());
+    mesh.onAfterShadow();
+    assert.equal(g.drawRange.start, 0);
+    assert.equal(g.drawRange.count, full);
+  }
+}
+mesh.onBeforeShadow(null, mesh, camera, camera, g, mesh.material);
+assert.equal(g.drawRange.count, full);
+console.log('Verified eight camera corners, close passes, shadow sides, fallback and range restoration.');

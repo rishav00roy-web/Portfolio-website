@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 20" shape-rendering="crispEdges">
+  <style>
+    .ink{fill:#252044}.shade{fill:#68689f}.rim{fill:#b9bbea}.paper{fill:#fff1d6}
+    .red{fill:#ff6048}.rust{fill:#af3742}.gold{fill:#ffbc60}.mint{fill:#85f5cd}
+  </style>
+  <!-- Terminal -->
+  <g>
+    <path class="shade" d="M3 4h16v11H3zm5 11h5v2h3v2H5v-2h3z"/>
+    <path class="rim" d="M1 2h16v12H1zM5 16h9v1H5z"/>
+    <path class="ink" d="M3 4h12v8H3z"/>
+    <path class="mint" d="M5 6h1v1h1v2H6v1H5V9h1V7H5zm4 3h4v1H9z"/>
+    <path class="red" d="M14 12h2v1h-2z"/>
+  </g>
+  <!-- Conversation -->
+  <g transform="translate(20)">
+    <path class="rust" d="M6 7h13v9h-2v3h-2v-2h-2v-1H6z"/>
+    <path class="red" d="M6 6h12v8H6z"/>
+    <path class="shade" d="M2 4h13v8H8v2H6v2H4v-4H2z"/>
+    <path class="paper" d="M1 2h12v8H7v2H5v2H3v-4H1z"/>
+    <path class="ink" d="M3 5h2v2H3zm3 0h2v2H6zm3 0h2v2H9z"/>
+  </g>
+  <!-- Publication -->
+  <g transform="translate(40)">
+    <path class="shade" d="M3 6h16v11H3z"/>
+    <path class="rim" d="M2 4h15v12H2z"/>
+    <path class="paper" d="M1 3h14v13H1z"/>
+    <path class="ink" d="M3 5h10v2H3zm6 4h4v1H9zm0 2h4v1H9zm0 2h4v1H9z"/>
+    <path class="red" d="M3 9h5v5H3z"/>
+  </g>
+  <!-- Studio -->
+  <g transform="translate(60)">
+    <path class="shade" d="M3 7h15v11H3z"/>
+    <path class="paper" d="M2 7h14v10H2z"/>
+    <path class="ink" d="M4 10h6v5H4zm7 0h4v7h-4z"/>
+    <path class="red" d="M1 5h2V3h13v2h2v4H1z"/>
+    <path class="gold" d="M5 3h3v6H5zm6 0h3v6h-3z"/>
+    <path class="mint" d="M5 11h2v2H5z"/>
+  </g>
+  <!-- Tape -->
+  <g transform="translate(80)">
+    <path class="shade" d="M2 5h17v12H2z"/>
+    <path class="rim" d="M1 3h17v12H1z"/>
+    <path class="ink" d="M2 4h15v10H2z"/>
+    <path class="paper" d="M3 6h5v5H3zm8 0h5v5h-5z"/>
+    <path class="shade" d="M4 7h3v3H4zm8 0h3v3h-3z"/>
+    <path class="red" d="M6 12h7v1H6z"/>
+  </g>
+  <!-- Clipboard -->
+  <g transform="translate(100)">
+    <path class="rust" d="M4 4h14v15H4z"/>
+    <path class="gold" d="M3 3h13v15H3z"/>
+    <path class="paper" d="M5 5h9v11H5z"/>
+    <path class="shade" d="M6 2h2V1h3v1h2v4H6zm3 6h4v1H9zm0 3h4v1H9zm0 3h3v1H9z"/>
+    <path class="red" d="M6 7h2v2H6zm0 3h2v2H6zm0 3h2v2H6z"/>
+  </g>
+  <!-- Paper files -->
+  <g transform="translate(120)">
+    <path class="rust" d="M1 3h7v2h9v12H1z"/>
+    <path class="rim" d="M3 6h13v9H3z"/>
+    <path class="paper" d="M4 7h13v8H4z"/>
+    <path class="gold" d="M4 9h15v4h-1v4H3v-5h1z"/>
+    <path class="red" d="M6 11h6v2H6z"/>
+  </g>
+  <!-- Freight -->
+  <g transform="translate(140)">
+    <path class="shade" d="M1 12h18v3H1z"/>
+    <path class="red" d="M1 4h11v9H1z"/>
+    <path class="gold" d="M13 7h4v2h2v5h-6zM1 4h11v1H1z"/>
+    <path class="ink" d="M14 9h3v2h-3zM3 14h4v4H3zm10 0h4v4h-4z"/>
+    <path class="rim" d="M4 15h2v2H4zm10 0h2v2h-2z"/>
+    <path class="rust" d="M3 6h1v6H3zm3 0h1v6H6zm3 0h1v6H9z"/>
+  </g>
+</svg>

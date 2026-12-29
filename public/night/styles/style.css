@@ -609,6 +609,14 @@ footer a:focus-visible { background-size: 100% 1.5px; }
   letter-spacing: 0.02em;
   transition: color 0.3s ease;
 }
+.career .years::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 60px;
+  background: url(../img/career.svg) calc(var(--icon) * 100% / 7) 0 / 800% 100% no-repeat;
+}
+.career .years:not(:empty)::after { margin-top: 14px; }
 .read .years {
   color: var(--peach);
 }
@@ -853,8 +861,16 @@ footer a {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  .years:empty {
-    display: none;
+  .career .years {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .career .years::after, .career .years:not(:empty)::after {
+    order: -1;
+    width: 40px;
+    height: 40px;
+    margin-top: 0;
   }
 }
 @media (max-aspect-ratio: 19/20) {
