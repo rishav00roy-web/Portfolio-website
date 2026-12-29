@@ -6,7 +6,7 @@ import { FAQ, SERVICES } from "../src/lib/studio";
 
 function write(file: string, facts: object[]) {
   const path = `public/night/${file}`;
-  const page = readFileSync(path, "utf8").replace(/ *<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, "");
+  const page = readFileSync(path, "utf8").replace(/ *<script type="application\/ld\+json">[\s\S]*?<\/script>\r?\n/, "");
   const block = `    <script type="application/ld+json">\n${JSON.stringify(facts).replaceAll("<", "\\u003c")}\n    </script>\n`;
   writeFileSync(path, page.replace("  </head>", () => `${block}  </head>`));
 }

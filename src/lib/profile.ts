@@ -5,7 +5,7 @@
 
 export const PROFILE = {
   name: "Rishav Roy",
-  role: "Operations & Automation Specialist",
+  role: "Full-Stack Developer",
   tagline: "Ex-ops guy who got tired of manual work. Now I build tools so nobody else has to.",
   summary:
     "Rishav Roy, Jorhat, Assam. Six years in operations, HR and procurement, now building software that removes manual work: custom CRMs and automation.",
@@ -33,7 +33,7 @@ export const bio = [
 
 export const experience = [
   {
-    role: "Chief Technical Officer",
+    role: "Websites and technology",
     company: "LIOS Lab Pvt. Ltd., Jorhat",
     period: "Dec 2026 to now",
     bullets: ["The go-to person for everything technical and for computing in the company.", "Designs and builds the company's websites and web platforms."],
@@ -146,6 +146,18 @@ export const languages = [
 ];
 
 export const certificates = [
+  {
+    title: "AI Fluency: Framework and foundations",
+    issuer: "Claude Academy",
+  },
+  {
+    title: "Building effective human-agent teams (beta)",
+    issuer: "Claude Academy",
+  },
+  {
+    title: "Introduction to evals",
+    issuer: "Claude Academy",
+  },
   {
     title: "Introduction to AI",
     issuer: "Google, via Coursera",

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Rishav Roy | Operations & Automation Specialist",
+    name: "Rishav Roy | Full-Stack Developer",
     short_name: "Rishav Roy",
     description:
       "Six years running operations, HR and procurement, now building the software that removes the manual work.",

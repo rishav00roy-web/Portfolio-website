@@ -103,7 +103,8 @@ export async function POST(req: Request) {
       messages: coreMessages,
     });
 
-    return result.toUIMessageStreamResponse();
+    // The model's private reasoning can repeat its instructions, so it stays on the server.
+    return result.toUIMessageStreamResponse({ sendReasoning: false });
   } catch (error) {
     console.error("Chat API Error:", error);
     return json(500, "Psunk hit a snag. Please try again in a moment.");
