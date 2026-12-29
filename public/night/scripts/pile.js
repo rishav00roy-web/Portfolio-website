@@ -201,7 +201,7 @@ function press() {
     s.on(x * 1.12, 6.4, -2.2, 0.6, 3.2, 3.2, '#ffbe5c');
   }
   s.on(0, 16.4, -5.4, 14, 1, 1.4, '#343b6b');
-  ROLLERS.forEach(([y, z, r], n) =>
+  ROLLERS.forEach(([, , r], n) =>
     s.as(n + 1, () => {
       const bars = n === 2 ? 6 : 8;
       for (let i = 0; i < bars; i++) {

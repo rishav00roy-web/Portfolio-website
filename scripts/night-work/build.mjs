@@ -1,10 +1,14 @@
 /* Writes public/night/work/*.html from cases.mjs. Usage: node scripts/night-work/build.mjs */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { souvenir } from './souvenirs.mjs';
 import { cases, groups } from './cases.mjs';
+
+// Windows has a python3 that only opens the Microsoft Store. Look before writing anything, so a missing Python never leaves half the pages old.
+const python = ['python3', 'python'].find((name) => spawnSync(name, ['--version']).status === 0);
+if (!python) throw new Error('Python 3 is needed for the interactive case studies. Nothing was written.');
 
 const night = join(dirname(fileURLToPath(import.meta.url)), '../../public/night');
 const site = 'https://byrishav.online/work/';
@@ -230,7 +234,7 @@ const index = cases.map(one => ({
   url: new URL(pageOf(one), site).pathname,
 }));
 writeFileSync(join(night, '../../src/lib/nightIndex.json'), JSON.stringify(index, null, 2) + '\n');
-execFileSync('python3', [join(night, '../../night-native/cases.py'), night, '--archive'], {
+execFileSync(python, [join(night, '../../night-native/cases.py'), night, '--archive'], {
   env: { ...process.env, PYTHONUTF8: '1' }, // Windows would read the words in another encoding
   input: JSON.stringify(cases.map(one => ({...one, url: new URL(pageOf(one), site).pathname}))),
 });

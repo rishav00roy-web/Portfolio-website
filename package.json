@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "check": "next typegen && tsc --noEmit && eslint src scripts/check-chat.ts && npm run check:site && npm run check:chat",
+    "check:site": "node scripts/night-work/check.mjs && node scripts/night-work/check-pages.mjs && node scripts/night-work/check-stage.mjs && node scripts/night-work/check-pile.mjs && node scripts/night-work/check-tiles.mjs && node scripts/night-work/check-views.mjs",
+    "check:chat": "tsx scripts/check-chat.ts"
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.28",
@@ -21,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "tsx": "^4.23.18",
     "typescript": "^5"
   },
   "browserslist": [

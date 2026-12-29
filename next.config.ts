@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
     { source: "/projects/clash-bazar", destination: "/work/clash-bazar.html", permanent: true },
     { source: "/projects/personal-portfolio-v2", destination: "/work/byrishav.html", permanent: true },
     { source: "/projects/:slug", destination: "/work/index.html", permanent: false },
+    // taken off the portfolio; old links go to the list
+    { source: "/work/:gone(green-tech-academy|record-book-of-india).html", destination: "/work/index.html", permanent: false },
     { source: "/work", destination: "/work/index.html", permanent: true },
     ...["/v5", "/v6", "/v7", "/v9", "/v10", "/night", "/night/index.html"].map((source) => ({
       source,

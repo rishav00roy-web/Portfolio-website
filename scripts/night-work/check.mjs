@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL(path.replace(/^\//, ''), root), 'utf8'
 const projects = JSON.parse(read('../../src/lib/nightIndex.json'));
 const site = 'https://byrishav.online';
 const archive = read('work/index.html');
-assert.equal(new Set(projects.map(p => p.url)).size, 34);
+assert.equal(new Set(projects.map(p => p.url)).size, 32);
 let interactive = 0;
 let offset = -1;
 projects.forEach(({url,group}, i) => {
@@ -28,7 +28,7 @@ projects.forEach(({url,group}, i) => {
   assert.equal(new URL(previous, current).pathname, projects.at(i-1).url);
 });
 assert.equal(interactive, 8);
-console.log('34 studies in order, 8 interactive, canonical, Open Graph, schema and bidirectional links verified');
+console.log('32 studies in order, 8 interactive, canonical, Open Graph, schema and bidirectional links verified');
 
 async function load(name) {
   const bytes = readFileSync(new URL('wasm/' + name + '.wasm', root));

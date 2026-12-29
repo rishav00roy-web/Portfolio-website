@@ -6,11 +6,6 @@ export const projects = [
       "A travel site with its own admin, built for an agency owner who isn't technical. She manages 34 packages across 24 destinations, changes prices and posts new offers herself, without touching code or calling a developer.",
     tags: ["Next.js", "Supabase", "PostgreSQL", "Tailwind CSS", "Custom CMS", "PKCE OAuth"],
     link: "https://tea-country-holidays.vercel.app",
-    images: [
-      "/assets/projects/tea-1.webp",
-      "/assets/projects/tea-2.webp",
-      "/assets/projects/tea-3.jpg",
-    ],
   },
   {
     id: 2,
@@ -19,11 +14,6 @@ export const projects = [
       "A gym's whole member register in one HTML file. It runs offline on the owner's old laptop: members, plans, dues, birthdays and ready-written WhatsApp reminders, with no server and no monthly fee.",
     tags: ["HTML", "CSS", "JavaScript", "Works offline"],
     link: "",
-    images: [
-      "/assets/projects/gym-online-1.webp",
-      "/assets/projects/gym-online-2.webp",
-      "/assets/projects/gym-online-3.webp",
-    ],
   },
   {
     id: 3,
@@ -32,11 +22,6 @@ export const projects = [
       "Work in progress: a gaming store for the V7 CLASH channel, where a buyer's money will wait until the order has been checked. The pages are up; it does not take payments yet.",
     tags: ["Next.js", "React", "Tailwind CSS", "Work in progress"],
     link: "https://clash-bazar.vercel.app",
-    images: [
-      "/assets/projects/clash-1.webp",
-      "/assets/projects/clash-2.webp",
-      "/assets/projects/clash-3.webp",
-    ],
   },
   {
     id: 4,
@@ -45,10 +30,6 @@ export const projects = [
       "This site: Rishav Roy's portfolio and the Atelier Systems studio page in one Next.js app, with an AI assistant that knows both and local SEO.",
     tags: ["Next.js 16", "GSAP", "Tailwind CSS v4", "TypeScript", "Groq AI"],
     link: "https://byrishav.online",
-    images: [
-      "/assets/projects/shots/desktop/personal-portfolio-v2.webp",
-      "/assets/projects/shots/mobile/personal-portfolio-v2.webp",
-    ],
   },
 ];
 
@@ -79,13 +60,6 @@ export interface ProjectListing {
   githubUrl?: string;
   badge?: string;
 }
-
-/** What each category is called on the page. */
-export const categoryLabels: Record<ProjectListing["category"], string> = {
-  "Client Websites": "Client work",
-  "Design-Heavy / Showcase Builds": "Design showcases",
-  "Web Apps / Tools": "Apps and tools",
-};
 
 export const categorizedProjects: {
   category: "Client Websites" | "Design-Heavy / Showcase Builds" | "Web Apps / Tools";

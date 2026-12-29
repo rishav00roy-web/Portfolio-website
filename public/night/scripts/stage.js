@@ -47,15 +47,17 @@ function simplify(scene) {
   });
 }
 
-/** Without WebGL the page falls back to plain pictures. */
-export const goFlat = () => root.classList.add('flat3', 'lit');
+/** Without WebGL the page falls back to plain pictures, and nothing should wait for the scene any longer. */
+function goFlat() {
+  root.classList.add('flat3', 'lit');
+  dispatchEvent(new Event('desk:ready'));
+}
 
 export function createStage({ shadows = true, fov = 32 } = {}) {
   const canvas = $('#view');
   const weak = drawsInSoftware();
   if (weak === null) {
     goFlat();
-    dispatchEvent(new Event('desk:ready'));
     return null;
   }
   let gl;
@@ -93,6 +95,11 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   let settling = weak ? 10 : 42; // frames to wait before judging the speed
   let calm = 0; // seconds without a late frame
   let raised = 0; // times sharpness has been handed back
+  const usual = weak ? 0.035 : 0.0195;
+  let limit = usual; // a frame longer than this is late
+  let beat = 0; // how long a frame takes on average
+  let before = null; // how things stood before anything was given up
+  let excused = 0; // times the screen, not the machine, turned out to set the pace
   let frames = 0;
   let drawnAt = 0;
   let resized = false;
@@ -130,10 +137,13 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     // better; one without is let off at 30.
     if (seconds > (weak ? 1 : 0.25) || locked || still) return; // Ignore long gaps when the tab was hidden.
     settling -= 1;
-    const late = seconds > (weak ? 0.035 : 0.0195);
+    beat = beat ? beat + (seconds - beat) * 0.15 : seconds;
+    if (beat < usual * 0.9) limit = usual;
+    const late = seconds > limit;
     slow += ((late ? 1 : 0) - slow) * 0.03;
     calm = slow > 0.08 ? 0 : calm + seconds;
     if (settling > 0) return;
+    if (slow > 0.35 && !before) before = { beat, ratio };
     if (slow > 0.35 && !weak && shadowEvery === 1) {
       shadowEvery = 2;
       gl.shadowMap.autoUpdate = false;
@@ -145,6 +155,17 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
       slow = 0;
     } else if (slow > 0.35 && shadowEvery === 2) {
       shadowEvery = 4;
+      settling = 45;
+      slow = 0;
+    } else if (slow > 0.35 && !weak && excused < 2 && beat > before.beat * 0.9) {
+      // Nothing given up made it any quicker, so the screen is holding the pace: a 50 Hz display, or a phone
+      // saving its battery at 30. Hand everything back and count that pace as normal.
+      excused += 1;
+      limit = beat * 1.17;
+      ratio = before.ratio;
+      shadowEvery = 1;
+      gl.shadowMap.autoUpdate = true;
+      before = null;
       settling = 45;
       slow = 0;
     } else if (calm > 12 && ratio < sharpest && raised < 2 && !weak) {

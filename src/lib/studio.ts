@@ -29,7 +29,7 @@ export const FAQ = [
   },
   {
     q: "Can I update the website myself?",
-    a: "Yes. Each site comes with an admin where you change prices, packages and content yourself, without calling a developer.",
+    a: "Yes, if you want to. We can build an admin where you change prices, packages and content yourself, without calling a developer.",
   },
   {
     q: "Who owns the website when it's finished?",

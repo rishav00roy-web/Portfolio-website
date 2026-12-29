@@ -1,5 +1,5 @@
 /* Page behaviour that needs no 3D: smooth scroll, links, the top bar and the contact section. */
-import { $, clamp, mix, still, touch } from './util.js';
+import { $, clamp, EDITION, mix, still, touch } from './util.js';
 import { setupQuestions } from './questions.js';
 import { setupSocial } from './social.js';
 import { setupPassage } from './passage.js';
@@ -45,7 +45,6 @@ function setupHold(smooth) {
     smooth?.start();
     root.style.overflow = '';
   };
-  const byHand = (yes) => () => (scroll.byHand = yes);
   /** Once the page has stopped, moving on is always one fresh swipe or turn of the wheel away. */
   const moveOn = () => {
     const { held } = scroll;
@@ -227,7 +226,7 @@ function setupScreening(smooth) {
       $('#film-name',box).textContent = title;
       $('a',box).href = $('a[data-case]',piece).href;
       player.poster = $('img.flat',piece).src;
-      player.src = '/films/'+(touch?'small/':'')+piece.dataset.show+'.mp4?v=4';
+      player.src = '/films/'+(touch?'small/':'')+piece.dataset.show+'.mp4?v='+EDITION;
       scroll.release();
       smooth?.stop();
       box.showModal();

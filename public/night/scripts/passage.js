@@ -192,7 +192,7 @@ export function setupPassage() {
   // Return to the selected object even after following several case studies.
   try {
     const ref = JSON.parse(sessionStorage.getItem('desk:return'));
-    if (ref && document.body.matches('.case, .paper') && /^\/(atelier(\.html)?)?#project-[a-z0-9-]+$/.test(ref.href)) {
+    if (ref && document.body.matches('.case, .paper') && /^\/(index\.html|atelier(\.html)?)?#project-[a-z0-9-]+$/.test(ref.href)) {
       const link = document.createElement('a');
       link.href = ref.href;
       link.textContent = 'Return to ' + ref.name;

@@ -305,7 +305,7 @@ function teaHills() {
     0.8,
   );
   hut.position.set(-15, step(-15, 6) + 0.6, 6);
-  const clouds = [0, 1, 2].map((i) => {
+  const clouds = [0, 1, 2].map(() => {
     const c = sculpt((set) => {
       box(set, -5, 5, 0, 1, -2, 2, '#eef2ff');
       box(set, -2, 3, 2, 3, -1, 2, '#ffffff');

@@ -6,7 +6,7 @@ const green = '#88d779', gold = '#ffbb50', blue = '#83baff', brown = '#a05c49';
 export function souvenir({slug, light: c}) {
   let art = '';
   const box = (x,y,w,h,f,d=1) => {
-    const r=x+w, b=y+h;
+    const r=x+w;
     art += `<g fill="${f}">`;
     if (d) {
       const lid = `M${x} ${y}h${w}l${d} ${-d}h${-w}Z`;
@@ -84,9 +84,6 @@ export function souvenir({slug, light: c}) {
       }break;
     case 'gramya-sarvodaya':
       home();tree(20,13);break;
-    case 'green-tech-academy':
-      book(6,23,18,c);book(5,19,18,blue);box(9,12,12,6,grey);
-      box(4,10,21,3,ink,3);box(24,12,1,7,gold);box(23,18,3,3,gold);break;
     case 'infinity-greens':
       sprout(9,14);sprout(21,14);sprout(15,9);
       box(4,20,22,6,c,2);mark(6,22,18,2,'#307656');break;
@@ -117,10 +114,6 @@ export function souvenir({slug, light: c}) {
       for(let i=0;i<5;i++)box(5+2*i,16-2*i,20-4*i,2,c);
       for(const x of [7,13,20])box(x,18,3,7,milk);
       box(4,25,22,2,brown);break;
-    case 'record-book-of-india':
-      box(10,23,10,4,brown);box(14,17,2,6,gold);
-      box(5,9,20,6,gold);mark(6,10,18,4,ink);
-      box(9,7,12,10,c,2);box(11,17,8,2,c);mark(11,9,2,6,milk);break;
     case 'roy-group':
       box(5,12,20,13,grey,2);box(10,9,8,4,ink);mark(20,14,3,2,c);lens(9,14);break;
     case 'sj24-desk':

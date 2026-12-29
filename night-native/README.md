@@ -62,9 +62,14 @@ files in `public/night`. `next.config.ts` serves them from the root of byrishav.
   stands in its usual line and faces the visitor.
 - After changing `pile.js` or the Rust, run `node scripts/night-work/check-pile.mjs`: both versions must agree.
 
+## Before publishing
+
+Run `npm run check`. It checks the types, every page and link, the Rust and Blood sums, the 3D sharpness rule and the
+chat limits. GitHub runs the same on every push. It needs no keys.
+
 ## Changing the words
 
-- `case-*.html`: edit `night-native/cases.py`, then `python3 night-native/cases.py public/night`
+- `case-*.html`: edit `night-native/cases.py`, then `node scripts/night-work/build.mjs`
 - `work/`: edit `scripts/night-work/cases.mjs`, then `node scripts/night-work/build.mjs`
 - What Psunk and search engines know: `src/lib`, then `npx tsx scripts/schema.ts`
 
@@ -101,7 +106,7 @@ before it can happen again. The lines they say are in that file.
 
 ## Case studies
 
-The words are in `cases.py`. Run `python3 night-native/cases.py public/night` to write `case-*.html` again.
+The words are in `cases.py`. Run `node scripts/night-work/build.mjs` to write `case-*.html` again.
 `scripts/case.js` runs the page, `scripts/models.js` holds each model, `scripts/demos.js` the working parts (rules copied from
 each project's own code, with made-up data). A link with `data-case` on the home page dives into the monitor
 first; `scripts/cover.js` carries the picture across to the next page.

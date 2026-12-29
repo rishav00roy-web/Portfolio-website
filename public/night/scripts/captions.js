@@ -2,7 +2,7 @@
    a screen arrives, out to the left as it goes, so the page only ever moves one way. */
 import { $, clamp, ease } from './util.js';
 
-const CLEAR = matchMedia('(max-aspect-ratio: 19/20)').matches ? 0.2 : 0.1; // how far from a screen its words stay fully there
+const tall = matchMedia('(max-aspect-ratio: 19/20)');
 const GONE = 0.47;
 
 export function createCaptions(stops, goTo) {
@@ -35,9 +35,10 @@ export function createCaptions(stops, goTo) {
       if (spot === lastSpot && width === lastWidth) return;
       lastSpot = spot;
       lastWidth = width;
+      const clear = tall.matches ? 0.2 : 0.1; // how far from a screen its words stay fully there
       all.forEach((one, i) => {
         const off = spot - i;
-        const k = ease(clamp((Math.abs(off) - CLEAR) / (GONE - CLEAR)));
+        const k = ease(clamp((Math.abs(off) - clear) / (GONE - clear)));
         if ((k === 1 || k === 0) && one.shown === 1 - k) return;
         one.shown = 1 - k;
         one.copy.style.opacity = one.shown.toFixed(3);

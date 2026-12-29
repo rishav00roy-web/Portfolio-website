@@ -3,24 +3,36 @@ import { $, $$, still } from './util.js';
 
 const BLOCK = 16; // a block and its gap
 
+/** On a phone each story folds away behind its own line. Turned sideways or widened, it opens out again. */
+function setupFolds(rows) {
+  const small = matchMedia('(max-width: 900px), (max-height: 500px)');
+  const fold = () => {
+    for (const row of rows) {
+      const panel = $('details', row);
+      if (!small.matches) {
+        if (panel) panel.replaceWith(...$$('p', panel));
+        continue;
+      }
+      const title = $('h4', row);
+      const paragraphs = $$('div > p:not(.where)', row);
+      if (panel || !paragraphs.length || !title) continue;
+      const story = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = row.dataset.story || 'What I did';
+      summary.setAttribute('aria-label', summary.textContent + ' · ' + title.textContent);
+      paragraphs[0].before(story);
+      story.append(summary, ...paragraphs);
+    }
+  };
+  fold();
+  small.addEventListener('change', fold);
+}
+
 export function setupCareer() {
   const list = $('.career');
   if (!list) return;
   const rows = $$('li', list);
-  // All roles stay visible. On a phone the visitor can choose which story to expand.
-  if (matchMedia('(max-width: 900px), (max-height: 500px)').matches) {
-    for (const row of rows) {
-      const title = $('h4', row);
-      const paragraphs = $$('div > p:not(.where)', row);
-      if (!paragraphs.length || !title) continue;
-      const panel = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.textContent = row.dataset.story || 'What I did';
-      summary.setAttribute('aria-label', summary.textContent + ' · ' + title.textContent);
-      paragraphs[0].before(panel);
-      panel.append(summary, ...paragraphs);
-    }
-  }
+  setupFolds(rows); // all roles stay visible, whatever the size
   // placed against the whole list, but kept inside a row: a list may only hold rows
   const line = document.createElement('i');
   line.className = 'line';

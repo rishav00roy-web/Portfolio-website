@@ -461,63 +461,6 @@ export const cases = [
     ],
   },
   {
-    slug: 'green-tech-academy',
-    learned: 'A course enquiry is easier to answer when the first message already names the course. That also saves a student from retyping it on a phone.',
-    group: 'client',
-    name: 'Green Tech Academy',
-    kind: 'Skills institute',
-    light: '#58c46b',
-    live: 'https://greenac.vercel.app',
-    image: 'green-tech',
-    phone: true,
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    lead: 'A site for a skill development institute in Jorhat, with its courses and a quick way to ask about them.',
-    problem: [
-      'Someone choosing a course wants to know what is taught, how long it takes and who to ask. The institute wanted those questions to land where it already answers them.',
-    ],
-    built: [
-      'One page with a course list you can filter, the institute’s details and an enquiry form. The course list on the page is a sample and is labelled as one until the institute sends the final version.',
-    ],
-    choices: [
-      [
-        'Enquiries go to WhatsApp',
-        'The form writes the message and the visitor presses send. There is no server to maintain and no inbox to forget.',
-      ],
-      [
-        'Courses anyone can edit',
-        'Each course is one short line in the file: name, subject, what you learn, how long. Adding one takes a minute.',
-      ],
-    ],
-  },
-  {
-    slug: 'record-book-of-india',
-    group: 'client',
-    name: 'Record Book of India',
-    kind: 'Records and registration',
-    light: '#ffc43d',
-    live: 'https://record-book-event-site.vercel.app',
-    image: 'record-book',
-    phone: true,
-    stack: ['HTML', 'CSS', 'JavaScript', 'GSAP'],
-    lead: 'A site where people register a sports, fitness or skill record.',
-    problem: [
-      'Someone with a record to claim wants to know if it counts and how to apply. Most of them will be on a phone, and most will feel more at home on WhatsApp than in a web form.',
-    ],
-    built: [
-      'Three pages: the home page, the record categories and a registration page with answers to common questions. A board on the home page flips through the categories like a railway departures sign.',
-    ],
-    choices: [
-      [
-        'Each category starts its own conversation',
-        'The button beside a category opens WhatsApp with that category already filled in, so the first message is a useful one.',
-      ],
-      [
-        'Nothing to maintain',
-        'Three plain pages and no server. The registration form checks what was typed, writes it out as a message and leaves the sending to the visitor.',
-      ],
-    ],
-  },
-  {
     slug: 'dr-laaraa-dutta',
     group: 'client',
     name: 'Dr. Laaraa Dutta',
