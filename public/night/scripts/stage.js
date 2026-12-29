@@ -1,5 +1,5 @@
 /* The renderer and camera, plus everything that keeps them quick on slow machines. */
-import { $, touch } from './util.js';
+import { $, still, touch } from './util.js';
 
 const T = window.THREE;
 const root = document.documentElement;
@@ -84,7 +84,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   const least = weak ? 0.55 : Math.min(sharpest, touch ? 1.5 : 1);
   let shadowEvery = 1; // redraw the shadows every so many frames
   let slow = 0; // frames that came late, out of the last hundred or so
-  let settling = 90; // frames to wait before judging the speed
+  let settling = 42; // frames to wait before judging the speed
   let calm = 0; // seconds without a late frame
   let raised = 0; // times sharpness has been handed back
   let frames = 0;
@@ -116,12 +116,13 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     // a new size wipes the canvas, so it is only ever set right before drawing: no blank frame
     if (resized || drawnAt !== ratio) stage.resize();
     resized = false;
-    if (weak) gl.shadowMap.needsUpdate = frames++ % 6 === 0;
+    if (still) gl.shadowMap.needsUpdate = true;
+    else if (weak) gl.shadowMap.needsUpdate = frames++ % 6 === 0;
     else if (shadowEvery > 1) gl.shadowMap.needsUpdate = frames++ % shadowEvery === 0;
     gl.render(scene, cam);
     // Sharpness goes before smoothness. A machine with a graphics chip is held to 55 frames a second or
     // better; one without is let off at 30.
-    if (seconds > 0.25 || locked) return; // over a quarter of a second means a hidden window, not a slow one
+    if (seconds > 0.25 || locked || still) return; // over a quarter of a second means a hidden window, not a slow one
     settling -= 1;
     const late = seconds > (weak ? 0.035 : 0.0195);
     slow += ((late ? 1 : 0) - slow) * 0.03;
@@ -153,6 +154,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
    * first time it comes into view, while the graphics card gets ready for it.
    */
   stage.warm = async () => {
+    if (weak) return; // Compile only the visible materials on software renderers.
     const hidden = [];
     scene.traverse((o) => {
       if (o.visible) return;
@@ -202,13 +204,24 @@ export const fontsReady = (display) =>
  * scroll, the tweens and the room all move in the same frame. The third frame announces itself.
  */
 export function loop(draw) {
+  let dirty = true;
+  let screening = false;
+  addEventListener('desk:screening', () => { screening = true; });
+  addEventListener('desk:resume', () => { screening = false; dirty = true; });
+  if (still) {
+    for (const event of ['resize','scroll','input','click','load','pageshow','visibilitychange','desk:paint'])
+      addEventListener(event, () => { dirty=true; }, true);
+    document.fonts.ready.then(()=>{dirty=true;});
+  }
   let last = 0;
   let frames = 0;
   const frame = () => {
     const now = performance.now();
     const seconds = (now - last) / 1000 || 0.016;
     last = now;
-    if (document.hidden) return;
+    if (document.hidden || screening) return;
+    if (still && frames > 5 && !dirty) return;
+    dirty = false;
     draw(now, Math.min(0.05, seconds), seconds);
     if (++frames === 3) dispatchEvent(new Event('desk:ready'));
   };

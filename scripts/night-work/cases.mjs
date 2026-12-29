@@ -8,8 +8,13 @@
 export const groups = [
   {
     id: 'client',
-    title: 'Sites and systems for people',
-    note: 'Businesses, foundations, a newsroom, a gym. Their own web addresses first.',
+    title: 'Sites on their own domains',
+    note: 'From booking a pickup to publishing the news.',
+  },
+  {
+    id: 'preview',
+    title: 'Working previews',
+    note: 'Explore the builds. Public previews can change.',
   },
   {
     id: 'tool',
@@ -45,6 +50,7 @@ export const cases = [
   },
   {
     slug: 'lios-lab',
+    learned: 'A film is useful here because it shows the gap between clicking something and seeing the result. A visitor can judge the pacing before leaving the gallery.',
     group: 'client',
     name: 'LIOS Lab',
     kind: 'Design and engineering studio',
@@ -81,6 +87,8 @@ export const cases = [
   },
   {
     slug: 'spects',
+    learned: 'A transaction number gives the organiser something to look up. The team’s entry can only be marked paid once a person has checked the bank record.',
+    flow: ['Team entry', 'UPI reference', 'Bank check', 'Fee confirmed'],
     group: 'client',
     name: 'SPECTS',
     kind: 'Events and talent platform',
@@ -118,7 +126,7 @@ export const cases = [
   {
     slug: 'radha-krishna-prem-mandir',
     group: 'client',
-    name: 'Shri Shri Radha Krishna',
+    name: 'Shri Shri Radha Krishna Prem Mandir',
     kind: 'Temple project site',
     light: '#ffc06a',
     live: 'https://rkpm.org',
@@ -149,6 +157,7 @@ export const cases = [
   },
   {
     slug: 'iskul-india',
+    learned: 'The most useful place to explain a mistake is beside the answer that needs changing. That matters even more on a phone, where the rest of the form may be several screens away.',
     group: 'client',
     name: 'Iskul India',
     kind: 'Education showcase',
@@ -181,6 +190,7 @@ export const cases = [
   },
   {
     slug: 'vamshaa',
+    learned: 'A repeated page structure lets the differences between the programmes stand out. The icon and the first paragraph do that work before anyone starts reading the details.',
     group: 'client',
     name: 'Vamshaa',
     kind: 'Agrotech foundation',
@@ -210,6 +220,7 @@ export const cases = [
   },
   {
     slug: 'gramya-sarvodaya',
+    learned: 'A quiet programme page needs to say what’s missing. Otherwise someone looking for an update has no way to tell whether the page finished loading.',
     group: 'client',
     name: 'Gramya Sarvodaya',
     kind: 'Rural development foundation',
@@ -242,6 +253,7 @@ export const cases = [
   },
   {
     slug: 'jdu-assam',
+    learned: 'The map and the figures have different jobs. A reader can locate their district at a glance, then follow a source to check a number.',
     group: 'client',
     name: 'JD(U) Assam',
     kind: 'Political party site',
@@ -449,6 +461,7 @@ export const cases = [
   },
   {
     slug: 'green-tech-academy',
+    learned: 'A course enquiry is easier to answer when the first message already names the course. That also saves a student from retyping it on a phone.',
     group: 'client',
     name: 'Green Tech Academy',
     kind: 'Skills institute',
@@ -537,6 +550,7 @@ export const cases = [
   },
   {
     slug: 'clash-bazar',
+    learned: 'The part to verify before taking payments is what happens if a confirmation arrives late or twice. The shop is still in progress.',
     group: 'client',
     name: 'Clash Bazar',
     kind: 'Gaming store, work in progress',
@@ -580,6 +594,8 @@ export const cases = [
   },
   {
     slug: 'sj24-desk',
+    learned: 'The same story can matter to a district reporter and a section editor. Keeping the two labels together means either person can find the original link.',
+    flow: ['55 feeds', 'One record per story', 'District and section', 'Newsroom draft'],
     group: 'tool',
     name: 'SJ24 Desk',
     kind: 'Morning leads for reporters',
@@ -608,6 +624,8 @@ export const cases = [
   },
   {
     slug: 'arcaven-crm',
+    learned: 'The most valuable field on a lead can be the one someone corrected by hand. Keeping that correction takes priority over completing every row.',
+    flow: ['Team spreadsheet', 'Column matching', 'Fill empty fields', 'Review follow-ups'],
     group: 'tool',
     name: 'Arcaven CRM',
     kind: 'Client records for a small team',
@@ -637,6 +655,8 @@ export const cases = [
   },
   {
     slug: 'invoice-reader',
+    learned: 'For an accountant, the original slip is part of the answer. A questionable amount can be checked against the image that produced it.',
+    flow: ['Original bill', 'Selected AI service', 'Local database', 'Filtered export'],
     group: 'tool',
     name: 'Invoice Reader',
     kind: 'Receipts into a spreadsheet',
@@ -667,6 +687,7 @@ export const cases = [
   },
   {
     slug: 'support-chatbot',
+    learned: 'I’d judge a handover by how quickly the customer can find a person when the written information runs out.',
     group: 'tool',
     name: 'Support Chatbot',
     kind: 'Answers from your own facts',
@@ -697,6 +718,8 @@ export const cases = [
   },
   {
     slug: 'assamese-to-english',
+    learned: 'The three translations can agree and still get a family name wrong. That’s why the correction belongs to the person using the app.',
+    flow: ['Speech or typing', 'Assamese text', 'Compare translations', 'Flag disagreement'],
     group: 'tool',
     name: 'Assamese to English',
     kind: 'Made for my mother',
@@ -728,6 +751,7 @@ export const cases = [
   },
   {
     slug: 'daily-notes',
+    learned: 'The test for a new feature is simple. Would it get a thought onto the list faster than typing a line?',
     group: 'tool',
     name: 'Daily Notes',
     kind: 'A private task app',
@@ -767,20 +791,24 @@ export const cases = [
       'A portfolio is a list of links with a photo on top. I wanted people to remember who they had visited, and still find the work in ten seconds.',
     ],
     built: [
-      'My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: one long wall of our sites, with the team walking it beside you.',
+      'My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: a selection of sites, with the team walking it beside you.',
       'Psunk, the small robot by the monitor, is a real AI. Tap it and ask about anything here.',
     ],
     choices: [
       [
-        'Rust for the wall',
-        'About 700 blocks each fly their own way, sixty times a second. I timed the same sums in both languages: Rust took 15 millionths of a second for each picture, JavaScript about 110.',
+        'Rust for the wall and the vault',
+        'Rust writes the tumbling blocks into one buffer for Three.js. It also plots my jump over the desk. Both read the scroll position, so if you scroll back, I land right back in my chair.',
       ],
       [
-        'Blood for the butterfly',
-        'It’s a very young language, and one butterfly is hardly any work, so this isn’t about speed. I wanted to ship something real in it. If it ever fails to load, JavaScript takes over and nobody notices.',
+        'Blood for motion',
+        'Blip, Psunk and the case study turntables share a spring written in Blood. Each has its own velocity. Both native modules run as WebAssembly, with the same equations in JavaScript if the browser can’t load them.',
       ],
       [
-        'Smooth before sharp',
+        'One clock for the room',
+      'GSAP keeps the camera and the character in step with Lenis on desktop. ScrollTrigger draws the career line. Next.js serves the pages and routes questions to Psunk.',
+    ],
+    [
+      'Smooth before sharp',
         'The site watches its own frames. On a slower computer it gives up a little sharpness, never the movement.',
       ],
       [
@@ -910,6 +938,7 @@ export const cases = [
   },
   {
     slug: 'kitab',
+    learned: 'A drawn fallback cover keeps a title visible even when the publisher’s image is missing. The shelf still needs to work as a list of books.',
     group: 'show',
     name: 'Kitab',
     kind: 'Bookshop for Assam’s writers',
@@ -943,3 +972,13 @@ export const cases = [
     ],
   },
 ];
+
+// One reading order for the archive, both generators and every next/previous link.
+const priority = ['abondhu','arcaven','sj24','rkpm','spects','lios','iskul','vamshaa','gramya','jdu','byrishav'];
+for (const item of cases) {
+  if (item.image === 'byrishav') item.group = 'client';
+  if (item.image === 'iq') item.group = 'tool';
+  if (item.group === 'client' && (item.live?.includes('vercel.app') || item.image === 'tea')) item.group = 'preview';
+}
+const rank = item => priority.includes(item.image) ? priority.indexOf(item.image) : 100;
+cases.sort((a,b) => groups.findIndex(g=>g.id === a.group) - groups.findIndex(g=>g.id === b.group) || rank(a)-rank(b));

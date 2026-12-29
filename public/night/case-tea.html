@@ -5,10 +5,7 @@
     <meta charset="utf-8" />
     <title>Tea Country Holidays, a case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself."
-    />
+    <meta name="description" content="How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself." />
     <meta name="theme-color" content="#0d1022" />
     <link rel="canonical" href="https://byrishav.online/case-tea.html" />
     <link rel="icon" href="img/desk-icon.svg" />
@@ -16,37 +13,12 @@
     <meta property="og:description" content="A travel site its owner runs without calling me." />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://byrishav.online/img/tea.webp?v=4" />
+    <meta property="og:url" content="https://byrishav.online/case-tea.html" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      (function (root) {
-        root.classList.add('js');
-        try {
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (next && !calm) {
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          } else if (!sessionStorage.getItem('desk:dive') && !calm) {
-            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
-            root.classList.add('booting');
-            var blocks = 0;
-            var tick = setInterval(function () {
-              var here = performance.getEntriesByType('resource').length;
-              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 34) * 12)));
-              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
-              if (!root.classList.contains('booting')) clearInterval(tick);
-            }, 60);
-            // whatever happens, nobody is kept waiting longer than this
-            setTimeout(function () {
-              root.classList.remove('booting');
-            }, 12000);
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
+    <meta name="twitter:title" content="Tea Country Holidays, a case study" />
+    <meta name="twitter:description" content="How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself." />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Tea Country Holidays", "description": "How I built Tea Country Holidays: a travel site for an agency owner who isn\u2019t technical, with an admin she runs herself.", "author": {"@type": "Person", "name": "Rishav Roy"}, "url": "https://byrishav.online/case-tea.html"}</script>
+    <script src="/scripts/boot.js"></script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/fonts.css" />
@@ -72,62 +44,34 @@
     </header>
     <main>
       <section class="hero" id="top">
+        <p class="sequence">13 / 34 · <a href="/work/index.html">All studies</a></p>
         <h1 class="long">Tea Country</h1>
+        <label class="rotate">Rotate model <input type="range" min="-180" max="180" value="0" step="5" id="rotate" /></label>
         <div class="hero-foot">
           <p class="intro">A travel site its owner runs without calling me.</p>
           <dl class="facts">
-            <div>
-              <dt>For</dt>
-              <dd>A travel agency owner</dd>
-            </div>
-            <div>
-              <dt>My part</dt>
-              <dd>Design and build</dd>
-            </div>
-            <div>
-              <dt>When</dt>
-              <dd>Jun to Aug 2026</dd>
-            </div>
-            <div>
-              <dt>Built with</dt>
-              <dd>Next.js, Supabase</dd>
-            </div>
+            <div><dt>For</dt><dd>A travel agency owner</dd></div>
+            <div><dt>My part</dt><dd>Design and build</dd></div>
+            <div><dt>When</dt><dd>Jun to Aug 2026</dd></div>
+            <div><dt>Built with</dt><dd>Next.js, Supabase</dd></div>
           </dl>
           <p class="acts">
-            <a class="key" href="#try"
-              >Run her admin<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
-            ></a>
-            <a class="key dark" href="https://tea-country-holidays.vercel.app">Visit the live site</a>
+            <a class="key" href="#try">Run her admin<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
+            <a class="key dark" href="https://tea-country-holidays.vercel.app">Open preview</a>
           </p>
         </div>
       </section>
       <section class="chapter" id="story">
         <div class="copy">
-          <p class="edition">Case study 12 / 34</p>
           <h2>Changing one price meant paying a developer</h2>
-          <p class="lead">
-            She ran her travel business from Excel sheets and Word files. An earlier website had cost her a lot and done
-            little, because she couldn’t change anything on it.
-          </p>
-          <p>She didn’t need a better website. She needed one she could run.</p>
+            <p class="lead">She ran her travel business from Excel sheets and Word files. An earlier website had cost her a lot and done little, because she couldn’t change anything on it.</p>
+            <p>She didn’t need a better website. She needed one she could run.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>An admin that matches how she already works</h2>
-          <figure class="screen">
-            <video
-              src="films/tea.mp4?v=4"
-              poster="img/tea.webp?v=4"
-              width="1440"
-              height="810"
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-label="The Tea Country Holidays site, scrolling"
-            ></video>
-          </figure>
+          <figure class="screen"><video src="films/tea.mp4?v=4" poster="img/tea.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="The Tea Country Holidays site, scrolling"></video></figure>
           <ul class="plain">
             <li>She adds packages, changes prices, swaps photos and edits hotels, all in plain forms.</li>
             <li>Blog posts, questions, reviews and her phone number are hers to change too.</li>
@@ -139,62 +83,35 @@
       <section class="chapter" id="try">
         <div class="copy">
           <h2>Building for one person, not for everyone</h2>
-          <p class="lead">
-            Ready-made systems could do all this, and a hundred things she would never touch. Every extra button is one
-            more way to feel lost.
-          </p>
-          <p>
-            I shaped the database around the way she talks about her business: packages, places, prices, offers. Then
-            the forms came out short by themselves.
-          </p>
-          <div class="demo" id="demo" data-demo="tea"></div>
+            <p class="lead">Ready-made systems could do all this, and a hundred things she would never touch. Every extra button is one more way to feel lost.</p>
+            <p>I shaped the database around the way she talks about her business: packages, places, prices, offers. Then the forms came out short by themselves.</p>
+          <div class="demo" id="demo" data-demo="tea"><p>Enable JavaScript to try the example. The steps are described above.</p></div>
           <p class="note">A tiny version of her admin. Change the price and save it.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>A locked front door is not enough</h2>
-          <p class="lead">
-            The admin pages checked who you were. But in a web app, saving is its own way in. It can be reached without
-            ever opening the page.
-          </p>
-          <p>
-            I found that while going back over my own work. Now every save asks again, on the server, before it touches
-            anything. Two locks, not one.
-          </p>
+            <p class="lead">The admin pages checked who you were. But in a web app, saving is its own way in. It can be reached without ever opening the page.</p>
+            <p>I found that while going back over my own work. Now every save asks again, on the server, before it touches anything. Two locks, not one.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>The early bird offer that never ended</h2>
-          <p class="lead">
-            She set a last day for an offer. The day passed. The banner stayed up, cheerfully promising a discount that
-            was over.
-          </p>
-          <p>It had the date. It just never looked at it. Now it does.</p>
+            <p class="lead">She set a last day for an offer. The day passed. The banner stayed up, cheerfully promising a discount that was over.</p>
+            <p>It had the date. It just never looked at it. Now it does.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>Where it stands</h2>
-          <p class="lead">She updates it herself. Next on the list are live flight search and paying online.</p>
+            <p class="lead">She updates it herself. Next on the list are live flight search and paying online.</p>
           <dl class="numbers">
-            <div>
-              <dt>packages</dt>
-              <dd>34</dd>
-            </div>
-            <div>
-              <dt>destinations</dt>
-              <dd>24</dd>
-            </div>
-            <div>
-              <dt>browser tests written</dt>
-              <dd>85</dd>
-            </div>
-            <div>
-              <dt>weeks</dt>
-              <dd>6</dd>
-            </div>
+            <div><dt>packages</dt><dd>34</dd></div>
+            <div><dt>destinations</dt><dd>24</dd></div>
+            <div><dt>browser tests written</dt><dd>85</dd></div>
+            <div><dt>weeks</dt><dd>6</dd></div>
           </dl>
           <p class="note">Counted from the project’s own code in December 2026.</p>
         </div>
@@ -202,10 +119,9 @@
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-iq.html" data-light="#ffc152" data-name="IQ Iron"
-            >IQ Iron<span class="sr">, the IQ Iron Fitness case study</span></a
-          >
-          <p>A gym’s whole register in one file. No internet needed.</p>
+          <a class="on" href="/work/ggf-studios.html" data-light="#ffb052" data-name="GGF Studios">GGF Studios<span class="sr">, the GGF Studios case study</span></a>
+          <p>Rural cinema network</p>
+          <p><a href="/work/pheonix.html">Previous · Pheonix</a></p>
           <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>

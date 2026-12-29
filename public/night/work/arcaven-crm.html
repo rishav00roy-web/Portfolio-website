@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://byrishav.online/work/arcaven-crm.html" />
     <meta property="og:image" content="https://byrishav.online/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arcaven CRM: case study by Rishav Roy" />
+    <meta name="twitter:description" content="A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","author":{"@type":"Person","name":"Rishav Roy"},"name":"Arcaven CRM: case study by Rishav Roy","description":"A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use.","url":"https://byrishav.online/work/arcaven-crm.html"}</script>
     <script>
       (function (root) {
         root.classList.add('js');
@@ -51,9 +54,9 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #7fb4ff">
+      <article class="case tool" style="--light: #7fb4ff">
         <header class="case-top">
-          <div class="edition"><img alt="" src="img/arcaven-crm-object.svg" width="160" height="160" /><span>Case study 24 / 34</span></div>
+          <div class="edition"><img alt="" src="img/arcaven-crm-object.svg" width="160" height="160" /><span>Case study 25 / 34</span></div>
           <h1>Arcaven CRM</h1>
           <p class="first">A private tool for a team of four: leads, clients, notes and invoice files, and nothing they do not use.</p>
         </header>
@@ -69,17 +72,27 @@
             <p>The team’s leads were spread over several spreadsheets with different columns. Big sales software would have been mostly buttons they never press.</p>
             <h2>What I built</h2>
             <p>Lists of leads with owner, status, score and follow-up date, a page for each client with a timeline of notes, and a place for invoice files. Late follow-ups turn red and have their own filter.</p>
+            <ol class="workflow" aria-label="How it works">
+              <li>Team spreadsheet</li>
+              <li>Column matching</li>
+              <li>Fill empty fields</li>
+              <li>Review follow-ups</li>
+            </ol>
             <h2>Choices that mattered</h2>
             <dl class="choices">
               <div><dt>An importer that knows their sheets</dt><dd>Paste cells from a spreadsheet and it recognises the columns, reads three date styles, finds duplicates and shows a preview first. Emails marked as guesses are never brought in.</dd></div>
               <div><dt>Finding the address gets you nothing</dt><dd>Every request checks that the person is signed in and on the team list before it answers.</dd></div>
               <div><dt>Filling gaps, never overwriting</dt><dd>A lookup can add a missing phone number or website to a lead. It only touches empty fields.</dd></div>
             </dl>
+            <h2>What I took from it</h2>
+            <p>The most valuable field on a lead can be the one someone corrected by hand. Keeping that correction takes priority over completing every row.</p>
+
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="invoice-reader.html" data-light="#ffd27a" data-name="Invoice Reader"><span>Next</span>Invoice Reader</a>
+        <a class="after-next" href="invoice-reader.html" data-light="#ffd27a" data-name="Invoice Reader"><span>Next · Receipts into a spreadsheet</span>Invoice Reader</a>
+        <a class="visit" href="sj24-desk.html">Previous · SJ24 Desk</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>

@@ -26,36 +26,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23151318' d='M0 0h8v4H0z'/%3E%3Cpath fill='%23b87f56' d='M1 3h6v5H1z'/%3E%3Cpath fill='%230c0d11' d='M1 4h6v1H1z'/%3E%3C/svg%3E"
     />
-    <script>
-      (function (root) {
-        root.classList.add('js');
-        try {
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (next && !calm) {
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          } else if (!sessionStorage.getItem('desk:dive') && !calm) {
-            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
-            root.classList.add('booting');
-            var blocks = 0;
-            var tick = setInterval(function () {
-              var here = performance.getEntriesByType('resource').length;
-              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 46) * 12)));
-              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
-              if (!root.classList.contains('booting')) clearInterval(tick);
-            }, 60);
-            // whatever happens, nobody is kept waiting longer than this
-            setTimeout(function () {
-              root.classList.remove('booting');
-            }, 12000);
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
+    <script src="/scripts/boot.js"></script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/fonts.css" />
@@ -105,10 +76,10 @@
 
       <section class="work" id="work">
         <h2 class="sr">Work</h2>
-        <article class="piece" data-show="abondhu" data-light="#ffdf9e" style="--light: #ffdf9e">
+        <article id="project-abondhu" class="piece" data-show="abondhu" data-light="#ffdf9e" style="--light: #ffdf9e">
           <div class="copy">
             <h3>Abondhu</h3>
-            <p class="kind">Scrap pickup platform</p>
+            <p class="kind">01 / 06 · Scrap pickup platform</p>
             <p>
               A verified dealer comes to your door, weighs your scrap and pays on the spot. I built the booking site, dealer sign-up in two languages and the admin dashboard.
             </p>
@@ -121,14 +92,15 @@
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
                   <path d="M4 14 14 4M6 4h8v8" /></svg
               ></a>
+              <button class="watch" type="button" hidden>Watch film</button>
             </p>
           </div>
           <img class="flat" src="img/abondhu.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
         </article>
-        <article class="piece" data-show="arcaven" data-light="#86c5ff" style="--light: #86c5ff">
+        <article id="project-arcaven" class="piece" data-show="arcaven" data-light="#86c5ff" style="--light: #86c5ff">
           <div class="copy">
             <h3>Arcaven Solutions</h3>
-            <p class="kind">Customer support company</p>
+            <p class="kind">02 / 06 · Customer support company</p>
             <p>
               They answer customers for companies in any English-speaking country, day and night. Slide to a price,
               question the AI, and your enquiry lands in a CRM I built for the team.
@@ -142,33 +114,15 @@
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
                   <path d="M4 14 14 4M6 4h8v8" /></svg
               ></a>
+              <button class="watch" type="button" hidden>Watch film</button>
             </p>
           </div>
           <img class="flat" src="img/arcaven.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
         </article>
-        <article class="piece" data-show="lios" data-light="#e4e6ee" style="--light: #e4e6ee">
-          <div class="copy">
-            <h3>LIOS Lab</h3>
-            <p class="kind">Design and engineering studio</p>
-            <p>
-              The studio where I’m CTO. Each project plays as a short film of the real site, so you see it moving before
-              you click.
-            </p>
-            <p class="links">
-              <a class="visit" href="work/lios-lab.html">Case study<span class="sr">, LIOS Lab</span></a>
-              <a class="visit" href="https://lioslab.org"
-                >Visit lioslab.org<span class="sr">, LIOS Lab</span
-                ><svg viewBox="0 0 18 18" aria-hidden="true">
-                  <path d="M4 14 14 4M6 4h8v8" /></svg
-              ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/lios.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
-        </article>
-        <article class="piece" data-show="sj24" data-light="#ff5a48" style="--light: #ff5a48">
+        <article id="project-sj24" class="piece" data-show="sj24" data-light="#ff5a48" style="--light: #ff5a48">
           <div class="copy">
             <h3>Satyamev Jayate 24</h3>
-            <p class="kind">News site and newsroom</p>
+            <p class="kind">03 / 06 · News site and newsroom</p>
             <p>
               A news site, and behind it a signed-in newsroom where reporters file their stories and editors publish
               them.
@@ -182,67 +136,69 @@
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
                   <path d="M4 14 14 4M6 4h8v8" /></svg
               ></a>
+              <button class="watch" type="button" hidden>Watch film</button>
             </p>
           </div>
           <img class="flat" src="img/sj24.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
         </article>
-        <article class="piece" data-show="spects" data-light="#5c86ff" style="--light: #5c86ff">
-          <div class="copy">
-            <h3>SPECTS</h3>
-            <p class="kind">Events and talent platform</p>
-            <p>A talent search in Hindi and English, with registrations, payments and live scores.</p>
-            <p class="links">
-              <a class="visit" href="work/spects.html">Case study<span class="sr">, SPECTS</span></a>
-              <a class="visit" href="https://spects.in"
-                >Visit spects.in<span class="sr">, SPECTS</span
-                ><svg viewBox="0 0 18 18" aria-hidden="true">
-                  <path d="M4 14 14 4M6 4h8v8" /></svg
-              ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/spects.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
-        </article>
-        <article class="piece" data-show="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
-          <div class="copy">
-            <h3>Shri Shri Radha Krishna</h3>
-            <p class="kind">Temple project site</p>
-            <p>The home of a proposed temple, in three languages. Light moves through the page as you scroll.</p>
-            <p class="links">
-              <a class="visit" href="work/radha-krishna-prem-mandir.html"
-                >Case study<span class="sr">, Shri Shri Radha Krishna</span></a
-              >
-              <a class="visit" href="https://rkpm.org"
-                >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna</span
-                ><svg viewBox="0 0 18 18" aria-hidden="true">
-                  <path d="M4 14 14 4M6 4h8v8" /></svg
-              ></a>
-            </p>
-          </div>
-          <img class="flat" src="img/rkpm.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
-        </article>
-        <article class="piece" data-show="pheonix" data-light="#ff8a5c" style="--light: #ff8a5c">
+        <article id="project-pheonix" class="piece" data-show="pheonix" data-light="#ff8a5c" style="--light: #ff8a5c">
           <div class="copy">
             <h3>Pheonix</h3>
-            <p class="kind">Streetwear shop, design ready</p>
+            <p class="kind">04 / 06 · Streetwear shop, design ready</p>
             <p>
               A shop for rapper AJ Shield. The design is ready and the shop is still in progress. Flick through her
               lookbook and press play on a cassette deck that really plays her songs.
             </p>
             <p class="links">
-              <a class="visit" href="work/pheonix.html">Case study<span class="sr">, Pheonix</span></a>
+              <a class="visit" data-case="pheonix" href="work/pheonix.html">Case study<span class="sr">, Pheonix</span></a>
               <a class="visit" href="https://pheonix-ashy.vercel.app"
-                >Visit the shop<span class="sr">, Pheonix</span
+                >Open preview<span class="sr">, Pheonix</span
                 ><svg viewBox="0 0 18 18" aria-hidden="true">
                   <path d="M4 14 14 4M6 4h8v8" /></svg
               ></a>
+              <button class="watch" type="button" hidden>Watch film</button>
             </p>
           </div>
           <img class="flat" src="img/pheonix.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
+        </article>
+        <article id="project-rkpm" class="piece" data-show="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
+          <div class="copy">
+            <h3>Shri Shri Radha Krishna Prem Mandir</h3>
+            <p class="kind">05 / 06 · Temple project site</p>
+            <p>The home of a proposed temple, in three languages. Light moves through the page as you scroll.</p>
+            <p class="links">
+              <a class="visit" data-case="rkpm" href="work/radha-krishna-prem-mandir.html"
+                >Case study<span class="sr">, Shri Shri Radha Krishna Prem Mandir</span></a
+              >
+              <a class="visit" href="https://rkpm.org"
+                >Visit rkpm.org<span class="sr">, Shri Shri Radha Krishna Prem Mandir</span
+                ><svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 14 14 4M6 4h8v8" /></svg
+              ></a>
+              <button class="watch" type="button" hidden>Watch film</button>
+            </p>
+          </div>
+          <img class="flat" src="img/rkpm.webp?v=4" alt="" width="1440" height="810" loading="lazy" />
+        </article>
+        <article id="project-jobs" class="piece" data-show="jobs" data-light="#4fe0a8" style="--light: #4fe0a8">
+          <div class="copy">
+            <h3>Agentic Job Tracker</h3>
+            <p class="kind">06 / 06 · Personal tool · sample board</p>
+            <p>Which openings deserve a closer read? Score an advert, shortlist it and prepare a draft. The live board is offline.</p>
+            <p class="links">
+              <a class="visit" href="case-jobs.html" data-case="jobs">Case study<span class="sr">, Agentic Job Tracker</span></a>
+              <a class="visit" href="https://github.com/rishav00roy-web/JOB-TRACKER-AND-EMAIL-TRACKER">Read the code</a>
+              <button class="watch" type="button" hidden>Watch film</button>
+            </p>
+          </div>
+          <img class="flat" src="img/jobs.webp?v=4" alt="Job board" width="1440" height="810" loading="lazy" />
         </article>
         <div class="more">
           <div class="copy">
             <h2>Also on <br />the drive</h2>
             <ul id="more">
+              <li><a href="work/spects.html" data-show="spects" data-light="#5c86ff"><b>SPECTS</b><span>University events and registration</span></a></li>
+              <li><a href="work/lios-lab.html" data-show="lios" data-light="#e4e6ee"><b>LIOS Lab</b><span>Design and engineering studio</span></a></li>
               <li>
                 <a href="work/iskul-india.html" data-show="iskul" data-light="#7fa6ff"
                   ><b>Iskul India</b><span>Schools, skills labs and smart farming</span></a
@@ -273,41 +229,6 @@
                   ><b>IQ Iron Fitness</b><span>A gym’s register in one offline file</span></a
                 >
               </li>
-              <li>
-                <a href="work/ggf-studios.html" data-show="ggf" data-light="#ffb052"
-                  ><b>GGF Studios</b><span>Cinema for every village</span></a
-                >
-              </li>
-              <li>
-                <a href="case-jobs.html" data-case="jobs" data-show="jobs" data-light="#4fe0a8"
-                  ><b>Agentic Job Tracker</b><span>Scores openings from 54 platforms</span></a
-                >
-              </li>
-              <li>
-                <a href="work/infinity-greens.html" data-show="greens" data-light="#5fd46a"
-                  ><b>Infinity Greens</b><span>Microgreens farm</span></a
-                >
-              </li>
-              <li>
-                <a href="work/truwest-mortgage.html" data-show="truwest" data-light="#ffe3b8"
-                  ><b>TruWest Mortgage</b><span>Broker site with 30+ city pages</span></a
-                >
-              </li>
-              <li>
-                <a href="work/clash-bazar.html" data-show="clash" data-light="#ffc94a"
-                  ><b>Clash Bazar</b><span>Gaming store, work in progress</span></a
-                >
-              </li>
-              <li>
-                <a href="work/roy-group.html" data-show="roy" data-light="#ff3048"
-                  ><b>Roy Group &amp; Co</b><span>Showcase build, weddings and events</span></a
-                >
-              </li>
-              <li>
-                <a href="work/willchris-kennels.html" data-show="willchris" data-light="#ffd58c"
-                  ><b>Willchris Kennels</b><span>Showcase build, dog boarding</span></a
-                >
-              </li>
             </ul>
             <p class="acts">
               <a class="key" href="work/index.html">All 34 case studies</a>
@@ -322,13 +243,13 @@
         <div class="copy">
           <h2>Oh, hi.</h2>
           <p class="first">
-            I spent six years in operations, HR and procurement: quotations, budgets, hiring, and rooms full of paper
-            files. Most of it was the same work every week. So I learned to build the software that does it.
+            I spent six years in operations, HR and procurement. I wrote quotations, managed budgets and hired people.
+            When the same paperwork kept coming back every week, I started learning how to automate it.
           </p>
           <p>
-            Today I make websites, dashboards and automations for owners who aren’t technical. They change their own
-            prices, run their own bookings and read their own numbers. I build with AI every day, and I check what it
-            writes before it ships.
+            That work still shapes how I build software at Atelier Systems. When I design a booking screen, I think
+            about the person who has to change a price or move a booking in the middle of a busy day.
+            They should be able to do it without calling me.
           </p>
           <h3 id="career">How I got to this chair</h3>
           <p>Four things keep me busy today. Before them came six years of doing by hand what I now automate.</p>
@@ -430,8 +351,8 @@
           <h3>What’s on the desk</h3>
           <p>
             Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Python, Stripe, PayPal, Claude Code and
-            Codex. The room you’re in runs on WebGL. Rust takes its walls apart, and a new language called Blood flies
-            the butterfly.
+            Codex. The room you’re in runs on WebGL. I use Rust to break the wall into blocks and plot the jump over my desk.
+            Blood guides Blip, Psunk and the model controls. <a href="work/byrishav.html#motion-lab">Try the motion demo</a>
           </p>
           <p class="acts">
             <a class="key" href="/Rishav-Roy-CV.pdf">Read my CV</a
@@ -445,6 +366,7 @@
       <section class="contact" id="contact">
         <div class="copy">
           <h2>Got a job you’re sick of doing by hand?</h2>
+          <p class="direct"><a href="mailto:rishav2000roy@gmail.com">Email directly</a> · <a href="https://wa.me/916001914771" target="_blank" rel="noopener noreferrer">Open WhatsApp</a></p>
           <div class="ask" id="ask" data-voice="me">
             <noscript><p>Write to rishav2000roy@gmail.com and I’ll reply within a day.</p></noscript>
           </div>
@@ -536,6 +458,7 @@
         <footer>
           <ul>
             <li><a href="work/index.html">Case studies</a></li>
+            <li><a href="https://github.com/rishav00roy-web/Portfolio-website">Portfolio source</a></li>
             <li><a href="atelier.html">Atelier Systems</a></li>
           </ul>
           <a href="#top">Back to the desk</a>

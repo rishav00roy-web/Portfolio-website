@@ -51,6 +51,7 @@ export function createButterfly() {
   const speed = [0, 0, 0];
   const fly = spring(pos, speed, 'butterfly');
   const aim = new T.Vector3();
+  const target = [0, 0, 0];
   let started = false;
 
   return {
@@ -76,7 +77,7 @@ export function createButterfly() {
         .normalize()
         .multiplyScalar(far)
         .add(cam.position);
-      const target = aim.toArray();
+      aim.toArray(target);
       if (still || !started) {
         started = true;
         target.forEach((v, i) => (pos[i] = v));
@@ -85,7 +86,7 @@ export function createButterfly() {
         fly(target, Math.min(dt, 0.033));
       }
       const calm = resting && Math.hypot(...speed) < 12;
-      const beat = Math.abs(Math.sin(t * (calm ? 2.2 : 9))) * 0.9 + 0.15;
+      const beat = calm ? 0.88 + Math.sin(t * 2.2) * 0.09 : Math.abs(Math.sin(t * 9)) * 0.9 + 0.15;
       left.rotation.z = beat;
       right.rotation.z = -beat;
       group.position.fromArray(pos);
@@ -98,7 +99,7 @@ export function createButterfly() {
         projected.y = Math.min(limitY, Math.max(-limitY, projected.y));
         group.position.copy(projected.unproject(cam));
       }
-      group.rotation.set(resting ? 1 : 0.9 * facing, Math.sin(t * 0.7) * (resting ? 0.2 : 0.8), 0);
+      group.rotation.set(resting ? 1 : 0.9 * facing, Math.sin(t * 0.7) * (resting ? 0.2 : 0.8), calm ? 0 : Math.tanh(speed[0] * 0.025) * -0.45);
       group.scale.setScalar(group.scale.x + (size - group.scale.x) * (1 - Math.exp(-dt * 3)));
     },
   };

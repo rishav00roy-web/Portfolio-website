@@ -1,3 +1,4 @@
+import { blocks } from './native.js';
 /* The wall that comes apart. Rust works out where every block is (native/rust-blocks). */
 import { rnd } from './voxel.js';
 import { clamp, ease } from './util.js';
@@ -58,13 +59,12 @@ export function createWall(material) {
   let drawn = -1;
   (async () => {
     try {
-      const file = await fetch('wasm/blocks.wasm');
-      const { instance } = await WebAssembly.instantiate(await file.arrayBuffer(), {});
-      const rust = instance.exports;
+      const rust = await blocks();
+      const output = new Float32Array(rust.memory.buffer, rust.out(), count * 16);
       new Float32Array(rust.memory.buffer, rust.rest(), count * 3).set(resting);
       scatter = (open, t) => {
         rust.scatter(count, open, 0, CENTRE_Y, t);
-        matrices.set(new Float32Array(rust.memory.buffer, rust.out(), count * 16));
+        matrices.set(output);
       };
       drawn = -1;
       document.documentElement.dataset.wall = 'rust';

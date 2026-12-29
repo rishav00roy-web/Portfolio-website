@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://byrishav.online/work/byrishav.html" />
     <meta property="og:image" content="https://byrishav.online/work/img/byrishav.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="byrishav.online: case study by Rishav Roy" />
+    <meta name="twitter:description" content="A room built in blocks, with me in it. You scroll, and the camera does the rest." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","author":{"@type":"Person","name":"Rishav Roy"},"name":"byrishav.online: case study by Rishav Roy","description":"A room built in blocks, with me in it. You scroll, and the camera does the rest.","url":"https://byrishav.online/work/byrishav.html"}</script>
     <script>
       (function (root) {
         root.classList.add('js');
@@ -51,9 +54,9 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #ff8375">
+      <article class="case client" style="--light: #ff8375">
         <header class="case-top">
-          <div class="edition"><img alt="" src="img/byrishav-object.svg" width="160" height="160" /><span>Case study 29 / 34</span></div>
+          <div class="edition"><img alt="" src="img/byrishav-object.svg" width="160" height="160" /><span>Case study 11 / 34</span></div>
           <h1>byrishav.online</h1>
           <p class="first">A room built in blocks, with me in it. You scroll, and the camera does the rest.</p>
         </header>
@@ -71,22 +74,25 @@
             <h2>The problem</h2>
             <p>A portfolio is a list of links with a photo on top. I wanted people to remember who they had visited, and still find the work in ten seconds.</p>
             <h2>What I built</h2>
-            <p>My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: one long wall of our sites, with the team walking it beside you.</p>
+            <p>My desk, in 3D. The camera dives into the monitor to show the work, comes round to meet me, and the walls fly off when it’s your turn to talk. The studio has its own page: a selection of sites, with the team walking it beside you.</p>
             <p>Psunk, the small robot by the monitor, is a real AI. Tap it and ask about anything here.</p>
             <h2>Choices that mattered</h2>
             <dl class="choices">
-              <div><dt>Rust for the wall</dt><dd>About 700 blocks each fly their own way, sixty times a second. I timed the same sums in both languages: Rust took 15 millionths of a second for each picture, JavaScript about 110.</dd></div>
-              <div><dt>Blood for the butterfly</dt><dd>It’s a very young language, and one butterfly is hardly any work, so this isn’t about speed. I wanted to ship something real in it. If it ever fails to load, JavaScript takes over and nobody notices.</dd></div>
+              <div><dt>Rust for the wall and the vault</dt><dd>Rust writes the tumbling blocks into one buffer for Three.js. It also plots my jump over the desk. Both read the scroll position, so if you scroll back, I land right back in my chair.</dd></div>
+              <div><dt>Blood for motion</dt><dd>Blip, Psunk and the case study turntables share a spring written in Blood. Each has its own velocity. Both native modules run as WebAssembly, with the same equations in JavaScript if the browser can’t load them.</dd></div>
+              <div><dt>One clock for the room</dt><dd>GSAP keeps the camera and the character in step with Lenis on desktop. ScrollTrigger draws the career line. Next.js serves the pages and routes questions to Psunk.</dd></div>
               <div><dt>Smooth before sharp</dt><dd>The site watches its own frames. On a slower computer it gives up a little sharpness, never the movement.</dd></div>
               <div><dt>It works without the show</dt><dd>No 3D, less motion or a keyboard instead of a mouse: every word and link is still there.</dd></div>
             </dl>
             <h2>What I took from it</h2>
             <p>Every animation has to earn its place, and every claim has to be true.</p>
+<section id="motion-lab"><h2>Take the wall apart</h2><p>Drag to move the blocks. Watch Blip catch up as you change direction.</p><canvas width="640" height="268" aria-hidden="true"></canvas><label>Wall opening <input type="range" min="0" max="100" value="28" /></label><p role="status"></p></section>
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="roy-group.html" data-light="#ff3048" data-name="Roy Group &amp; Co"><span>Next</span>Roy Group &amp; Co</a>
+        <a class="after-next" href="pheonix.html" data-light="#ff8a5c" data-name="Pheonix"><span>Next · Streetwear shop, design ready</span>Pheonix</a>
+        <a class="visit" href="jdu-assam.html">Previous · JD(U) Assam</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>

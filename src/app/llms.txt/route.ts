@@ -1,4 +1,4 @@
-import { CASE_PAGES, categorizedProjects } from "../../lib/projectsData";
+import projects from "../../lib/nightIndex.json";
 import { SITE_URL } from "../../lib/schema";
 import { ARCAVEN_SITE, FAQ, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, OWN_DOMAIN_SITES } from "../../lib/studio";
 
@@ -11,19 +11,12 @@ import { ARCAVEN_SITE, FAQ, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, OWN_DO
 export const dynamic = "force-static";
 
 export function GET() {
-  const categoriesMarkdown = categorizedProjects
-    .map((cat) => {
-      const items = cat.items
-        .map((item) => {
-          const url = item.caseStudySlug
-            ? `${SITE_URL}${CASE_PAGES[item.caseStudySlug]}`
-            : item.liveUrl || item.githubUrl || `${SITE_URL}/work/index.html`;
-          return `- [${item.title}](${url}): ${item.description} (Tags: ${item.tags.join(", ")})`;
-        })
-        .join("\n");
-      return `## ${cat.category}\n\n${items}`;
+  const categoriesMarkdown = projects
+    .map(({ group, name, url, kind }, i) => {
+      const heading = group === projects[i - 1]?.group ? "" : `\n## ${group}\n\n`;
+      return `${heading}- [${name}](${SITE_URL}${url}) — ${kind}`;
     })
-    .join("\n\n");
+    .join("\n");
 
   const body = `# Rishav Roy
 
@@ -66,7 +59,7 @@ ${FAQ.map((f) => `- ${f.q} ${f.a}`).join("\n")}
 
 ## Technical Capabilities
 
-- Languages & Frameworks: Next.js, React, TypeScript, Tailwind CSS, Python, Vanilla JS.
+- Languages & Frameworks: Next.js, React, TypeScript, Tailwind CSS, Python, Vanilla JS. This portfolio uses Rust for the wall and vault and Blood for spring motion via WebAssembly.
 - Backend & Data: Supabase, PostgreSQL, REST APIs, IndexedDB, Authentication (PKCE OAuth).
 - AI & Automation: Claude Code, Gemini, OpenAI Codex, Multi-Agent Workflows, OCR (Tesseract.js).
 - Optimization & Reliability: Technical SEO, Answer Engine Optimization (AEO), Schema.org JSON-LD, Core Web Vitals.

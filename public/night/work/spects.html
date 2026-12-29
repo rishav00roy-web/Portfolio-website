@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://byrishav.online/work/spects.html" />
     <meta property="og:image" content="https://byrishav.online/work/img/spects.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SPECTS: case study by Rishav Roy" />
+    <meta name="twitter:description" content="Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with team entries, fee payments and live scores." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","author":{"@type":"Person","name":"Rishav Roy"},"name":"SPECTS: case study by Rishav Roy","description":"Sardar Patel Events cum Talent Search in Patna: a Hindi and English site with team entries, fee payments and live scores.","url":"https://byrishav.online/work/spects.html"}</script>
     <script>
       (function (root) {
         root.classList.add('js');
@@ -51,7 +54,7 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #5c86ff">
+      <article class="case client" style="--light: #5c86ff">
         <header class="case-top">
           <div class="edition"><img alt="" src="img/spects-object.svg" width="160" height="160" /><span>Case study 05 / 34</span></div>
           <h1>SPECTS</h1>
@@ -72,6 +75,12 @@
             <p>A tournament is run from the ground, by people holding phones. Entries, fees, fixtures and scores all change on the day, and visitors want them in Hindi as well as English.</p>
             <h2>What I built</h2>
             <p>Public pages for the league, rules, gallery, sponsors, talent search and volunteers, with forms for each. Behind them is an admin made for a phone: entries, fees, live score, fixtures, teams, news, gallery, a fan vote and QR codes.</p>
+            <ol class="workflow" aria-label="How it works">
+              <li>Team entry</li>
+              <li>UPI reference</li>
+              <li>Bank check</li>
+              <li>Fee confirmed</li>
+            </ol>
             <h2>Choices that mattered</h2>
             <dl class="choices">
               <div><dt>Plain PHP, on purpose</dt><dd>It runs on ordinary shared hosting. A push to the main branch is live in about a minute, with nothing to build and no second server to look after.</dd></div>
@@ -79,11 +88,15 @@
               <div><dt>Counting visitors without following them</dt><dd>The visitor count uses no cookies. A visitor is a code that changes every day, so nobody can be traced from one day to the next.</dd></div>
               <div><dt>Quietly turning bots away</dt><dd>A hidden field, a check on how fast a form was filled in, and limits on repeat tries keep junk out without a puzzle for real people.</dd></div>
             </dl>
+            <h2>What I took from it</h2>
+            <p>A transaction number gives the organiser something to look up. The team’s entry can only be marked paid once a person has checked the bank record.</p>
+
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="radha-krishna-prem-mandir.html" data-light="#ffc06a" data-name="Shri Shri Radha Krishna"><span>Next</span>Shri Shri Radha Krishna</a>
+        <a class="after-next" href="lios-lab.html" data-light="#e4e6ee" data-name="LIOS Lab"><span>Next · Design and engineering studio</span>LIOS Lab</a>
+        <a class="visit" href="radha-krishna-prem-mandir.html">Previous · Shri Shri Radha Krishna Prem Mandir</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>

@@ -397,6 +397,7 @@ function ring(radius, thick, material, turn = Math.PI * 2) {
 
 /** Job Tracker: a board of openings and a letterbox. A letter lands, the flag goes up and the card moves. */
 function jobBoard() {
+  const offset = new T.Vector3();
   const group = new T.Group();
   const mesh = (w, h, d, colour) => {
     const m = slab(w, h, d, colour, 0, 0, 0);
@@ -545,7 +546,7 @@ function jobBoard() {
         // the best one is already on the board when you arrive
         const fly = c === hero ? 1 : k;
         c.visible = fly > 0;
-        c.position.copy(place).add(new T.Vector3((1 - fly) * -34, Math.sin(fly * Math.PI) * 5, (1 - fly) * 20));
+        c.position.copy(place).add(offset.set((1 - fly) * -34, Math.sin(fly * Math.PI) * 5, (1 - fly) * 20));
         c.rotation.set(0, (1 - fly) * 1.2, 0);
       });
       // the poor match falls off
@@ -570,6 +571,8 @@ function jobBoard() {
 }
 
 export const MODELS = {
+  pheonix: shopRail,
+  rkpm: mandir,
   abondhu: scrapCart,
   arcaven: koiHeadset,
   sj24: newsStand,
@@ -577,3 +580,79 @@ export const MODELS = {
   iq: barbell,
   jobs: jobBoard,
 };
+
+// A freestanding shop rail. Both garments have separate front and back faces.
+function shopRail() {
+  const group = new T.Group();
+  group.add(sculpt(set => {
+    for (const x of [-19,19]) {
+      box(set,x,x,1,32,0,0,'#b5aec6');
+      box(set,x-1,x+1,0,1,-6,6,'#55516c');
+      box(set,x-1,x+1,31,33,-1,1,'#ff6535');
+    }
+    box(set,-18,18,32,32,0,0,'#d8cfbf');
+  }, satin));
+  const clothes = [-9,9].map((x,i) => {
+    const garment = sculpt(set => {
+      box(set,-1,1,-2,0,0,0,'#f7c575');
+      for(let a=-5;a<=5;a++)set(a,-2-Math.floor(Math.abs(a)/2),0,'#ae6445');
+      box(set,-5,5,-21+i*4,-5,-2,2,(a,b,z)=>Math.abs(a)===5 || b===-20+i*4 ? '#484153' : pick(['#201f2b','#282739','#252439'],a,0,z));
+      for(const d of [-1,1]){
+        for(let y=-5;y>= (i?-11:-19);y--){
+          const sleeve=d*(6+Math.min(1,Math.floor((-y-5)/4)));
+          box(set,sleeve-1,sleeve+1,y,y,-1,1,y===-11 && i?'#de9346':'#383548');
+        }
+      }
+      if(!i){
+        box(set,-4,4,-7,-3,-3,0,'#433d54');
+        box(set,-3,3,-18,-15,3,3,'#373649');
+        for(const d of [-2,2]) box(set,d,d,-10,-5,3,3,'#9e978b');
+      }else{
+        for(let a=-4;a<=4;a++)for(let y=0;y<9;y++){
+          if(Math.abs(a)===Math.abs(y-4)||Math.abs(a)+y<5)set(a,y-15,-3,y%2?'#ffb33f':'#ffd985');
+        }
+        box(set,2,3,-9,-8,3,3,'#ffbe51');
+      }
+    },matte);
+    garment.position.set(x,32,0);
+    group.add(garment);
+    return garment;
+  });
+  return {group,update(t,p) {
+    clothes[0].rotation.y = -0.18 + Math.sin(t*1.2)*0.055;
+    clothes[1].rotation.y = 0.19 + Math.PI*ease(span(p,0.09,0.36));
+  }};
+}
+
+// Conceptual massing study of the proposed campus, deliberately not a survey.
+function mandir() {
+  const group = new T.Group();
+  group.add(sculpt(set=>{
+    const stone = '#f2bb88', trim = '#ffdcaa', gold = '#ee9231';
+    box(set,-18,18,0,1,-14,14,'#8f4d38');
+    box(set,-16,16,2,3,-12,12,stone);
+    for(let n=0;n<4;n++)box(set,-5,5,n,n,16-n,17-n,trim);
+    box(set,-8,8,4,13,-9,3,'#a84c30');
+    for(const x of [-10,-6,-3,3,6,10]){
+      box(set,x,x,4,11,8,9,trim);
+      box(set,x-1,x+1,11,12,7,10,gold);
+    }
+    for(let i=0;i<4;i++)box(set,-12+i,12-i,13+i,13+i,-11+i,11-i,i%2?stone:trim);
+    for(const [x,z,r,h,y] of [[0,-2,7,19,17],[-13,5,3,9,10],[13,5,3,9,10]]){
+      if(x)box(set,x-2,x+2,4,9,z-2,z+2,stone);
+      for(let j=0;j<h;j++){
+        const w=Math.ceil(r*(1-(j/h)**1.45));
+        disc(set,w,y+j,y+j,j%4===0?gold:j%2===0?trim:stone,x,z);
+      }
+      disc(set,2,y+h,y+h+1,gold,x,z);
+      box(set,x,x,y+h+2,y+h+5,z,z,trim);
+      box(set,x+1,x+4,y+h+4,y+h+5,z,z,'#ff682f');
+    }
+    for(const x of [-14,14])for(const z of [-8,10]){
+      box(set,x,x,3,7,z,z,'#713d36');
+      disc(set,2,7,10,'#597447',x,z);
+      disc(set,1,11,12,'#9caa54',x,z);
+    }
+  },matte));
+  return {group,update() {}};
+}

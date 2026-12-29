@@ -611,3 +611,33 @@
 }
 .case .chapter .copy h2 { text-wrap: balance; }
 .case .chapter .copy p { text-wrap: pretty; }
+
+.case .sequence { font-size: 16px; color: var(--light); font-variant-numeric: tabular-nums; }
+.sequence a { text-decoration: underline; text-underline-offset: 4px; }
+.rotate { position:absolute; left:72%; bottom:8%; transform:translateX(-50%); display:flex; gap:12px; align-items:center; font-size:16px; }
+.rotate input { width:132px; height:44px; accent-color:var(--light); }
+.flat3 .rotate, html:not(.js) .rotate {display:none}
+.case[data-model="rkpm"] h1.long { font-size:min(7.2vw,14vh); }
+.case .receipt {white-space:pre-line;overflow-wrap:anywhere;}
+.demo .chip:disabled {opacity:.55;cursor:default}
+.demo .tape {display:flex;gap:10px;align-items:center;}
+.tape::before,.tape::after {content:"";width:18px;height:18px;border-radius:50%;border:3px dashed currentColor;}
+.tape[aria-pressed=true]::before,.tape[aria-pressed=true]::after {animation:reel 2s linear infinite;}
+@keyframes reel { to {transform:rotate(360deg)} }
+@media (max-aspect-ratio:19/20){
+  .case .hero {position:relative;}
+  .case .rotate {bottom:auto;top:65px;left:50%;white-space:nowrap;}
+  .case[data-model="rkpm"] .hero h1.long {font-size:min(13vw,8svh);}
+  .case .sequence {font-size:15px;}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .rotate {bottom:0;font-size:14px;}
+  .case .hero {height:auto;min-height:100svh;gap:10px;padding-block:76px 18px;}
+}
+@media (aspect-ratio>19/20) {
+  .case[data-model="rkpm"] h1.long {max-width:43vw;text-wrap:balance;}
+  .case .rotate {bottom:10%;left:68%;}
+}
+@media (max-aspect-ratio:19/20) {
+  .case .rotate {left:45%;}
+}

@@ -33,7 +33,7 @@ export function openCover(id) {
     strip.style.setProperty('--i', i);
     cover.append(strip);
   }
-  cover.style.setProperty('--picture', `url("${new URL(pictureOf(id), document.baseURI)}")`);
+  cover.style.setProperty('--picture', `url("${new URL(pictureOf(id), location.origin)}")`);
   cover.classList.add('strips');
   requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.add('open')));
   setTimeout(() => cover.remove(), 1500);

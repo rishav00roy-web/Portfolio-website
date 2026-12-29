@@ -10,15 +10,15 @@ const CREW = [createGeizel, createAlim, createAshutosh];
 
 /** Where each one stands, counted from Rishav: one row first, then the gaps behind it. */
 const PLACES = [
-  { x: 20, z: 0 },
+  { x: 21, z: -2 },
   { x: -20, z: 0 },
-  { x: -40, z: 0 },
+  { x: -39, z: -6 },
   { x: 10, z: -15 },
   { x: -30, z: -15 },
 ];
 const BEHIND = -16; // newcomers walk behind the others until they are nearly there
-const FIRST = 1.5; // seconds before the first one sets off
-const PAUSE = 0.9; // and between one arriving and the next setting off
+const FIRST = 0.75; // seconds before the first one sets off
+const PAUSE = 0.5; // and between one arriving and the next setting off
 const STROLL = 30;
 const GREETING = 3.2;
 
@@ -124,8 +124,9 @@ export function createCrew(scene, size, floorZ) {
         const idle = facing || searching ? 0 : -side * 2.72;
         const turn = going ? Math.sign(one.speed) * 1.35 : idle;
         one.yaw = still ? idle : turnTowards(one.yaw, turn, follow(going ? 11 : 6, dt));
-        const greeting = facing && !searching && (one.since < GREETING || (t + i * 2.3) % 8 < 2.2);
-        me.pose = going ? 'walk' : greeting ? 'wave' : 'stand';
+        const greeting = facing && !searching && one.since < GREETING;
+        const pointing = !facing && !searching && !still && (t + i * 4.5) % 14 < 1.7;
+        me.pose = going ? 'walk' : greeting ? 'wave' : pointing ? 'point' : 'stand';
         const lift = me.hop(t - hopAt - 0.05 * (i + 1), 9);
         me.root.position.set(one.x, lift, one.z);
         me.root.rotation.y = one.yaw;
@@ -133,7 +134,7 @@ export function createCrew(scene, size, floorZ) {
         // a glance at Rishav on arrival, then at the visitor or up at the screen
         const glance = facing && one.since > GREETING && (t + i * 3.1) % 9 > 7.4;
         if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + i * 1.9)), 0.1);
-        else me.look(glance ? -side * 0.8 : 0, facing ? 0 : 0.9);
+        else me.look(glance ? -side * 0.8 : 0, facing ? (glance ? 0.32 : 0) : 0.85);
       });
     },
     /**

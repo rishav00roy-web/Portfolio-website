@@ -50,3 +50,4 @@ next-env.d.ts
 redesign-preview-*.png
 direction-*.png
 .hallmark/
+/night-native/rust-blocks/target/

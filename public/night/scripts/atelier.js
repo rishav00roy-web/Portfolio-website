@@ -14,7 +14,7 @@ import { fitBetween, liftTo, restingTop } from './frame.js';
 const T = window.THREE;
 const SIZE = 0.62; // he is small in here, the screens are the show
 const WALK_Z = 16;
-const OPENING = 2100;
+const OPENING = 1280;
 
 const tickPage = setupPage();
 const stage = createStage({ shadows: false, fov: 32 });
@@ -101,7 +101,7 @@ function direct({ scene, cam, weak }) {
   let scrolled = scrollY;
   let rate = 0; // scroll speed, in screens a second
   let place = null; // the camera's spot along the wall
-  let boot = still ? 9 : 0;
+  let boot = still || !document.documentElement.classList.contains('booting') ? 9 : 0;
   /* the opening: the loading screen is the sign itself, and the camera steps back from it */
   const root = document.documentElement;
   const start = { left: root.classList.contains('booting') ? 1 : 0, at: 0 };
@@ -110,6 +110,7 @@ function direct({ scene, cam, weak }) {
     root.classList.add('intro');
     addEventListener('desk:open', () => (start.at = performance.now()), { once: true });
   }
+  addEventListener('desk:skip', () => { boot=9; start.left=0; }, {once:true});
   const nearSign = new T.Vector3();
   const lookAt = new T.Vector3();
   let hopAt = -9; // he jumps for joy when you send a message

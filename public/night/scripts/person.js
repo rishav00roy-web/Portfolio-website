@@ -203,27 +203,29 @@ export function createPerson(parts, beat = 0) {
   const extra = Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]])); // reused, so nothing is thrown away
 
   /** The small movements on top of a pose. */
+  const typing = (t) => Math.sin(t * 0.9) + Math.sin(t * 0.37) > -0.7;
   function life(t) {
+    hips.position.x = 0;
     for (const j of JOINTS) extra[j][0] = extra[j][1] = extra[j][2] = 0;
     const { armR, armL, legR, legL, spine: back, head } = extra;
     if (pose === 'type') {
       // bursts of typing with short pauses, like a person
-      const busy = Math.sin(t * 0.9) + Math.sin(t * 0.37) > -0.7 ? 1 : 0;
+      const busy = +typing(t);
       armR[0] = Math.max(0, Math.sin(t * 17)) * -0.09 * busy;
       armR[1] = Math.sin(t * 2.3) * 0.07;
       armL[0] = Math.max(0, Math.sin(t * 14 + 1.7)) * -0.09 * busy;
       armL[1] = Math.sin(t * 1.9 + 1) * 0.07;
-      head[0] = Math.sin(t * 1.1) * 0.02;
+      head[0] = Math.sin(t * 1.1) * 0.02 - 0.08 * (1 - busy);
       head[1] = Math.sin(t * 0.6) * 0.05;
       return;
     }
     // Two waves, then a pause. Let the wrist settle before the arm comes down.
     if (wave > 0.001) {
-      const phase = (waveTime % 3.8) / 1.55;
+      const phase = waveTime / 1.55;
       const gesture = phase < 1 ? Math.sin(phase * Math.PI) ** 2 : 0;
       armR[2] = wave * gesture * Math.sin(phase * Math.PI * 5) * 0.32;
       // The salute ends with a small nod. Relax the shoulder during the pause.
-      const settle = ease(clamp((phase - 0.84) * 3)) * ease(clamp((2.45 - phase) * 3)) * wave;
+      const settle = ease(clamp((phase - 0.84) * 3)) * wave;
       armR[2] += settle * 1.98;
       armR[0] += settle * 0.34;
       back[2] += wave * gesture * 0.038;
@@ -246,10 +248,10 @@ export function createPerson(parts, beat = 0) {
     // Shift the weight to the planted shoe before the opposite shoulder swings.
     hips.position.x = 0.39 * Math.cos(stride - 0.18) * gait;
     const trail = Math.sin(stride - 0.35) * gait;
-    legR[0] += swing * 0.49;
-    legL[0] -= swing * 0.49;
-    armR[0] -= trail * 0.44;
-    armL[0] += trail * 0.44;
+    legR[0] += swing * 0.445;
+    legL[0] -= swing * 0.445;
+    armR[0] -= trail * 0.36;
+    armL[0] += trail * 0.36;
     back[0] += (0.06 + Math.cos(stride * 2) * 0.012) * gait;
     back[1] += trail * 0.13;
     back[2] += swing * 0.035;
@@ -279,9 +281,10 @@ export function createPerson(parts, beat = 0) {
       wave = crouch = gaze.x = gaze.y = 0;
     },
     /** Move his feet to match the ground he covered. */
+    typing,
     walked(distance) {
       // Limit the phase advance when a scroll jump moves the whole gallery in one frame.
-      stride = (stride + Math.min(distance * 0.33, 0.68)) % (Math.PI * 2);
+      stride = (stride + Math.min(distance * 0.365, 0.68)) % (Math.PI * 2);
     },
     land() {
       if (!still) landing = 0;
@@ -361,7 +364,7 @@ export function createPerson(parts, beat = 0) {
       const rise = pass * pass * gait * 1.15;
       joints.legR.position.y = -0.6 * U + (pass < 0 ? rise : 0);
       joints.legL.position.y = -0.6 * U + (pass > 0 ? rise : 0);
-      const angle = (pass < 0 ? -1 : 1) * Math.sin(stride) * gait * 0.49;
+      const angle = (pass < 0 ? -1 : 1) * Math.sin(stride) * gait * 0.445;
       const sole = U * (5.5 * (Math.cos(angle) - 1) + (angle < 0 ? -1.5 : 2.5) * Math.sin(angle));
       hips.position.y = hipHeight + sole + rise * 0.24;
       const breath = clamp(1 + Math.sin(t * 2.1) * 0.006 - rebound * 0.07 - crouch * 0.045, 0.95, 1.05);

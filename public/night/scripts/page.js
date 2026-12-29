@@ -58,7 +58,7 @@ function setupHold(smooth) {
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') scroll.release();
     if (!SCROLL_KEYS.has(e.key) || e.target.closest('a, button, input, textarea, summary')) return;
-    if (scroll.held) e.preventDefault();
+    if (scroll.held) scroll.release();
     scroll.byHand = false;
   });
 
@@ -105,7 +105,7 @@ export function setupPage() {
   // drawn on another, and the two arrive a moment apart: that is what a jumpy scroll is.
   const smooth =
     !still && window.Lenis
-      ? new Lenis(touch ? { syncTouch: true, syncTouchLerp: 0.09, touchInertiaMultiplier: GLIDE } : { lerp: 0.1 })
+      ? new Lenis(touch ? { syncTouch: true, syncTouchLerp: 0.09, touchInertiaMultiplier: GLIDE } : { lerp: 0.16 })
       : null;
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
@@ -119,7 +119,7 @@ export function setupPage() {
   function goTo(target) {
     const top = target.id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY;
     scroll.jump(top);
-    const heading = $('h1, h2', target);
+    const heading = $('h1, h2, h3', target);
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -127,11 +127,11 @@ export function setupPage() {
   }
   scroll.jump = (top) => {
     scroll.release();
-    scroll.jumpingUntil = performance.now() + 4000;
+    scroll.jumpingUntil = performance.now() + 1300;
     if (smooth) {
       const screens = Math.abs(top - scrollY) / innerHeight;
       smooth.scrollTo(top, {
-        duration: Math.min(3.4, 1.2 + screens * 0.28),
+        duration: Math.min(1, 0.42 + screens * 0.075),
         easing: inOut,
       });
     } else {
@@ -144,16 +144,33 @@ export function setupPage() {
     const target = link && $(link.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     goTo(target);
   });
 
+  setupScreening(smooth);
+  const motion = document.createElement('button');
+  motion.className = 'motion';
+  motion.textContent = still ? '▶' : 'Ⅱ';
+  motion.setAttribute('aria-label',still ? 'Enable motion' : 'Pause motion');
+  motion.title = motion.getAttribute('aria-label');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.menu-key').before(motion);
+  motion.onclick = () => {
+    try {
+      if (still) sessionStorage.removeItem('desk:calm');
+      else sessionStorage.setItem('desk:calm','1');
+      location.reload();
+    } catch { motion.textContent='Storage off'; }
+  };
   splitName();
   setupPassage();
   setupPsunk();
   setupSocial();
   if ($('#ask')) setupQuestions();
 
+  addEventListener('popstate', () => scroll.release());
   const tickBar = setupBar((stopped) => {
+    scroll.release();
     if (!smooth) document.documentElement.style.overflow = stopped ? 'hidden' : '';
     if (stopped) smooth?.stop();
     else smooth?.start();
@@ -171,4 +188,48 @@ export function setupPage() {
     smooth?.raf(now);
     tickBar();
   };
+}
+
+function setupScreening(smooth) {
+  const controls = document.querySelectorAll('.watch');
+  if (!controls.length) return;
+  const box = document.createElement('dialog');
+  box.className = 'screening';
+  box.setAttribute('aria-labelledby','film-name');
+  box.setAttribute('data-lenis-prevent','');
+  box.innerHTML = '<div><h2 id="film-name"></h2><button autofocus>Close ×</button></div><video playsinline muted controls></video><div><button>Replay</button><a>Read case study →</a></div>';
+  document.body.append(box);
+  const player = $('video',box);
+  const [close,replay] = box.querySelectorAll('button');
+  let trigger;
+  close.onclick = () => box.close();
+  replay.onclick = () => { player.currentTime=0; player.play().catch(()=>{}); };
+  box.addEventListener('close',()=>{
+    dispatchEvent(new Event('desk:resume'));
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    smooth?.start();
+    trigger.focus({preventScroll:true});
+  });
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) player.pause(); });
+  for (const button of controls) {
+    const piece = button.closest('article');
+    const title = $('h3',piece).textContent;
+    button.hidden = false;
+    button.setAttribute('aria-label','Watch film · '+title);
+    button.onclick = () => {
+      if (box.open) return;
+      trigger = button;
+      $('#film-name',box).textContent = title;
+      $('a',box).href = $('a[data-case]',piece).href;
+      player.poster = $('img.flat',piece).src;
+      player.src = '/films/'+(touch?'small/':'')+piece.dataset.show+'.mp4?v=4';
+      scroll.release();
+      smooth?.stop();
+      box.showModal();
+      dispatchEvent(new Event('desk:screening'));
+      player.play().catch(()=>{});
+    };
+  }
 }

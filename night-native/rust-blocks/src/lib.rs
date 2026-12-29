@@ -58,3 +58,20 @@ pub extern "C" fn scatter(n: usize, p: f32, cx: f32, cy: f32, t: f32) {
         m[15] = 1.0;
     }
 }
+
+/// The vault is sampled, never accumulated. Reversing scroll retraces the
+/// same path. Delay forward travel until the character has cleared the desk.
+static mut FLIGHT: [f32; 3] = [0.0; 3];
+
+#[no_mangle]
+pub extern "C" fn vault(phase: f32) -> *const f32 {
+    let p = phase.clamp(0.0, 1.0);
+    let t = ((p - 0.09) / 0.82).clamp(0.0, 1.0);
+    let travel = t * t * (3.0 - 2.0 * t);
+    let arc = 4.0 * p * (1.0 - p);
+    let height = 36.0 * arc + travel * 0.5;
+    let pitch = arc * (p - 0.5) * 0.56;
+    // Same single-threaded calling convention as scatter. Read before next call.
+    unsafe { FLIGHT = [travel, height, pitch]; }
+    core::ptr::addr_of!(FLIGHT).cast()
+}

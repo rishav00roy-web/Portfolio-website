@@ -167,7 +167,7 @@ export function setupQuestions() {
     },
     details: () => ({
       title: `Where should ${us ? 'we' : 'I'} reply?`,
-      next: 'Send on WhatsApp',
+      next: 'Open WhatsApp draft',
       form: [
         field('name', 'Name', el('input', { type: 'text', autocomplete: 'name' })),
         field(
@@ -213,13 +213,16 @@ export function setupQuestions() {
   /* ---------- drawing ---------- */
   function show(...children) {
     root.replaceChildren(el('div', { class: 'step' }, ...children));
-    if (moved) $('h3', root).focus({ preventScroll: true });
+    if (moved) {
+      $('h3',root).focus({preventScroll:true});
+      root.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
   }
 
   function renderSent() {
     show(
-      el('h3', { tabindex: '-1' }, 'WhatsApp opened'),
-      el('p', { class: 'hint' }, 'Your message is filled in. Tap Send in WhatsApp to deliver it.'),
+      el('h3', { tabindex: '-1' }, 'Draft ready'),
+      el('p', { class: 'hint' }, 'Review your draft and tap Send in WhatsApp. If it didn’t open, go back and try again.'),
       el(
         'button',
         {
@@ -230,7 +233,9 @@ export function setupQuestions() {
             go(0);
           },
         },
-        'Send another message',
+        'Start over',
+      ),
+      el('button', { type:'button', class:'back', onclick:()=>go(at) }, 'Back',
       ),
     );
   }

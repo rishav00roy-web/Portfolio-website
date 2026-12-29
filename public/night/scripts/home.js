@@ -1,3 +1,4 @@
+import { flightPath } from './native.js';
 /* Home page director: turns the scroll position into camera, light and acting.
 
    The story runs in three acts. The set is swapped while something hides it:
@@ -68,7 +69,7 @@ const PULL_TALL = {
   contact: 1.3,
 };
 const GLASS_FOV = 58;
-const OPENING = 2300; // from the glass back to the room
+const OPENING = 1280; // from the glass back to the room
 const WARM = '#ff9d86';
 const WALK_Z = 56; // the strip of floor in front of the desk
 
@@ -164,7 +165,7 @@ function direct({ scene, cam, weak }) {
   });
   function dive(now) {
     if (!entering) return 0;
-    entering.k = clamp((now - entering.start) / 950);
+    entering.k = clamp((now - entering.start) / 580);
     if (entering.k === 1 && !entering.gone) {
       entering.gone = true;
       location.href = entering.url;
@@ -276,11 +277,12 @@ function direct({ scene, cam, weak }) {
   }
 
   const warmLight = new T.Color(WARM);
-  let boot = still ? 9 : 0; // seconds since the lights came on
+  let boot = still || !document.documentElement.classList.contains('booting') ? 9 : 0; // seconds since the lights came on
 
   /* ---------- the opening: the loading screen turns out to be his monitor, and the camera backs out of it ---------- */
   const root = document.documentElement;
   const opening = { left: root.classList.contains('booting') ? 1 : 0, start: 0, face: null, size: '' };
+  addEventListener('desk:skip', () => { window.gsap?.killTweensOf(opening); boot=9; opening.left=0; }, {once:true});
   if (opening.left) {
     root.dataset.intro = 'yes';
     root.classList.add('intro');
@@ -380,7 +382,7 @@ function direct({ scene, cam, weak }) {
     at.lerpVectors(glassAt, a.copy(at), ease(span(dive, 0.5, 0.92)));
     shot.fov = mix(GLASS_FOV, shot.fov, out);
     shiftScale(out);
-    story.level = 1 - span(dark, 0.12, 0.42);
+    story.level = 1 - 0.75 * ease(span(dark, 0.1, 0.5));
     story.yaw = 0;
     me.pose = 'type';
 
@@ -423,7 +425,7 @@ function direct({ scene, cam, weak }) {
     else shot.up -= airborne * 0.37;
     const arriving = 1 - ease(span(dark, 0.5, 1));
     from.add(a.set(-26, 10, -16).multiplyScalar(arriving));
-    story.level = span(dark, 0.56, 0.74);
+    story.level = 0.25 + 0.75 * ease(span(dark, 0.5, 0.84));
     story.yaw = mix(3.5, 0.28, ease(span(dark, 0.6, 0.98)));
     if (dark < 0.84) me.pose = 'listen';
     else me.pose = dark < 0.97 || through(part.about) < 0.52 ? 'hello' : 'listen';
@@ -440,6 +442,7 @@ function direct({ scene, cam, weak }) {
     return playing === 'hero' ? [29, 36] : [6, 19];
   };
   let exitedBy = 0; // how far he has walked out of the hero
+  const sampleFlight = flightPath();
   let jump = 'seated';
 
   // tap him and he hops; he also jumps for joy when you send a message
@@ -516,17 +519,15 @@ function direct({ scene, cam, weak }) {
       body.rotation.y = seat.rotation.y;
       return;
     }
+    if (jump === 'seated' || flight < 1) him.placeAt(stage.tall ? 0 : 12, 3.4);
     if (flight < 1) {
       // Follow the same arc in both scroll directions. Keep his feet above the desktop until he clears it.
-      const landing = stage.tall ? 0 : 12;
-      if (jump === 'seated') him.placeAt(landing, 3.4);
-      const arc = 4 * flight * (1 - flight);
-      const travel = ease(flight);
+      const [travel, height, pitch] = sampleFlight(flight);
       jump = 'air';
       me.vault(flight);
-      body.position.set(him.x * travel, 0.5 * travel + arc * 36, mix(3, WALK_Z, travel));
+      body.position.set(him.x * travel, height, mix(3, WALK_Z, travel));
       body.rotation.y = mix(0.28, him.yaw, travel);
-      body.rotation.x = arc * (flight - 0.5) * 0.42;
+      body.rotation.x = pitch;
       return;
     }
     if (jump === 'air') me.land();
@@ -595,7 +596,7 @@ function direct({ scene, cam, weak }) {
     else room.keyboard.glow(t, keys, 0.93, 0.13, 0.95);
     // between the work and the story the power goes, and Blip carries the only light
     const lantern = Math.sin(span(story.dark, 0.2, 0.86) * Math.PI) ** 0.6;
-    lights.blip.intensity = still ? 0 : lantern * 950;
+    lights.blip.intensity = still ? 0 : lantern * 1250;
     lights.blip.position.copy(butterfly.group.position);
     lights.glow.color.setHSL(back ? hsl.h : 0.97, 0.9, 0.62);
     lights.glow.intensity = (170 + Math.sin(t * 2.4) * 45) * keys * (1 - lantern * 0.75);
@@ -702,7 +703,7 @@ function direct({ scene, cam, weak }) {
   const botLook = { x: 0, y: 0 };
   function updateSetup(t, dt, act) {
     const on = clamp((boot - 0.6) * 1.2);
-    room.keyboard.update(t, dt, act === 'work' && me.pose === 'type');
+    room.keyboard.update(t, dt, act === 'work' && me.pose === 'type' && me.typing(t));
     if (act !== 'work') room.tower.update(t, dt, on, 0.93);
     room.steam.userData.rise(t);
     room.steam.visible = act !== 'work' ? story.dive < 0.2 : story.dive > 0.7; // not in front of the glass

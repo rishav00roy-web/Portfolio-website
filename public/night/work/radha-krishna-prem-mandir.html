@@ -1,91 +1,142 @@
 <!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
 <html lang="en">
-  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
   <head>
     <meta charset="utf-8" />
-    <title>Shri Shri Radha Krishna: case study by Rishav Roy</title>
+    <title>Shri Shri Radha Krishna Prem Mandir, a case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi." />
     <meta name="theme-color" content="#0d1022" />
     <link rel="canonical" href="https://byrishav.online/work/radha-krishna-prem-mandir.html" />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="Shri Shri Radha Krishna: case study by Rishav Roy" />
+    <link rel="icon" href="/img/desk-icon.svg" />
+    <meta property="og:title" content="Shri Shri Radha Krishna Prem Mandir, a case study" />
     <meta property="og:description" content="The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/img/rkpm.webp?v=4" />
     <meta property="og:url" content="https://byrishav.online/work/radha-krishna-prem-mandir.html" />
-    <meta property="og:image" content="https://byrishav.online/work/img/rkpm.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      (function (root) {
-        root.classList.add('js');
-        try {
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
-    <link rel="icon" href="../img/desk-icon.svg" />
-    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../styles/fonts.css" />
-    <link rel="stylesheet" href="../styles/style.css" />
-    <link rel="stylesheet" href="../styles/work.css" />
-    <link rel="stylesheet" href="../styles/psunk.css" />
+    <meta name="twitter:title" content="Shri Shri Radha Krishna Prem Mandir, a case study" />
+    <meta name="twitter:description" content="The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi." />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Shri Shri Radha Krishna Prem Mandir", "description": "The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi.", "author": {"@type": "Person", "name": "Rishav Roy"}, "url": "https://byrishav.online/work/radha-krishna-prem-mandir.html"}</script>
+    <script src="/scripts/boot.js"></script>
+    <link rel="preload" href="/fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles/fonts.css" />
+    <link rel="stylesheet" href="/styles/style.css" />
+    <link rel="stylesheet" href="/styles/case.css" />
+    <link rel="stylesheet" href="/styles/psunk.css" />
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
-  <body class="paper">
-    <a class="skip" href="#main">Skip to the text</a>
+  <body class="case" data-model="rkpm" data-light="#ffc06a" style="--light: #ffc06a">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="../">Rishav Roy</a>
+      <a class="mark" href="/">Rishav Roy</a>
       <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
         <span class="menu-word">Menu</span>
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </button>
       <nav id="menu" aria-label="Main">
-        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../#contact">Contact</a>
+        <a href="/#work">Work</a><a href="/atelier">Atelier</a><a href="/#contact">Contact</a>
       </nav>
     </header>
-    <main id="main">
-      <article class="case" style="--light: #ffc06a">
-        <header class="case-top">
-          <div class="edition"><img alt="" src="img/radha-krishna-prem-mandir-object.svg" width="160" height="160" /><span>Case study 06 / 34</span></div>
-          <h1>Shri Shri Radha Krishna</h1>
-          <p class="first">The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi.</p>
-        </header>
-        <figure class="screen"><video src="../films/rkpm.mp4?v=4" poster="../img/rkpm.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="A short film of the Shri Shri Radha Krishna site"></video></figure>
-        <div class="case-body has-phone">
-          <aside>
-            <dl>
-              <div><dt>What it is</dt><dd>Temple project site</dd></div>
-              <div><dt>Built with</dt><dd>Next.js 15, TypeScript, Tailwind CSS, GSAP, Lenis</dd></div>
-            </dl>
-            <p class="links"><a class="visit" href="https://rkpm.org">Visit rkpm.org<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
-            <figure class="phone"><img src="img/rkpm-phone.webp" alt="Shri Shri Radha Krishna on a phone" width="640" height="1385" loading="lazy" /></figure>
-          </aside>
-          <div class="prose">
-            <h2>The problem</h2>
-            <p>The temple has not been built yet. The site has to make people care about it and invite them to give, without ever suggesting that something exists when it is still a plan.</p>
-            <h2>What I built</h2>
-            <p>Pages for the temple, its architecture, the master plan, the journey so far, the environment around it, founding members and donations, each in three languages. Light moves through the opening painting as you scroll.</p>
-            <h2>Choices that mattered</h2>
-            <dl class="choices">
-              <div><dt>Honesty as a feature</dt><dd>Every facility carries a “proposed” label until that changes. A milestone cannot be marked complete in the content without a verified flag and a date. Stock photos say that they are not of this temple.</dd></div>
-              <div><dt>Donations without taking money</dt><dd>The form collects the amount, purpose and contact details and hands them to the foundation by email or WhatsApp. They finish it in person. No card details ever pass through the site.</dd></div>
-              <div><dt>Three languages, one structure</dt><dd>All page text lives in three matching dictionaries, so a missing line shows up while building, not in front of a visitor.</dd></div>
-            </dl>
-          </div>
+    <main>
+      <section class="hero" id="top">
+        <p class="sequence">04 / 34 · <a href="/work/index.html">All studies</a></p>
+        <h1 class="long">Shri Shri Radha Krishna Prem Mandir</h1>
+        <label class="rotate">Rotate model <input type="range" min="-180" max="180" value="0" step="5" id="rotate" /></label>
+        <div class="hero-foot">
+          <p class="intro">The site for a proposed temple at Dorikamari Gaon near Jorhat, in English, Assamese and Hindi.</p>
+          <dl class="facts">
+            <div><dt>Format</dt><dd>Proposed temple</dd></div>
+            <div><dt>Built with</dt><dd>Next.js 15, TypeScript, Tailwind CSS, GSAP, Lenis</dd></div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try">Explore the plan<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
+            <a class="key dark" href="https://rkpm.org">Visit rkpm.org</a>
+          </p>
         </div>
-      </article>
-      <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="iskul-india.html" data-light="#7fa6ff" data-name="Iskul India"><span>Next</span>Iskul India</a>
-        <a class="visit" href="index.html">All case studies</a>
-      </nav>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>How do you show a place that’s still a plan?</h2>
+            <p class="lead">The temple has not been built yet. The site has to make people care about it and invite them to give, without ever suggesting that something exists when it is still a plan.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>One plan in three languages</h2>
+          <img src="/work/img/radha-krishna-prem-mandir-object.svg" width="92" alt="" /><figure class="screen"><video src="/films/rkpm.mp4?v=4" poster="/img/rkpm.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="The Shri Shri Radha Krishna Prem Mandir site, scrolling"></video></figure>
+          <ul class="plain">
+            <li>Pages for the temple, its architecture, the master plan, the journey so far, the environment around it, founding members and donations, each in three languages. Light moves through the opening painting as you scroll.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>Explore the proposal</h2>
+            <p class="lead">Choose a place, then change languages. The selected area stays put. Its name and the notice about the proposal change together.</p>
+          <div class="demo" id="demo" data-demo="rkpm"><p>Enable JavaScript to try the example. The steps are described above.</p></div>
+          <p class="note">An illustrative miniature. All facilities are proposed. The layout is conceptual.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Honesty as a feature</h2>
+            <p class="lead">Every facility carries a “proposed” label until that changes. A milestone cannot be marked complete in the content without a verified flag and a date. Stock photos say that they are not of this temple.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Donations without taking money</h2>
+            <p class="lead">The form collects the amount, purpose and contact details and hands them to the foundation by email or WhatsApp. They finish it in person. No card details ever pass through the site.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Three languages, one structure</h2>
+            <p class="lead">All page text lives in three matching dictionaries, so a missing line shows up while building, not in front of a visitor.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Keeping the plan honest</h2>
+            <p class="lead">For each new milestone I need two things before changing its status. The foundation has to confirm what happened and when. Until then the page describes the plan.</p>
+          <dl class="numbers">
+            <div><dt>English</dt><dd>EN</dd></div>
+            <div><dt>Assamese</dt><dd>অসমীয়া</dd></div>
+            <div><dt>Hindi</dt><dd>हिन्दी</dd></div>
+          </dl>
+          <p class="note">Languages in the project dictionaries.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="/work/spects.html" data-light="#5c86ff" data-name="SPECTS">SPECTS<span class="sr">, the SPECTS case study</span></a>
+          <p>Events and talent platform</p>
+          <p><a href="/case-sj24.html">Previous · Satyamev Jayate 24</a></p>
+          <p class="acts"><a class="key dark" href="/#contact">Start something with me</a></p>
+        </div>
+      </section>
     </main>
-    <script type="module" src="../scripts/paper.js"></script>
+    <footer>
+      <ul>
+        <li><a href="/">Back to the desk</a></li>
+        <li><a href="/work/index.html">All case studies</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="/vendor/lenis.min.js"></script>
+    <script src="/vendor/gsap.min.js"></script>
+    <script src="/vendor/ScrollTrigger.min.js"></script>
+    <script src="/vendor/three.min.js"></script>
+    <script
+      type="module"
+      src="/scripts/case.js"
+      onerror="document.documentElement.classList.add('flat3', 'lit')"
+    ></script>
   </body>
 </html>

@@ -288,3 +288,47 @@
   }
   @keyframes lift-screen { from { transform: translateY(14px); } }
 }
+
+.shelf .text small { color:var(--soft); font-size:15px; font-variant-numeric:tabular-nums; }
+.case.tool .choices, .case.show .choices { border-top:1px solid #ffffff36; padding-top:24px; }
+.case.tool .choices dt, .case.show .choices dt { color:color-mix(in srgb,var(--light),white 40%); }
+#motion-lab canvas {display:block;width:100%;margin:1em 0;}
+#motion-lab input {display:block;width:100%;height:44px;accent-color:#ff715a;}
+.after { padding-bottom:100px; }
+#motion-lab {margin-top:40px}
+
+/* Follow one record from input to review. Keep the reading order in narrow columns. */
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  gap: 1rem;
+  margin: 2.5rem 0;
+  padding: 0;
+  counter-reset: step;
+}
+.workflow li {
+  counter-increment: step;
+  display: grid;
+  align-content: start;
+  gap: .75rem;
+  font: 550 1rem/1.35 var(--text);
+  overflow-wrap: anywhere;
+}
+.workflow li::before {
+  content: counter(step, decimal-leading-zero);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--light), white 44%);
+  border-bottom: 2px solid var(--light);
+  padding-bottom: .5rem;
+}
+@media (max-width: 650px) {
+  .workflow { grid-template-columns: 1fr; gap: .75rem; }
+  .workflow li { grid-template-columns: 2rem 1fr; align-items: baseline; }
+}
+@media (min-width: 1000px) {
+  .case.show .case-top { padding-left: 32vw; padding-right: var(--gut); }
+  .case.show .edition img { left: var(--gut); right: auto; }
+  .case.preview .screen { width: 82%; margin-inline: auto; }
+  .case.tool .case-top { background: radial-gradient(ellipse 26% 58% at 80% 50%, color-mix(in srgb, var(--light) 13%, transparent), transparent); }
+}

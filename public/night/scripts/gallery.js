@@ -156,7 +156,10 @@ function createScreen(x, site, halo, blank, loadPicture) {
       if (asked) return;
       asked = true;
       loadPicture(pictureOf(site.show))
-        .then((map) => (stillPicture = picture.map = map))
+        .then((map) => {
+          stillPicture = picture.map = map;
+          dispatchEvent(new Event('desk:paint'));
+        })
         .catch(() => (asked = false)); // offline for a moment: ask again next time
     },
     /** Screens sleep in the dark and wake as he reaches them. */
@@ -218,6 +221,30 @@ function createSign(halo) {
       light.opacity = 0.5 * amount;
     },
   };
+}
+
+// Two worktables between the framed sites, each batched into a single mesh.
+function worktable(x, design) {
+  const table = sculpt((set) => {
+    for (const leg of [-16, 16]) box(set, leg, leg+1, 0, 10, -4, 4, '#222242');
+    box(set, -18, 18, 11, 12, -5, 5, '#80504a');
+    box(set, -18, 18, 12, 12, 5, 5, '#cb805f');
+    box(set, -2, 1, 13, 16, -3, -2, '#242746');
+    box(set, -10, 10, 16, 27, -3, -2, '#12152a');
+    box(set, -9, 9, 17, 26, -1, -1, '#303665');
+    box(set, -6, 6, 13, 13, 2, 4, '#444877');
+    const paint = ['#e08d67','#f2c089','#9a85c8','#489494'];
+    if (design) {
+      for (let i=0; i<4; i++) box(set, -8+i*4, -6+i*4, 18, 25, 0, 0, paint[i]);
+      for (let i=0; i<3; i++) box(set, 10+i, 15+i, 13+i, 13+i, 0, 4, paint[i]);
+    } else {
+      for (let i=0; i<4; i++) box(set, -8+i%2*2, 5-i, 18+i*2, 18+i*2, 0, 0, paint[i]);
+      box(set, 12, 16, 13, 23, -3, 4, '#282443');
+      box(set, 13, 15, 21, 21, 5, 5, '#f57c52');
+    }
+  }, new T.MeshStandardMaterial({vertexColors:true, roughness:0.7}), 1.1);
+  table.position.set(x, 0, -4);
+  return table;
 }
 
 function createBench(x) {
@@ -297,7 +324,7 @@ export function createGallery(scene, sites, weak, loadPicture) {
   );
   ceiling.position.set((wallEnd - 330) / 2, 106, WALL_Z + 1);
 
-  const benches = [];
+  const benches = [worktable(2.5 * SPACING, true), worktable(4.5 * SPACING, false)];
   for (let i = 3; i < sites.length; i += 4) benches.push(createBench((i + 0.5) * SPACING));
   for (let i = 1; i < sites.length; i += 4) {
     const plant = createPlant();
@@ -320,10 +347,10 @@ export function createGallery(scene, sites, weak, loadPicture) {
     light(x, dt) {
       for (const screen of screens) {
         const away = Math.abs(screen.x - x) / SPACING;
-        if (away < 2.6) screen.load();
+        if (away < 1.65) screen.load();
         screen.wake(clamp(1.4 - away * 1.7), dt);
         screen.roll(away < 0.5, weak);
-        screen.group.visible = away < 4;
+        screen.group.visible = away < 2.5;
       }
     },
   };

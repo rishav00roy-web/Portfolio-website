@@ -12,7 +12,7 @@ export const span = (v, a, b) => clamp((v - a) / (b - a));
 
 /** Raise this when the pictures or films change, so nobody is shown an old one from their browser's store. */
 export const EDITION = 4;
-export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const touch = matchMedia('(pointer: coarse)').matches;
 
 /** A site's picture: 1440 wide, or 832 wide on phones and tablets, which show it smaller. */

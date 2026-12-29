@@ -1,5 +1,6 @@
 """Writes the case study pages (case-*.html). Edit the words here, then run: python3 cases.py <site folder>"""
-import html, sys
+import html, sys, json, subprocess
+from pathlib import Path
 
 ARROW = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg>'
 EDITION = 4  # the same number as in public/night/scripts/util.js: raise both when films or pictures change
@@ -99,7 +100,7 @@ CASES = [
         'line': 'A travel site its owner runs without calling me.',
         'meta': 'How I built Tea Country Holidays: a travel site for an agency owner who isn’t technical, with an admin she runs herself.',
         'facts': [('For', 'A travel agency owner'), ('My part', 'Design and build'), ('When', 'Jun to Aug 2026'), ('Built with', 'Next.js, Supabase')],
-        'visit': ('https://tea-country-holidays.vercel.app', 'Visit the live site'),
+        'visit': ('https://tea-country-holidays.vercel.app', 'Open preview'),
         'problem': ('Changing one price meant paying a developer',
             ['She ran her travel business from Excel sheets and Word files. An earlier website had cost her a lot and done little, because she couldn’t change anything on it.',
              'She didn’t need a better website. She needed one she could run.']),
@@ -195,7 +196,7 @@ def paras(lines, first='lead'):
     return '\n'.join(f'            <p{" class=" + chr(34) + first + chr(34) if i == 0 and first else ""}>{l}</p>' for i, l in enumerate(lines))
 
 
-def page(c, nxt):
+def page(c, nxt, prev, position, url):
     full = c.get('full', c['name'])
     e = lambda s: html.escape(s, quote=True)
     facts = '\n'.join(f'            <div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in c['facts'])
@@ -221,43 +222,18 @@ def page(c, nxt):
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="{e(c['meta'])}" />
     <meta name="theme-color" content="#0d1022" />
-    <link rel="canonical" href="https://byrishav.online/case-{c['id']}.html" />
+    <link rel="canonical" href="https://byrishav.online{url}" />
     <link rel="icon" href="img/desk-icon.svg" />
     <meta property="og:title" content="{e(full)}, a case study" />
     <meta property="og:description" content="{e(c['line'])}" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://byrishav.online/{still}" />
+    <meta property="og:url" content="https://byrishav.online{url}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      (function (root) {{
-        root.classList.add('js');
-        try {{
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (next && !calm) {{
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          }} else if (!sessionStorage.getItem('desk:dive') && !calm) {{
-            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
-            root.classList.add('booting');
-            var blocks = 0;
-            var tick = setInterval(function () {{
-              var here = performance.getEntriesByType('resource').length;
-              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 34) * 12)));
-              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
-              if (!root.classList.contains('booting')) clearInterval(tick);
-            }}, 60);
-            // whatever happens, nobody is kept waiting longer than this
-            setTimeout(function () {{
-              root.classList.remove('booting');
-            }}, 12000);
-          }}
-        }} catch (e) {{}}
-      }})(document.documentElement);
-    </script>
+    <meta name="twitter:title" content="{e(full)}, a case study" />
+    <meta name="twitter:description" content="{e(c['meta'])}" />
+    <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@type':'CreativeWork','name':full,'description':c['meta'],'author':{'@type':'Person','name':'Rishav Roy'},'url':'https://byrishav.online'+url})}</script>
+    <script src="/scripts/boot.js"></script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/fonts.css" />
@@ -283,7 +259,9 @@ def page(c, nxt):
     </header>
     <main>
       <section class="hero" id="top">
+        <p class="sequence">{position} · <a href="/work/index.html">All studies</a></p>
         <h1{' class="long"' if c.get('long') else ''}>{c['name']}</h1>
+        <label class="rotate">Rotate model <input type="range" min="-180" max="180" value="0" step="5" id="rotate" /></label>
         <div class="hero-foot">
           <p class="intro">{c['line']}</p>
           <dl class="facts">
@@ -313,7 +291,7 @@ def page(c, nxt):
         <div class="copy">
           <h2>{c['hard'][0]}</h2>
 {paras(c['hard'][1])}
-          <div class="demo" id="demo" data-demo="{c['id']}"></div>
+          <div class="demo" id="demo" data-demo="{c['id']}"><p>Enable JavaScript to try the example. The steps are described above.</p></div>
           <p class="note">{c['hard'][2]}</p>
         </div>
       </section>
@@ -331,8 +309,9 @@ def page(c, nxt):
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-{nxt['id']}.html" data-light="{nxt['light']}" data-name="{nxt['name']}">{nxt['name']}<span class="sr">, the {nfull} case study</span></a>
-          <p>{nxt['line']}</p>
+          <a class="on" href="{nxt['url']}" data-light="{nxt['light']}" data-name="{nxt['name']}">{nxt['name']}<span class="sr">, the {nfull} case study</span></a>
+          <p>{e(nxt['kind'])}</p>
+          <p><a href="{prev['url']}">Previous · {e(prev['name'])}</a></p>
           <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
@@ -358,8 +337,46 @@ def page(c, nxt):
 '''
 
 
+def new_study(one):
+    shop = one['image'] == 'pheonix'
+    return {
+        'id': one['image'], 'name': one['name'], 'light': one['light'], 'long': not shop,
+        'line': one['lead'], 'meta': one['lead'],
+        'facts': [('Format', 'Store preview' if shop else 'Proposed temple'), ('Built with', ', '.join(one['stack']))],
+        'visit': (one['live'], 'Open preview' if shop else 'Visit rkpm.org'),
+        'problem': ('A shop with AJ Shield’s sound' if shop else 'How do you show a place that’s still a plan?', one['problem']),
+        'built': ('From the tape deck to the bag' if shop else 'One plan in three languages', one['built']),
+        'hard': (('Try the order' if shop else 'Explore the proposal'),
+                 (['A size belongs to a particular piece. Add two sizes of the same garment and the bag needs two lines. Add the same size twice and the quantity changes.'] if shop else
+                  ['Choose a place, then change languages. The selected area stays put. Its name and the notice about the proposal change together.']),
+                 'Sample bag and silent tape deck. Nothing is sent or ordered.' if shop else 'An illustrative miniature. All facilities are proposed. The layout is conceptual.'),
+        'more': [(k,[v]) for k,v in one['choices']],
+        'numbers': ([('₹7,599','Night Shift Hoodie'), ('₹3,799','Gold Fury Tee')] if shop else [('EN','English'),('অসমীয়া','Assamese'),('हिन्दी','Hindi')]),
+        'counted': 'Sample prices from the preview catalogue.' if shop else 'Languages in the project dictionaries.',
+        'now': (('Where the shop hands over' if shop else 'Keeping the plan honest'),
+                (['The last screen is an order draft. Opening it can’t tell me whether the customer sent it, or whether the label accepted it.'] if shop else
+                 ['For each new milestone I need two things before changing its status. The foundation has to confirm what happened and when. Until then the page describes the plan.'])),
+        'try': 'Pack a bag' if shop else 'Explore the plan',
+    }
+
+
 if __name__ == '__main__':
-    folder = sys.argv[1]
-    for i, c in enumerate(CASES):
-        with open(f'{folder}/case-{c["id"]}.html', 'w', encoding='utf-8', newline='\n') as f:
-            f.write(page(c, CASES[(i + 1) % len(CASES)]))
+    if '--archive' not in sys.argv:
+        subprocess.run(['node', 'scripts/night-work/build.mjs'], cwd=Path(__file__).resolve().parents[1], check=True)
+        sys.exit()
+    archive = json.load(sys.stdin)
+    stories = {c['id']:c for c in CASES}
+    for i, item in enumerate(archive):
+        key = item.get('image')
+        if key in ('rkpm','pheonix'):
+            stories[key] = new_study(item)
+        if key not in stories:
+            continue
+        url = item['url']
+        output = page(stories[key], archive[(i+1)%len(archive)], archive[i-1], f"{i+1:02} / {len(archive)}", url)
+        if url.startswith('/work/'):
+            for folder in ['img','styles','films','scripts','fonts','vendor']:
+                output = output.replace('="'+folder+'/', '="/'+folder+'/')
+            output = output.replace('href="./','href="/').replace('href="atelier.html"', 'href="/atelier"').replace('href="work/', 'href="/work/')
+            output = output.replace('<figure class="screen">', f'<img src="/work/img/{item["slug"]}-object.svg" width="92" alt="" /><figure class="screen">')
+        Path(sys.argv[1], url.lstrip('/')).write_text(output, encoding='utf-8')

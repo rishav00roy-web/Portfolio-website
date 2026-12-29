@@ -7,8 +7,8 @@ const KEY = 'desk:passage';
 const HOME = { name: 'Rishav Roy', veil: '#2c3372' };
 const ATELIER = { name: 'Atelier Systems', veil: '#e8402f', face: 'Ambon' };
 const WORK = { name: 'Case studies', veil: '#ffcf8f' };
-const COVERING = 620;
-const OPENING = 550;
+const COVERING = 350;
+const OPENING = 380;
 const PATIENCE = 2600; // longest wait for the next page's picture
 
 /** What the next page is called and its colour, from the link that leads there. */
@@ -136,20 +136,23 @@ const after = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** The first page of a visit opens like a curtain too, once the room behind it is really there. */
 async function firstLoad(root) {
+  let observer;
   const flat = new Promise((done) => {
     const check = () => root.classList.contains('flat3') && done();
-    new MutationObserver(check).observe(root, { attributes: true, attributeFilter: ['class'] });
+    observer = new MutationObserver(check);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
     check();
   });
-  await Promise.race([drawnOnce(), flat, after(10000)]);
+  await Promise.race([drawnOnce(), flat, after(4300)]);
+  observer.disconnect();
   root.dataset.ready = '1';
-  await after(260); // long enough to see the last block land
+  root.style.setProperty("--loaded",12);
   if (!root.classList.contains('booting')) return;
   if (root.dataset.intro && !root.classList.contains('flat3')) {
     // the scene has the same picture waiting behind this one, so it only has to melt away
     root.classList.add('opening');
     dispatchEvent(new Event('desk:open'));
-    await after(320);
+    await after(160);
     root.classList.remove('booting', 'opening');
     return;
   }
@@ -186,6 +189,22 @@ async function arrive() {
 
 export function setupPassage() {
   arrive();
+  // Return to the selected object even after following several case studies.
+  try {
+    const ref = JSON.parse(sessionStorage.getItem('desk:return'));
+    if (ref && document.body.matches('.case, .paper') && /^\/(atelier(\.html)?)?#project-[a-z0-9-]+$/.test(ref.href)) {
+      const link = document.createElement('a');
+      link.href = ref.href;
+      link.textContent = 'Return to ' + ref.name;
+      link.className = 'return-project';
+      document.querySelector('.next .copy, .after, .case-top')?.append(link);
+    }
+  } catch {}
+  document.addEventListener('click',e=>{
+    const card = e.target.closest?.('article[id^=project-]');
+    if (!card || !e.target.closest('a,button')) return;
+    try { sessionStorage.setItem('desk:return',JSON.stringify({href:location.pathname+'#'+card.id,name:card.querySelector('h3').textContent})); } catch {}
+  },true);
   let leaving = null;
   // on window, so a page that has its own way out (through the monitor) goes first
   addEventListener('click', (e) => {

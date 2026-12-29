@@ -410,6 +410,20 @@ function advertScore(root) {
     ['“Remote”, but in the office', ' This is an office-based role.', false],
   ];
   const finder = (words) => new RegExp(`(?<![a-z0-9])(${words.join('|')})(?![a-z0-9])`, 'gi');
+  const application = el('p',{className:'advert receipt'});
+  application.setAttribute('role','status');
+  const board = ['Saved','Shortlisted','Draft ready'];
+  const stages = {};
+  function refresh() {
+    const stage = stages[ad] || 0;
+    const skills = Object.values(SKILLS).flatMap(Object.keys).filter(skill => finder([skill]).test(ADS[ad][1]));
+    const title = ADS[ad][0];
+    application.textContent = board[stage] + ' · ' + title
+      + (stage >= 1 ? '\nSample résumé focus · ' + skills.join(', ') : '')
+      + (stage === 2 ? '\nDraft email · Hello, I’m interested in the ' + title + ' role. Could we discuss how the team uses ' + skills[0] + '?' : '');
+    advance.textContent = ['Shortlist and tailor résumé','Preview email','Move back to saved'][stage];
+  }
+  const advance = button('',()=>{stages[ad]=((stages[ad]||0)+1)%3;refresh();cheer();});
   let ad = 'reviewer';
   let shown = 0;
   let timer = 0;
@@ -427,6 +441,7 @@ function advertScore(root) {
     return Math.min(100, Math.round((got / full) * 100));
   }
   function draw() {
+    refresh();
     const [title, text] = ADS[ad];
     const caught = CATCHES.filter((c) => c[2]);
     const names = Object.values(SKILLS).flatMap(Object.keys);
@@ -483,11 +498,15 @@ function advertScore(root) {
     ticks,
     score,
     news,
+    el('p',{textContent:'Practice board · sample skills only. Nothing is sent or saved online.'}),
+    application,advance,
   );
   draw();
 }
 
 const DEMOS = {
+  pheonix: wardrobe,
+  rkpm: proposal,
   abondhu: firstToAccept,
   sj24: storyDesk,
   arcaven: pricePicker,
@@ -496,5 +515,63 @@ const DEMOS = {
   jobs: advertScore,
 };
 export function setupDemo(root) {
-  if (root) DEMOS[root.dataset.demo](root);
+  if (!root) return;
+  root.replaceChildren();
+  DEMOS[root.dataset.demo](root);
+}
+
+function wardrobe(root) {
+  const stock = [['Night Shift Hoodie',7599],['Gold Fury Tee',3799]];
+  const bag = new Map();
+  let garment=0, size='M';
+  const receipt=el('p',{className:'advert receipt'});
+  receipt.setAttribute('role','status');
+  const deck=button('Play silent cassette',()=>{
+    const playing=deck.getAttribute('aria-pressed')!=='true';
+    deck.setAttribute('aria-pressed', String(playing));
+    deck.textContent=playing?'Pause cassette':'Play silent cassette';
+  },'chip tape');
+  const undo=button('Remove one',()=>{
+    const key=garment+size;
+    if(bag.get(key)>1) bag.set(key,bag.get(key)-1);
+    else bag.delete(key);
+    draw();
+  });
+  function draw(){
+    let total=0;
+    const rows=[];
+    for(const [key,n] of bag){
+      const [name,price]=stock[+key[0]];
+      total+=price*n;
+      rows.push(n+' × '+name+' · '+key.slice(1)+' · '+money(price*n));
+    }
+    receipt.textContent=total?['WhatsApp draft preview',...rows,'Total '+money(total)].join('\n'):'Your sample bag is empty.';
+    undo.disabled=!bag.has(garment+size);
+  }
+  root.append(deck,choice('Piece',stock.map(([n,v],i)=>[i,n+' · '+money(v)]),0,v=>{garment=v;draw();}),
+    choice('Size',['S','M','L','XL','XXL'].map(v=>[v,v]),size,v=>{size=v;draw();}),
+    el('div',{className:'chips'},button('Add to bag',()=>{
+      const key=garment+size;
+      bag.set(key,(bag.get(key)||0)+1);draw();cheer();
+    }),undo),receipt);
+  draw();
+}
+
+function proposal(root) {
+  const text = {
+    en:['Main temple','Gaushala','The campus is planned around the main temple.','A proposed home for cows.','All facilities are proposed.'],
+    hi:['मुख्य मंदिर','गौशाला','परिसर मुख्य मंदिर के चारों ओर नियोजित है।','गायों के लिए प्रस्तावित गौशाला।','दिखाई गई सभी सुविधाएँ प्रस्तावित हैं।'],
+    as:['মূল মন্দিৰ','গোশালা','চৌহদটো মূল মন্দিৰক কেন্দ্ৰ কৰি পৰিকল্পনা কৰা হৈছে।','গৰুৰ বাবে প্ৰস্তাৱিত গোশালা।','দেখুওৱা সকলো সুবিধা প্ৰস্তাৱিত।'],
+  };
+  let lang='en', area=0;
+  const plan = choice('Proposed areas',[[0,'Main temple'],[1,'Gaushala']],area,v=>{area=v; draw();cheer();});
+  const copy=el('p',{className:'advert receipt'});
+  copy.setAttribute('role','status');
+  function draw(){
+    plan.querySelectorAll('span').forEach((s,i)=>{s.lang=lang;s.textContent=text[lang][i];});
+    copy.lang=lang;
+    copy.textContent=text[lang][area+2]+'\n'+text[lang][4];
+  }
+  root.append(choice('Language',[['en','English'],['hi','हिन्दी'],['as','অসমীয়া']],lang,v=>{lang=v;draw();}),plan,copy);
+  draw();
 }

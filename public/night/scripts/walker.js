@@ -1,7 +1,7 @@
 /* Lets him potter about a strip of floor: he follows a mouse, or wanders on his own. */
 import { clamp, mix, pointer, still } from './util.js';
 
-const TOP_SPEED = 21;
+const TOP_SPEED = 18;
 
 export function createWalker(me, x) {
   const him = { x, yaw: 0, speed: 0, goal: x, rest: 1.2 };
@@ -37,17 +37,17 @@ export function createWalker(me, x) {
     him.goal = clamp(him.goal, lo, hi);
 
     const gap = him.goal - him.x;
-    const wanted = Math.abs(gap) < 0.4 ? 0 : Math.sign(gap) * Math.min(TOP_SPEED, Math.abs(gap) * 3.2);
+    const wanted = Math.abs(gap) < 0.4 ? 0 : Math.sign(gap) * Math.min(TOP_SPEED, Math.sqrt(Math.abs(gap) * 66));
     him.speed = mix(him.speed, wanted, 1 - Math.exp(-dt * 9));
     if (!wanted && Math.abs(him.speed) < 0.5) him.speed = 0;
     const before = him.x;
-    him.x = clamp(him.x + him.speed * dt, lo, hi);
+    him.x = clamp(him.x + clamp(him.speed * dt, -Math.abs(gap), Math.abs(gap)), lo, hi);
     me.walked(Math.abs(him.x - before));
 
     const going = Math.abs(him.speed) > 2.2;
     him.yaw = mix(him.yaw, going ? Math.sign(him.speed) * 1.12 : 0, 1 - Math.exp(-dt * 8));
     if (going) me.pose = 'walk';
-    else me.pose = mood || (him.rest > 0.7 && !led ? 'wave' : 'stand');
+    else me.pose = mood || (him.rest > 3 && !led ? 'wave' : 'stand');
   };
 
   him.placeAt = (where, rest) => {

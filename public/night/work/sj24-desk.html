@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://byrishav.online/work/sj24-desk.html" />
     <meta property="og:image" content="https://byrishav.online/work/img/reporters.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SJ24 Desk: case study by Rishav Roy" />
+    <meta name="twitter:description" content="Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","author":{"@type":"Person","name":"Rishav Roy"},"name":"SJ24 Desk: case study by Rishav Roy","description":"Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts.","url":"https://byrishav.online/work/sj24-desk.html"}</script>
     <script>
       (function (root) {
         root.classList.add('js');
@@ -51,9 +54,9 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #ff7a5c">
+      <article class="case tool" style="--light: #ff7a5c">
         <header class="case-top">
-          <div class="edition"><img alt="" src="img/sj24-desk-object.svg" width="160" height="160" /><span>Case study 23 / 34</span></div>
+          <div class="edition"><img alt="" src="img/sj24-desk-object.svg" width="160" height="160" /><span>Case study 24 / 34</span></div>
           <h1>SJ24 Desk</h1>
           <p class="first">Every morning, the day’s news leads for each section and district of Assam, gathered before the working day starts.</p>
         </header>
@@ -64,24 +67,34 @@
               <div><dt>What it is</dt><dd>Morning leads for reporters</dd></div>
               <div><dt>Built with</dt><dd>Next.js 15, Supabase, PostgreSQL, pg_cron</dd></div>
             </dl>
-            <p class="links"><a class="visit" href="https://news-feed-for-reporters.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
+            <p class="links"><a class="visit" href="https://news-feed-for-reporters.vercel.app">Open preview<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
           </aside>
           <div class="prose">
             <h2>The problem</h2>
             <p>A reporter covering Assam has to watch many papers and dozens of districts. Checking them one by one every morning is slow, and it is easy to miss the small places.</p>
             <h2>What I built</h2>
             <p>A page that gathers headlines from 55 feeds and sorts them by section and district, with search and the past week kept. One button opens a new story in the SJ24 newsroom with the source filled in.</p>
+            <ol class="workflow" aria-label="How it works">
+              <li>55 feeds</li>
+              <li>One record per story</li>
+              <li>District and section</li>
+              <li>Newsroom draft</li>
+            </ol>
             <h2>Choices that mattered</h2>
             <dl class="choices">
               <div><dt>The database does the work</dt><dd>There is no server to run. The database wakes at 5:30 in the morning, fetches the feeds and reads the results a few minutes later. It all fits in a free plan.</dd></div>
               <div><dt>One story, listed once</dt><dd>An article found by several feeds is kept once, and remembers every section and district it belongs to.</dd></div>
               <div><dt>Headlines and links only</dt><dd>Nothing is copied. Each item opens on the publisher’s own page.</dd></div>
             </dl>
+            <h2>What I took from it</h2>
+            <p>The same story can matter to a district reporter and a section editor. Keeping the two labels together means either person can find the original link.</p>
+
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="arcaven-crm.html" data-light="#7fb4ff" data-name="Arcaven CRM"><span>Next</span>Arcaven CRM</a>
+        <a class="after-next" href="arcaven-crm.html" data-light="#7fb4ff" data-name="Arcaven CRM"><span>Next · Client records for a small team</span>Arcaven CRM</a>
+        <a class="visit" href="../case-jobs.html">Previous · Agentic Job Tracker</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>

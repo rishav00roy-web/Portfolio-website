@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://byrishav.online/work/invoice-reader.html" />
     <meta property="og:image" content="https://byrishav.online/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Invoice Reader: case study by Rishav Roy" />
+    <meta name="twitter:description" content="Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","author":{"@type":"Person","name":"Rishav Roy"},"name":"Invoice Reader: case study by Rishav Roy","description":"Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use.","url":"https://byrishav.online/work/invoice-reader.html"}</script>
     <script>
       (function (root) {
         root.classList.add('js');
@@ -51,9 +54,9 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case" style="--light: #ffd27a">
+      <article class="case tool" style="--light: #ffd27a">
         <header class="case-top">
-          <div class="edition"><img alt="" src="img/invoice-reader-object.svg" width="160" height="160" /><span>Case study 25 / 34</span></div>
+          <div class="edition"><img alt="" src="img/invoice-reader-object.svg" width="160" height="160" /><span>Case study 26 / 34</span></div>
           <h1>Invoice Reader</h1>
           <p class="first">Take a photo of a bill. It reads the date, vendor, tax and items, and files them in a table your accountant can use.</p>
         </header>
@@ -70,17 +73,27 @@
             <p>Small businesses keep their year in a drawer of paper. Someone types it all in at the end, usually late and in a hurry.</p>
             <h2>What I built</h2>
             <p>My edition of TaxHacker, an open-source project by Vasily Zubarev, set up for the small businesses I work with. It reads shop receipts, GST invoices, statements and handwritten slips. It sorts them, converts the currency at that day’s rate and exports a filtered table with the originals attached.</p>
+            <ol class="workflow" aria-label="How it works">
+              <li>Original bill</li>
+              <li>Selected AI service</li>
+              <li>Local database</li>
+              <li>Filtered export</li>
+            </ol>
             <h2>Choices that mattered</h2>
             <dl class="choices">
               <div><dt>Start from something good</dt><dd>The original already solved the hard part. It made more sense to build on it, credit it and keep its licence than to write a weaker copy.</dd></div>
               <div><dt>It runs on your own machine</dt><dd>One command starts it with its own database. The files stay there, and only the page being read goes to the AI service you choose.</dd></div>
               <div><dt>Your choice of AI</dt><dd>It works with several providers, including any that speak the same language as OpenAI’s, so a business is not tied to one.</dd></div>
             </dl>
+            <h2>What I took from it</h2>
+            <p>For an accountant, the original slip is part of the answer. A questionable amount can be checked against the image that produced it.</p>
+
           </div>
         </div>
       </article>
       <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="support-chatbot.html" data-light="#b9a4ff" data-name="Support Chatbot"><span>Next</span>Support Chatbot</a>
+        <a class="after-next" href="support-chatbot.html" data-light="#b9a4ff" data-name="Support Chatbot"><span>Next · Answers from your own facts</span>Support Chatbot</a>
+        <a class="visit" href="arcaven-crm.html">Previous · Arcaven CRM</a>
         <a class="visit" href="index.html">All case studies</a>
       </nav>
     </main>

@@ -28,6 +28,7 @@ export function spring(pos, speed, name) {
   loading.then((fn) => {
     step = fn;
     document.documentElement.dataset[name] = fn ? 'blood' : 'js';
+    if (name === 'guide') dispatchEvent(new Event('desk:guide'));
   });
   return (target, dt) => {
     if (step) {

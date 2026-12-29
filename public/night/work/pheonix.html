@@ -1,92 +1,142 @@
 <!doctype html>
+<!-- Written by night-native/cases.py. Change the words there, not here. -->
 <html lang="en">
-  <!-- Written by scripts/night-work/build.mjs. Edit cases.mjs, not this file. -->
   <head>
     <meta charset="utf-8" />
-    <title>Pheonix: case study by Rishav Roy</title>
+    <title>Pheonix, a case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress." />
     <meta name="theme-color" content="#0d1022" />
     <link rel="canonical" href="https://byrishav.online/work/pheonix.html" />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="Pheonix: case study by Rishav Roy" />
+    <link rel="icon" href="/img/desk-icon.svg" />
+    <meta property="og:title" content="Pheonix, a case study" />
     <meta property="og:description" content="A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress." />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://byrishav.online/img/pheonix.webp?v=4" />
     <meta property="og:url" content="https://byrishav.online/work/pheonix.html" />
-    <meta property="og:image" content="https://byrishav.online/work/img/pheonix.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      (function (root) {
-        root.classList.add('js');
-        try {
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          if (next && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
-    <link rel="icon" href="../img/desk-icon.svg" />
-    <link rel="preload" href="../fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../styles/fonts.css" />
-    <link rel="stylesheet" href="../styles/style.css" />
-    <link rel="stylesheet" href="../styles/work.css" />
-    <link rel="stylesheet" href="../styles/psunk.css" />
+    <meta name="twitter:title" content="Pheonix, a case study" />
+    <meta name="twitter:description" content="A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress." />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Pheonix", "description": "A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress.", "author": {"@type": "Person", "name": "Rishav Roy"}, "url": "https://byrishav.online/work/pheonix.html"}</script>
+    <script src="/scripts/boot.js"></script>
+    <link rel="preload" href="/fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles/fonts.css" />
+    <link rel="stylesheet" href="/styles/style.css" />
+    <link rel="stylesheet" href="/styles/case.css" />
+    <link rel="stylesheet" href="/styles/psunk.css" />
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
-  <body class="paper">
-    <a class="skip" href="#main">Skip to the text</a>
+  <body class="case" data-model="pheonix" data-light="#ff8a5c" style="--light: #ff8a5c">
+    <a class="skip" href="#story">Skip to the story</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="cover" aria-hidden="true"></div>
     <header class="bar">
-      <a class="mark" href="../">Rishav Roy</a>
+      <a class="mark" href="/">Rishav Roy</a>
       <button class="menu-key" type="button" aria-expanded="false" aria-controls="menu">
         <span class="menu-word">Menu</span>
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </button>
       <nav id="menu" aria-label="Main">
-        <a href="index.html">Case studies</a><a href="../atelier.html">Atelier</a
-        ><a href="../#contact">Contact</a>
+        <a href="/#work">Work</a><a href="/atelier">Atelier</a><a href="/#contact">Contact</a>
       </nav>
     </header>
-    <main id="main">
-      <article class="case" style="--light: #ff8a5c">
-        <header class="case-top">
-          <div class="edition"><img alt="" src="img/pheonix-object.svg" width="160" height="160" /><span>Case study 11 / 34</span></div>
-          <h1>Pheonix</h1>
-          <p class="first">A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress.</p>
-        </header>
-        <figure class="screen"><video src="../films/pheonix.mp4?v=4" poster="../img/pheonix.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="A short film of the Pheonix site"></video></figure>
-        <div class="case-body has-phone">
-          <aside>
-            <dl>
-              <div><dt>What it is</dt><dd>Streetwear shop, design ready</dd></div>
-              <div><dt>Built with</dt><dd>React 19, TypeScript, Vite, Tailwind CSS, GSAP, Lenis</dd></div>
-            </dl>
-            <p class="links"><a class="visit" href="https://pheonix-ashy.vercel.app">Visit the live site<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8" /></svg></a></p>
-            <figure class="phone"><img src="img/pheonix-phone.webp" alt="Pheonix on a phone" width="640" height="1385" loading="lazy" /></figure>
-          </aside>
-          <div class="prose">
-            <h2>The problem</h2>
-            <p>People find the shop through the artist, not through a search for shirts. The site had to feel like her world first and still make buying simple.</p>
-            <h2>What I built</h2>
-            <p>A dark, phone-first shop with a page for each piece and a bag that slides in from the side. Each piece is numbered, like a print: No. 1 of 60.</p>
-            <p>Then there’s AJ’s own page. Her story, ten looks that bend past like a strip of film, and six songs on a tape you can play.</p>
-            <h2>Choices that mattered</h2>
-            <dl class="choices">
-              <div><dt>A working tape deck</dt><dd>The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.</dd></div>
-              <div><dt>Checkout by WhatsApp</dt><dd>The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.</dd></div>
-              <div><dt>Made for a thumb</dt><dd>The menu sits in a dock at the bottom of the screen, where a hand already is.</dd></div>
-            </dl>
-          </div>
+    <main>
+      <section class="hero" id="top">
+        <p class="sequence">12 / 34 · <a href="/work/index.html">All studies</a></p>
+        <h1>Pheonix</h1>
+        <label class="rotate">Rotate model <input type="range" min="-180" max="180" value="0" step="5" id="rotate" /></label>
+        <div class="hero-foot">
+          <p class="intro">A streetwear shop for rapper AJ Shield. The design is ready and the shop itself is still in progress.</p>
+          <dl class="facts">
+            <div><dt>Format</dt><dd>Store preview</dd></div>
+            <div><dt>Built with</dt><dd>React 19, TypeScript, Vite, Tailwind CSS, GSAP, Lenis</dd></div>
+          </dl>
+          <p class="acts">
+            <a class="key" href="#try">Pack a bag<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
+            <a class="key dark" href="https://pheonix-ashy.vercel.app">Open preview</a>
+          </p>
         </div>
-      </article>
-      <nav class="after" aria-label="More case studies">
-        <a class="after-next" href="../case-tea.html" data-light="#35c9cf" data-name="Tea Country Holidays"><span>Next</span>Tea Country Holidays</a>
-        <a class="visit" href="index.html">All case studies</a>
-      </nav>
+      </section>
+      <section class="chapter" id="story">
+        <div class="copy">
+          <h2>A shop with AJ Shield’s sound</h2>
+            <p class="lead">People find the shop through the artist, not through a search for shirts. The site had to feel like her world first and still make buying simple.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>From the tape deck to the bag</h2>
+          <img src="/work/img/pheonix-object.svg" width="92" alt="" /><figure class="screen"><video src="/films/pheonix.mp4?v=4" poster="/img/pheonix.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="The Pheonix site, scrolling"></video></figure>
+          <ul class="plain">
+            <li>A dark, phone-first shop with a page for each piece and a bag that slides in from the side. Each piece is numbered, like a print: No. 1 of 60.</li>
+            <li>Then there’s AJ’s own page. Her story, ten looks that bend past like a strip of film, and six songs on a tape you can play.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="chapter" id="try">
+        <div class="copy">
+          <h2>Try the order</h2>
+            <p class="lead">A size belongs to a particular piece. Add two sizes of the same garment and the bag needs two lines. Add the same size twice and the quantity changes.</p>
+          <div class="demo" id="demo" data-demo="pheonix"><p>Enable JavaScript to try the example. The steps are described above.</p></div>
+          <p class="note">Sample bag and silent tape deck. Nothing is sent or ordered.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>A working tape deck</h2>
+            <p class="lead">The player is a cassette with real controls: play, back, volume, a track list and captions printed under the deck. Each song starts at the part worth hearing.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Checkout by WhatsApp</h2>
+            <p class="lead">The bag writes the full order as a message with a reference and a total, and the customer sends it. For a small label it is simpler to run than a payment system, and it opens a conversation.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Made for a thumb</h2>
+            <p class="lead">The menu sits in a dock at the bottom of the screen, where a hand already is.</p>
+        </div>
+      </section>
+      <section class="chapter">
+        <div class="copy">
+          <h2>Where the shop hands over</h2>
+            <p class="lead">The last screen is an order draft. Opening it can’t tell me whether the customer sent it, or whether the label accepted it.</p>
+          <dl class="numbers">
+            <div><dt>Night Shift Hoodie</dt><dd>₹7,599</dd></div>
+            <div><dt>Gold Fury Tee</dt><dd>₹3,799</dd></div>
+          </dl>
+          <p class="note">Sample prices from the preview catalogue.</p>
+        </div>
+      </section>
+      <section class="chapter next">
+        <div class="copy">
+          <p>Next on the desk</p>
+          <a class="on" href="/case-tea.html" data-light="#35c9cf" data-name="Tea Country Holidays">Tea Country Holidays<span class="sr">, the Tea Country Holidays case study</span></a>
+          <p>Travel site and admin</p>
+          <p><a href="/work/byrishav.html">Previous · byrishav.online</a></p>
+          <p class="acts"><a class="key dark" href="/#contact">Start something with me</a></p>
+        </div>
+      </section>
     </main>
-    <script type="module" src="../scripts/paper.js"></script>
+    <footer>
+      <ul>
+        <li><a href="/">Back to the desk</a></li>
+        <li><a href="/work/index.html">All case studies</a></li>
+      </ul>
+      <a href="#top">Back to the top</a>
+    </footer>
+    <script src="/vendor/lenis.min.js"></script>
+    <script src="/vendor/gsap.min.js"></script>
+    <script src="/vendor/ScrollTrigger.min.js"></script>
+    <script src="/vendor/three.min.js"></script>
+    <script
+      type="module"
+      src="/scripts/case.js"
+      onerror="document.documentElement.classList.add('flat3', 'lit')"
+    ></script>
   </body>
 </html>

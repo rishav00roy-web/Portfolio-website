@@ -9,6 +9,13 @@ const allowed = !still && !navigator.connection?.saveData;
 
 const films = new Map();
 let playing = null;
+let screening = false;
+addEventListener('desk:screening', () => {
+  screening = true;
+  playing?.pause();
+});
+addEventListener('desk:resume', () => { screening = false; });
+document.addEventListener('visibilitychange',()=> { if (document.hidden) playing?.pause(); });
 
 function createFilm(id, small) {
   const video = Object.assign(document.createElement('video'), {
@@ -39,6 +46,7 @@ function createFilm(id, small) {
       return shown;
     },
     play() {
+      if (document.hidden || screening) return film.pause();
       if (playing === film || blocked) return;
       playing?.pause();
       playing = film;

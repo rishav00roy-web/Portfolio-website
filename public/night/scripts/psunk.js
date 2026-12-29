@@ -253,6 +253,14 @@ export function setupPsunk() {
     } else button.focus({ preventScroll: true });
   }
   button.addEventListener('click', () => toggle(!open));
+  panel.addEventListener('keydown', event => {
+    if(event.key!=='Tab') return;
+    const controls=[...panel.querySelectorAll('button:enabled, input, a[href], [tabindex="0"]')].filter(n=>n.getClientRects().length);
+    const end=event.shiftKey?controls[0]:controls.at(-1);
+    if (document.activeElement!==end) return;
+    event.preventDefault();
+    (event.shiftKey?controls.at(-1):controls[0]).focus();
+  });
   close.addEventListener('click', () => toggle(false));
   addEventListener('psunk:toggle', () => toggle(!open)); // someone tapped the robot
   addEventListener('keydown', (e) => e.key === 'Escape' && toggle(false));

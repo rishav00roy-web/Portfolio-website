@@ -5,10 +5,7 @@
     <meta charset="utf-8" />
     <title>Arcaven, a case study by Rishav Roy</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from."
-    />
+    <meta name="description" content="How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from." />
     <meta name="theme-color" content="#0d1022" />
     <link rel="canonical" href="https://byrishav.online/case-arcaven.html" />
     <link rel="icon" href="img/desk-icon.svg" />
@@ -16,37 +13,12 @@
     <meta property="og:description" content="A support company’s site that answers you before you call." />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://byrishav.online/img/arcaven.webp?v=4" />
+    <meta property="og:url" content="https://byrishav.online/case-arcaven.html" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      (function (root) {
-        root.classList.add('js');
-        try {
-          var next = JSON.parse(sessionStorage.getItem('desk:passage'));
-          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (next && !calm) {
-            root.style.setProperty('--veil', next.veil);
-            root.style.setProperty('--veil-ink', next.ink);
-            root.style.setProperty('--veil-name', JSON.stringify(next.name));
-            root.style.setProperty('--veil-face', next.face || 'Moonscape');
-            root.classList.add('arriving');
-          } else if (!sessionStorage.getItem('desk:dive') && !calm) {
-            // the first page of a visit: his face, and a row of blocks that fills as the parts arrive
-            root.classList.add('booting');
-            var blocks = 0;
-            var tick = setInterval(function () {
-              var here = performance.getEntriesByType('resource').length;
-              blocks = Math.max(blocks, Math.min(11, Math.floor((here / 34) * 12)));
-              root.style.setProperty('--loaded', root.dataset.ready ? 12 : blocks);
-              if (!root.classList.contains('booting')) clearInterval(tick);
-            }, 60);
-            // whatever happens, nobody is kept waiting longer than this
-            setTimeout(function () {
-              root.classList.remove('booting');
-            }, 12000);
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
+    <meta name="twitter:title" content="Arcaven, a case study" />
+    <meta name="twitter:description" content="How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from." />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Arcaven", "description": "How I built the Arcaven Solutions site: a price picker, a chat that really answers, a pond of koi made of text, and the CRM the team works from.", "author": {"@type": "Person", "name": "Rishav Roy"}, "url": "https://byrishav.online/case-arcaven.html"}</script>
+    <script src="/scripts/boot.js"></script>
     <link rel="preload" href="fonts/moonscape-demo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/fonts.css" />
@@ -72,132 +44,74 @@
     </header>
     <main>
       <section class="hero" id="top">
+        <p class="sequence">02 / 34 · <a href="/work/index.html">All studies</a></p>
         <h1>Arcaven</h1>
+        <label class="rotate">Rotate model <input type="range" min="-180" max="180" value="0" step="5" id="rotate" /></label>
         <div class="hero-foot">
           <p class="intro">A support company’s site that answers you before you call.</p>
           <dl class="facts">
-            <div>
-              <dt>For</dt>
-              <dd>Arcaven Solutions</dd>
-            </div>
-            <div>
-              <dt>My part</dt>
-              <dd>Design and build</dd>
-            </div>
-            <div>
-              <dt>When</dt>
-              <dd>Nov to Dec 2026</dd>
-            </div>
-            <div>
-              <dt>Built with</dt>
-              <dd>Next.js, Convex, Groq</dd>
-            </div>
+            <div><dt>For</dt><dd>Arcaven Solutions</dd></div>
+            <div><dt>My part</dt><dd>Design and build</dd></div>
+            <div><dt>When</dt><dd>Nov to Dec 2026</dd></div>
+            <div><dt>Built with</dt><dd>Next.js, Convex, Groq</dd></div>
           </dl>
           <p class="acts">
-            <a class="key" href="#try"
-              >Find your price<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg
-            ></a>
+            <a class="key" href="#try">Find your price<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
             <a class="key dark" href="https://arcaven.solutions">Visit arcaven.solutions</a>
           </p>
         </div>
       </section>
       <section class="chapter" id="story">
         <div class="copy">
-          <p class="edition">Case study 02 / 34</p>
           <h2>Every support company says the same three things</h2>
-          <p class="lead">
-            Fast. Friendly. Round the clock. Arcaven answers customers for companies in any English-speaking country,
-            with people, with AI, or with both, and nobody can picture the difference from a paragraph.
-          </p>
-          <p>So the site had to let you feel it.</p>
+            <p class="lead">Fast. Friendly. Round the clock. Arcaven answers customers for companies in any English-speaking country, with people, with AI, or with both, and nobody can picture the difference from a paragraph.</p>
+            <p>So the site had to let you feel it.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>Less to read, more to press</h2>
-          <figure class="screen">
-            <video
-              src="films/arcaven.mp4?v=4"
-              poster="img/arcaven.webp?v=4"
-              width="1440"
-              height="810"
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-label="The Arcaven site, scrolling"
-            ></video>
-          </figure>
+          <figure class="screen"><video src="films/arcaven.mp4?v=4" poster="img/arcaven.webp?v=4" width="1440" height="810" muted loop playsinline preload="none" aria-label="The Arcaven site, scrolling"></video></figure>
           <ul class="plain">
             <li>Choose who answers and how many messages you get, and the monthly price rolls to match.</li>
             <li>Ask the chat anything about the company and it answers, there and then.</li>
             <li>The contact form asks one question at a time instead of showing you a wall of boxes.</li>
-            <li>
-              Behind it all swims a pond of koi drawn entirely in text characters. The fish come from an open-source
-              library, ASCII Koi, which I recoloured and tuned.
-            </li>
+            <li>Behind it all swims a pond of koi drawn entirely in text characters. The fish come from an open-source library, ASCII Koi, which I recoloured and tuned.</li>
           </ul>
         </div>
       </section>
       <section class="chapter" id="try">
         <div class="copy">
           <h2>A moving pond on a cheap laptop</h2>
-          <p class="lead">
-            Glass, water and fish look lovely on a good computer. On a tired one they turn the page to treacle.
-          </p>
-          <p>
-            I didn’t want to guess who has what. So the site watches how long each frame takes. If they start arriving
-            late, it quietly drops to a lighter version: a calmer pond, plain panels, the same words. It remembers that
-            for the rest of your visit.
-          </p>
-          <div class="demo" id="demo" data-demo="arcaven"></div>
-          <p class="note">
-            The price picker from the site. The AI prices are the listed ones. People and Both are examples until the
-            team sets them.
-          </p>
+            <p class="lead">Glass, water and fish look lovely on a good computer. On a tired one they turn the page to treacle.</p>
+            <p>I didn’t want to guess who has what. So the site watches how long each frame takes. If they start arriving late, it quietly drops to a lighter version: a calmer pond, plain panels, the same words. It remembers that for the rest of your visit.</p>
+          <div class="demo" id="demo" data-demo="arcaven"><p>Enable JavaScript to try the example. The steps are described above.</p></div>
+          <p class="note">The price picker from the site. The AI prices are the listed ones. People and Both are examples until the team sets them.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>Written to be searched for</h2>
-          <p class="lead">
-            Nobody types a company’s name before they’ve heard of it. They type the job they need done. So each service
-            has a page of its own, eight in all, titled the way a customer would ask for it.
-          </p>
-          <p>I also told Google in plain data who Arcaven is, because other companies share the name.</p>
+            <p class="lead">Nobody types a company’s name before they’ve heard of it. They type the job they need done. So each service has a page of its own, eight in all, titled the way a customer would ask for it.</p>
+            <p>I also told Google in plain data who Arcaven is, because other companies share the name.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>Then the team needed somewhere to keep its leads</h2>
-          <p class="lead">
-            They were in spreadsheets, so I built them a small CRM: a board to drag leads across, a list of who is due a
-            follow-up, and an importer that reads their sheets and spots duplicates by email or website.
-          </p>
-          <p>It checks who you are on every single request. If you’re not on the team list, there is nothing to see.</p>
+            <p class="lead">They were in spreadsheets, so I built them a small CRM: a board to drag leads across, a list of who is due a follow-up, and an importer that reads their sheets and spots duplicates by email or website.</p>
+            <p>It checks who you are on every single request. If you’re not on the team list, there is nothing to see.</p>
         </div>
       </section>
       <section class="chapter">
         <div class="copy">
           <h2>Where it stands</h2>
-          <p class="lead">The site is live. Next, the team sets the prices that are still examples.</p>
+            <p class="lead">The site is live. Next, the team sets the prices that are still examples.</p>
           <dl class="numbers">
-            <div>
-              <dt>steps on the price slider, from 300 messages to 10,000 and up</dt>
-              <dd>5</dd>
-            </div>
-            <div>
-              <dt>service pages, each for one real search</dt>
-              <dd>8</dd>
-            </div>
-            <div>
-              <dt>automated tests in the CRM</dt>
-              <dd>47</dd>
-            </div>
-            <div>
-              <dt>weeks for both</dt>
-              <dd>6</dd>
-            </div>
+            <div><dt>steps on the price slider, from 300 messages to 10,000 and up</dt><dd>5</dd></div>
+            <div><dt>service pages, each for one real search</dt><dd>8</dd></div>
+            <div><dt>automated tests in the CRM</dt><dd>47</dd></div>
+            <div><dt>weeks for both</dt><dd>6</dd></div>
           </dl>
           <p class="note">Counted from the project’s own code in December 2026.</p>
         </div>
@@ -205,10 +119,9 @@
       <section class="chapter next">
         <div class="copy">
           <p>Next on the desk</p>
-          <a class="on" href="case-sj24.html" data-light="#ff8f80" data-name="SJ24"
-            >SJ24<span class="sr">, the Satyamev Jayate 24 case study</span></a
-          >
-          <p>A news site in two languages, and the newsroom behind it.</p>
+          <a class="on" href="/case-sj24.html" data-light="#ff5a48" data-name="Satyamev Jayate 24">Satyamev Jayate 24<span class="sr">, the Satyamev Jayate 24 case study</span></a>
+          <p>News site and newsroom</p>
+          <p><a href="/case-abondhu.html">Previous · Abondhu</a></p>
           <p class="acts"><a class="key dark" href="./#contact">Start something with me</a></p>
         </div>
       </section>
