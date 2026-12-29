@@ -51,6 +51,23 @@ function firstToAccept(root) {
   const news = el('p', { className: 'news' });
   news.setAttribute('role', 'status');
 
+  // The three branches end at the same home. Highlight the accepted trip.
+  const route = el('div', { className: 'pickup-route' });
+  route.setAttribute('aria-hidden', 'true');
+  route.innerHTML = `<svg viewBox="0 0 320 94" fill="none">
+    <pattern id="street" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16v16" stroke="#fff" opacity=".12"/></pattern>
+    <rect width="320" height="94" fill="url(#street)"/>
+    <g stroke-width="3" stroke-linejoin="round">
+      <path d="M42 74V40H160V24"/><path d="M160 74V24"/><path d="M278 74V40H160V24"/>
+    </g>
+    <path d="M145 15 160 3l15 12h-4v13h-8V17h-6v11h-8V15Z" fill="#ffdf9e"/>
+    <g text-anchor="middle" font-size="16" font-weight="bold" fill="#151323">
+      <g><circle cx="42" cy="74" r="15"/><text x="42" y="80">A</text></g>
+      <g><circle cx="160" cy="74" r="15"/><text x="160" y="80">B</text></g>
+      <g><circle cx="278" cy="74" r="15"/><text x="278" y="80">C</text></g>
+    </g></svg>`;
+  const paths = route.querySelectorAll('svg > g > path');
+  const pins = route.querySelectorAll('circle');
   const sees = (i) => !again || i === 1 || minutes >= 30;
   function accept(i) {
     // the same question the database asks: is it still open, and may this dealer have it?
@@ -63,9 +80,13 @@ function firstToAccept(root) {
     draw();
   }
   function draw() {
+    const focused = list.contains(document.activeElement);
     list.replaceChildren(
       ...dealers.map((name, i) => {
         const hidden = !sees(i) && taken === null;
+        const state = taken === i ? 'chosen' : hidden || taken !== null ? 'closed' : 'open';
+        paths[i].setAttribute('class', state);
+        pins[i].setAttribute('class', state);
         const row = el('li', { className: taken === i ? 'won' : '' }, el('b', { textContent: name }));
         if (hidden) row.append(el('span', { textContent: 'Can’t see it yet' }));
         else if (said[i]) row.append(el('span', { textContent: said[i] }));
@@ -79,6 +100,10 @@ function firstToAccept(root) {
         : again && minutes < 30
           ? 'Dealer B came last time, so for the first 30 minutes only Dealer B sees it.'
           : 'All three can see it. Whoever presses first gets it.';
+    if (focused) {
+      news.tabIndex = -1;
+      news.focus({ preventScroll: true });
+    }
     wait.hidden = !(again && minutes < 30 && taken === null);
   }
   function reset(value = again) {
@@ -102,6 +127,7 @@ function firstToAccept(root) {
       'any',
       (v) => reset(v === 'same'),
     ),
+    route,
     list,
     news,
     el(
@@ -157,17 +183,21 @@ function storyDesk(root) {
     }
     draw();
   }
+  const proof = el('div', { className: 'proof' },
+    el('b', { textContent: 'SJ24' }), el('span'), el('i'));
+  proof.setAttribute('aria-hidden', 'true');
+  const controls = STAGES.map(([id, text]) => {
+    const control = button(text, () => move(id), 'stage');
+    track.append(el('li', {}, control));
+    return control;
+  });
   function draw() {
-    track.replaceChildren(
-      ...STAGES.map(([id, text]) => {
-        const b = button(text, () => move(id), 'stage');
-        if (id === at) b.setAttribute('aria-current', 'step');
-        return el('li', {}, b);
-      }),
-    );
-    track
-      .querySelector('[aria-current]')
-      ?.setAttribute('aria-label', `${Object.fromEntries(STAGES)[at]}, the story is here`);
+    proof.dataset.state = at;
+    proof.querySelector('span').textContent = Object.fromEntries(STAGES)[at];
+    controls.forEach((control, i) => {
+      if (STAGES[i][0] === at) control.setAttribute('aria-current', 'step');
+      else control.removeAttribute('aria-current');
+    });
   }
   news.textContent = 'Press any stage to try moving the story there. Try going live as a reporter.';
   root.append(
@@ -186,6 +216,7 @@ function storyDesk(root) {
             : 'Reporters write drafts and send them for review.';
       },
     ),
+    proof,
     track,
     news,
   );
@@ -204,12 +235,26 @@ function pricePicker(root) {
   let step = 2;
   let shown = 1099;
   let timer = 0;
-  const price = el('p', { className: 'big' });
+  const amount = document.createTextNode('');
+  const price = el('p', { className: 'big' }, amount, el('small', { textContent: ' a month' }));
+  const chart = el('div', { className: 'rates' });
+  const bars = VOLUMES.map(volume => {
+    const bar = el('i');
+    chart.append(el('div', {}, bar, el('span', { textContent: volume })));
+    return bar;
+  });
   const news = el('p', { className: 'news' });
   news.setAttribute('role', 'status');
   function draw() {
     const [line, prices] = PLANS[plan];
-    news.textContent = line;
+    news.textContent = (plan === 'ai' ? 'Listed price. ' : 'Example price. ') + line;
+    chart.setAttribute('role', 'img');
+    chart.setAttribute('aria-label', 'Monthly price by message volume. ' +
+      prices.map((cost, i) => VOLUMES[i] + ' messages, $' + cost).join('. '));
+    bars.forEach((bar, i) => {
+      bar.style.transform = 'scaleY(' + prices[i] / prices.at(-1) + ')';
+      bar.classList.toggle('selected', i === step);
+    });
     cancelAnimationFrame(timer);
     const goal = prices[step];
     const from = shown;
@@ -218,7 +263,7 @@ function pricePicker(root) {
     (function roll(now) {
       const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp((now - start) / 380);
       shown = Math.round(from + (goal - from) * (1 - (1 - k) ** 3));
-      price.innerHTML = `$${shown.toLocaleString('en-US')} <small>a month</small>`;
+      amount.data = '$' + shown.toLocaleString('en-US');
       if (k < 1) timer = requestAnimationFrame(roll);
     })(start);
   }
@@ -240,6 +285,7 @@ function pricePicker(root) {
       step = v;
       draw();
     }),
+    chart,
     price,
     news,
   );

@@ -114,6 +114,35 @@ function createFrame(w, h) {
   return frame;
 }
 
+// Only a cold jump or slow connection needs a title while the poster decodes.
+function titleCard(site, number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 360;
+  const ink = canvas.getContext('2d');
+  ink.fillStyle = '#10122a';
+  ink.fillRect(0, 0, 640, 360);
+  ink.fillStyle = site.light;
+  ink.font = 'bold 19px monospace';
+  ink.fillText('ATELIER SYSTEMS    /    ' + String(number).padStart(2, '0'), 42, 65);
+  ink.fillRect(42, 86, 556, 2);
+  ink.font = 'bold 48px sans-serif';
+  const words = site.title.split(' ');
+  let line = '', y = 182;
+  for (const word of words) {
+    if (line && ink.measureText(line + ' ' + word).width > 556) {
+      ink.fillText(line, 42, y);
+      y += 54;
+      line = '';
+    }
+    line += (line ? ' ' : '') + word;
+  }
+  ink.fillText(line, 42, y);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  return map;
+}
+
 /** One client site: a framed screen and its light on the wall. */
 function createScreen(x, site, halo, blank, loadPicture) {
   const group = new T.Group();
@@ -146,7 +175,8 @@ function createScreen(x, site, halo, blank, loadPicture) {
   group.add(glow, frame, face, pool, lamp);
 
   let level = 0;
-  let asked = false;
+  lamp.material.color.copy(warm).multiplyScalar(0.12);
+  let asked = false, retryAfter = 0, card;
   let stillPicture = null;
   let film = null;
   return {
@@ -154,18 +184,30 @@ function createScreen(x, site, halo, blank, loadPicture) {
     x,
     light,
     load() {
-      if (asked) return;
+      if (asked || performance.now() < retryAfter) return;
       asked = true;
       loadPicture(pictureOf(site.show))
         .then((map) => {
           stillPicture = picture.map = map;
+          card?.dispose();
+          card = null;
           dispatchEvent(new Event('desk:paint'));
         })
-        .catch(() => (asked = false)); // offline for a moment: ask again next time
+        .catch(() => {
+          asked = false;
+          retryAfter = performance.now() + 10000;
+        });
     },
     /** Screens sleep in the dark and wake as he reaches them. */
-    wake(amount, dt) {
-      level = mix(level, stillPicture ? amount : 0, follow(5, dt));
+    wake(amount, weight) {
+      if (!stillPicture && !card && amount > 0) {
+        picture.map = card = titleCard(site, x / SPACING);
+        weight = 1;
+      }
+      const target = amount;
+      if (level === target) return;
+      level = mix(level, target, weight);
+      if (Math.abs(level - target) < 0.00001) level = target;
       picture.color.setScalar(level);
       spill.opacity = level * 0.42;
       pool.material.opacity = level * 0.3;
@@ -347,10 +389,11 @@ export function createGallery(scene, sites, weak, loadPicture) {
     town,
     /** Wake the screens near x; load the pictures a little ahead. */
     light(x, dt) {
+      const weight = follow(5, dt);
       for (const screen of screens) {
         const away = Math.abs(screen.x - x) / SPACING;
         if (away < 1.65) screen.load();
-        screen.wake(clamp(1.4 - away * 1.7), dt);
+        screen.wake(clamp(1.4 - away * 1.7), weight);
         screen.roll(away < 0.5, weak);
         screen.group.visible = away < 2.5;
       }

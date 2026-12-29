@@ -98,6 +98,11 @@ export function createCrew(scene, size, floorZ) {
     update({ t, dt, homeX, lean, edge, facing, hopAt, open, stumble }) {
       if (open) clock += dt;
       centre.x = homeX;
+      // Take turns presenting. The other two follow the gesture, then nod
+      // at different moments before returning their attention to the film.
+      const beat = t % 14;
+      const speaker = Math.floor(beat * 3 / 14);
+      const phase = beat - speaker * 14 / 3;
       people.forEach((one, i) => {
         const { me, place, side } = one;
         if (one.state === 'waiting') {
@@ -125,16 +130,21 @@ export function createCrew(scene, size, floorZ) {
         const turn = going ? Math.sign(one.speed) * 1.35 : idle;
         one.yaw = still ? idle : turnTowards(one.yaw, turn, follow(going ? 11 : 6, dt));
         const greeting = facing && !searching && one.since < GREETING;
-        const pointing = !facing && !searching && !still && (t + i * 4.5) % 14 < 1.7;
+        const pointing = !facing && !searching && !still && i === speaker && phase < 1.7;
         me.pose = going ? 'walk' : greeting ? 'wave' : pointing ? 'point' : 'stand';
         const lift = me.hop(t - hopAt - 0.05 * (i + 1), 9);
         me.root.position.set(one.x, lift, one.z);
         me.root.rotation.y = one.yaw;
-        me.update(t, still ? 1 : dt);
         // a glance at Rishav on arrival, then at the visitor or up at the screen
         const glance = facing && one.since > GREETING && (t + i * 3.1) % 9 > 7.4;
         if (searching) me.look(stumble.side * (0.35 + 0.65 * Math.sin(t * 2.6 + i * 1.9)), 0.1);
-        else me.look(glance ? -side * 0.8 : 0, facing ? (glance ? 0.32 : 0) : 0.85);
+        else if (!still && !facing && !going && speaker !== i) {
+          const start = 0.4 + ((i + 3 - speaker) % 3) * 0.23;
+          const glanceAt = clamp((phase - start) * 3) * clamp((2.5 - phase) * 2);
+          const nod = Math.sin(Math.PI * clamp((phase - start - 0.55) / 0.52));
+          me.look(Math.sign(one.x - people[speaker].x) * glanceAt * 0.63, 0.85 - glanceAt * 0.54 - nod * 0.46);
+        } else me.look(glance ? -side * 0.8 : 0, facing ? (glance ? 0.32 : 0) : 0.85);
+        me.update(t, still ? 1 : dt);
       });
     },
     // Compact screens have a separate roster, with no per-frame label measurements.

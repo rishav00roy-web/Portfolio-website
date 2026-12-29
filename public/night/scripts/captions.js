@@ -26,15 +26,19 @@ export function createCaptions(stops, goTo) {
     return mark;
   });
   document.body.append(map);
-  let current = -1;
+  let current = -1, visible = false;
+  let lastSpot, lastWidth;
 
   return {
     /** `spot` is where the camera is, counted in screens: 0 at the first one. */
     move(spot, width) {
+      if (spot === lastSpot && width === lastWidth) return;
+      lastSpot = spot;
+      lastWidth = width;
       all.forEach((one, i) => {
         const off = spot - i;
         const k = ease(clamp((Math.abs(off) - CLEAR) / (GONE - CLEAR)));
-        if (k === 1 && one.shown === 0) return;
+        if ((k === 1 || k === 0) && one.shown === 1 - k) return;
         one.shown = 1 - k;
         one.copy.style.opacity = one.shown.toFixed(3);
         one.copy.style.pointerEvents = k > 0.4 ? 'none' : 'auto';
@@ -45,7 +49,11 @@ export function createCaptions(stops, goTo) {
         });
       });
       const near = Math.round(spot);
-      map.classList.toggle('on', spot > -0.45 && spot < stops.length - 0.5);
+      const on = spot > -0.45 && spot < stops.length - 0.5;
+      if (on !== visible) {
+        visible = on;
+        map.classList.toggle('on', on);
+      }
       if (near === current) return;
       marks[current]?.removeAttribute('aria-current');
       marks[near]?.setAttribute('aria-current', 'true');
