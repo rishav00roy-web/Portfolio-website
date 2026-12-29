@@ -10,6 +10,7 @@ const T = window.THREE;
 
 export const SPACING = 172; // from one screen to the next
 export const SCREEN = { w: 74, h: 41.6, y: 58.5 };
+export const SIGN = { w: 59, y: 54 };
 export const WALL_Z = -14;
 const PANELS = 62; // where the panelling starts, just out of sight of the sign
 const EDGE = 74; // how far the wall runs past the last screen
@@ -192,12 +193,14 @@ function createScreen(x, site, halo, blank, loadPicture) {
 /** The studio's mark as a neon sign. */
 function createSign(halo) {
   const sign = new T.Group();
-  const tube = glowing(new T.TextureLoader().load('img/atelier-mark.webp'), {
-    color: '#ff6a55',
+  const logo = new T.TextureLoader().load('/brand/atelier-logo.webp');
+  logo.colorSpace = T.SRGBColorSpace;
+  logo.anisotropy = 4;
+  const tube = glowing(logo, {
     blending: T.NormalBlending,
   });
-  const mark = new T.Mesh(new T.PlaneGeometry(43, 35), tube);
-  mark.position.set(0, 52, WALL_Z + 2);
+  const mark = new T.Mesh(new T.PlaneGeometry(SIGN.w, SIGN.w * 399 / 737), tube);
+  mark.position.set(0, SIGN.y, WALL_Z + 2);
   const shadow = new T.Mesh(
     mark.geometry,
     new T.MeshBasicMaterial({
@@ -208,16 +211,15 @@ function createSign(halo) {
       depthWrite: false,
     }),
   );
-  shadow.position.set(1.2, 50.6, WALL_Z + 0.7);
+  shadow.position.set(1.2, SIGN.y - 1.4, WALL_Z + 0.7);
   const light = glowing(halo, { color: '#ff4a3d' });
   const glow = new T.Mesh(new T.PlaneGeometry(150, 110), light);
-  glow.position.set(0, 52, WALL_Z + 0.5);
+  glow.position.set(0, SIGN.y, WALL_Z + 0.5);
   sign.add(glow, shadow, mark);
-  const lit = new T.Color('#ff6a55');
   return {
     group: sign,
     level(amount) {
-      tube.color.copy(lit).multiplyScalar(0.12 + 0.88 * amount);
+      tube.color.setScalar(0.12 + 0.88 * amount);
       light.opacity = 0.5 * amount;
     },
   };

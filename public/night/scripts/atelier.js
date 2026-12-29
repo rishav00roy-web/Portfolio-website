@@ -2,7 +2,7 @@
 import { $, $$, clamp, ease, easePointer, follow, glide, mix, pointer, span, still, touch, turnTowards } from './util.js';
 import { scroll, setupPage } from './page.js';
 import { createStage, fontsReady, loop } from './stage.js';
-import { createGallery, SCREEN, SPACING, WALL_Z } from './gallery.js';
+import { createGallery, SCREEN, SIGN, SPACING, WALL_Z } from './gallery.js';
 import { createRishav } from './rishav.js';
 import { createCrew } from './crew.js';
 import { createStumble } from './stumble.js';
@@ -201,7 +201,7 @@ function direct({ scene, cam, weak }) {
     const from = (distance) => ({ from: [0, 44, distance], at: [0, 37, 0], fov: cam.fov });
     phone.lift = liftTo(from(phone.far), stage, [0, SCREEN.y + SCREEN.h / 2 + 6, 0], 20 + Math.max(0, space - V * 0.61) * 0.5);
     const fit = fitBetween(from(200), stage, {
-      high: [0, 69, 0],
+      high: [0, SIGN.y + SIGN.w * 399 / 1474, 0],
       low: [0, 0, WALK_Z],
       top: 78,
       bottom: restingTop(title) - 18,
@@ -255,10 +255,10 @@ function direct({ scene, cam, weak }) {
     lookAt.set(place + drift * 0.3 + heading * 5, 37 + outside * 3, 0);
     const back = 1 - glide(start.left); // 0 at the sign, 1 where the camera belongs
     if (start.left) {
-      const across = Math.min(W * 0.58, innerHeight * 0.52); // the mark's width on the loading screen
-      const away = (43 * H) / (2 * Math.tan((cam.fov * Math.PI) / 360) * across);
-      cam.position.lerp(nearSign.set(place, 52, WALL_Z + 2 + away), 1 - back);
-      lookAt.lerp(nearSign.set(place, 52, WALL_Z + 2), 1 - back);
+      const across = Math.min(W * 0.74, innerHeight * 0.70); // the mark's width on the loading screen
+      const away = (SIGN.w * H) / (2 * Math.tan((cam.fov * Math.PI) / 360) * across);
+      cam.position.lerp(nearSign.set(place, SIGN.y, WALL_Z + 2 + away), 1 - back);
+      lookAt.lerp(nearSign.set(place, SIGN.y, WALL_Z + 2), 1 - back);
     }
     cam.lookAt(lookAt);
     cam.rotateZ(heading * -0.012 * between);

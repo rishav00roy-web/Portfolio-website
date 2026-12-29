@@ -64,7 +64,7 @@ export function studioSchema(services: { name: string; detail: string }[]) {
     "@id": `${SITE_URL}/atelier#studio`,
     name: "Atelier Systems",
     url: `${SITE_URL}/atelier`,
-    logo: `${SITE_URL}/img/atelier-mark.webp`,
+    logo: `${SITE_URL}/brand/atelier-logo.webp`,
     image: `${SITE_URL}/og-atelier.jpg`,
     description:
       "A small studio that designs and builds websites, automations and AI tools for growing businesses.",
