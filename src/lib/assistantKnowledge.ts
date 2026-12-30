@@ -6,7 +6,7 @@
  * client contact names.
  */
 
-import { bio, certificates, education, experience, languages, PROFILE, skills } from "./profile";
+import { awards, bio, certificates, education, experience, languages, PROFILE, skills } from "./profile";
 import { ARCAVEN_SITE, FEATURED_SITE, LIOS_SITES, PROCESS, SERVICES, OWN_DOMAIN_SITES } from "./studio";
 import { commissions, otherWork } from "./work";
 
@@ -41,6 +41,7 @@ function profileBlock() {
     ...education.map((e) => line(`${e.degree}, ${e.school}`)),
     `Languages: ${languages.map((l) => `${l.name} (${l.level})`).join(", ")}.`,
     `Certificates: ${certificates.map((c) => `${c.title} (${c.issuer})`).join("; ")}.`,
+    `Awards: ${awards.map((a) => `${a.title}, ${a.date}: ${a.link}`).join("; ")}.`,
     `Client sites built: ${PROFILE.currently.join(", ")}.`,
     `Résumé: ${PROFILE.resume} (updated ${PROFILE.resumeUpdated}).`,
   ].join("\n");
