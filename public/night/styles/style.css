@@ -435,7 +435,8 @@ footer a:focus-visible { background-size: 100% 1.5px; }
   width: clamp(27px, 2.3vw, 40px);
   height: auto;
 }
-#certificates {
+#certificates,
+#awards {
   scroll-margin-top: 30vh;
 }
 /* the words arrive with the lights, one line after another */

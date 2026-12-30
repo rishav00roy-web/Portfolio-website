@@ -167,3 +167,11 @@ export const certificates = [
     issuer: "Google, via Coursera",
   },
 ];
+
+export const awards = [
+  {
+    title: "WD Awards nominee, portfolio category, for this portfolio (byrishav.online)",
+    date: "30 December 2026",
+    link: "https://wdawards.com/web/ri",
+  },
+];
